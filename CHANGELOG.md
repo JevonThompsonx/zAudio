@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- the app opens again: the public 0.2.0 closed at once on every start, because the
+  release build had removed the start code of a library
 - a failed upload says why, and the delete dialog says what happened to the files
 - what you typed for the assistant stays when the screen is left
 - a cancelled recap sends nothing more and closes its session on the server
