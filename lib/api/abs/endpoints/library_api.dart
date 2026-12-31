@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:zaudio/api/abs/client/api_client.dart';
 import 'package:zaudio/api/abs/endpoints/api_routes.dart';
 import 'package:zaudio/api/abs/models/models.dart';
+import 'package:zaudio/api/abs/utils/data_builder.dart';
 
 class LibraryApi {
   final ApiClient api;
@@ -154,5 +156,37 @@ class LibraryApi {
       method: .get,
     );
     return listFromJsonKey(response.data, 'results', Playlist.fromJson);
+  }
+
+  Future<void> upload({
+    required String libraryId,
+    required String folderId,
+    required String title,
+    required List<FileUpload> files,
+    String? author,
+    String? series,
+    ProgressCallback? onProgress,
+  }) async {
+    final data = await dataBuilder(
+      fields: {
+        'library': libraryId,
+        'folder': folderId,
+        'title': title,
+        if (author != null && author.isNotEmpty) 'author': author,
+        if (series != null && series.isNotEmpty) 'series': series,
+      },
+      files: {for (final (i, file) in files.indexed) '$i': file},
+    );
+    await api.request(
+      ApiRoutes.upload,
+      method: .post,
+      body: data,
+      options: Options(
+        method: 'POST',
+        sendTimeout: const Duration(hours: 2),
+        receiveTimeout: const Duration(minutes: 5),
+      ),
+      onSendProgress: onProgress,
+    );
   }
 }

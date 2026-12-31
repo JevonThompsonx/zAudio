@@ -121,6 +121,7 @@ class ApiClient {
     ResponseType? responseType,
     Options? options,
     CancelToken? requestCancelToken,
+    ProgressCallback? onSendProgress,
   }) async {
     try {
       final response = await _dio.request<T>(
@@ -142,6 +143,7 @@ class ApiClient {
               followRedirects: followRedirects,
             ),
         cancelToken: requestCancelToken ?? cancelToken,
+        onSendProgress: onSendProgress,
       );
       return response;
     } catch (e, st) {

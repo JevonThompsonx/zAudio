@@ -35,6 +35,16 @@ class ItemApi {
     return fromJson(response.data, LibraryItem.fromJson);
   }
 
+  /// Removes the item from the server's library. With [deleteFiles] the files
+  /// on the server go too, which cannot be undone.
+  Future<void> delete(String libraryItemId, {bool deleteFiles = false}) async {
+    await api.request(
+      ApiRoutes.itemById(libraryItemId),
+      method: .delete,
+      query: {if (deleteFiles) 'hard': 1},
+    );
+  }
+
   Future<PlaybackSession> createSession({
     required String libraryItemId,
     required PlayItemRequestParams params,

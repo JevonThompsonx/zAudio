@@ -776,5 +776,16 @@
   "equalizerPresetsDescription": "Your custom equalizer presets",
   "moreActionsEditSubtitle": "Drag and drop any button in the top row to show it in the player, or below to hide it",
   "liquidGlass": "Liquid Glass",
-  "liquidGlassSubtitle": "Translucent panels over a soft color backdrop"
+  "liquidGlassSubtitle": "Translucent panels over a soft color backdrop",
+  "removeFromServer": "Remove from server",
+  "removeItemFailed": "Could not remove it",
+  "alsoDeleteFiles": "Also delete the files",
+  "deleteFilesWarning": "The files on the server are deleted. This cannot be undone.",
+  "keepFilesNote": "The files stay on the server. A scan can add it again.",
+  "deleteFilesAction": "Delete files",
+  "uploadBook": "Upload a book",
+  "uploadDone": "Uploaded",
+  "uploadFailed": "Upload failed",
+  "folder": "Folder",
+  "chooseFiles": "Choose files"
 }

@@ -19,6 +19,7 @@ import 'package:zaudio/features/item/ui/item_detail_screen.dart';
 import 'package:zaudio/features/latest_episodes/ui/latest_episodes_screen.dart';
 import 'package:zaudio/features/library/ui/library_screen.dart';
 import 'package:zaudio/features/logs/ui/logs_screen.dart';
+import 'package:zaudio/features/manage/ui/upload_screen.dart';
 import 'package:zaudio/features/more/ui/about_screen.dart';
 import 'package:zaudio/features/more/ui/changelog_screen.dart';
 import 'package:zaudio/features/more/ui/more_screen.dart';
@@ -71,6 +72,7 @@ enum AppRoute {
   admin('/admin'),
   adminLibraries('/admin/libraries'),
   more('/more'),
+  upload('/more/upload'),
   settings('/more/settings'),
   appearanceSettings('/more/settings/appearance'),
   playerSettings('/more/settings/player'),
@@ -298,6 +300,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'upload',
+                    builder: (context, state) => const UploadScreen(),
                   ),
                   GoRoute(
                     path: 'stats',

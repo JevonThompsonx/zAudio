@@ -17,6 +17,7 @@ import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
 import 'package:zaudio/features/downloads/logic/storage_locations_provider.dart';
 import 'package:zaudio/features/downloads/ui/download_button.dart';
 import 'package:zaudio/features/item/logic/user_progress_actions.dart';
+import 'package:zaudio/features/manage/ui/delete_item_dialog.dart';
 import 'package:zaudio/features/player/logic/queue_providers.dart';
 import 'package:zaudio/features/widget/logic/widget_controller.dart';
 import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
@@ -101,6 +102,7 @@ class _MoreOptionsWidgetState extends ConsumerState<_MoreOptionsWidget> {
         .value;
     final canDownload =
         ref.watch(userPermissionsProvider).value?.download ?? false;
+    final canDelete = ref.watch(canUserDeleteProvider).value ?? false;
 
     final options = <_Option>[
       (
@@ -283,6 +285,28 @@ class _MoreOptionsWidgetState extends ConsumerState<_MoreOptionsWidget> {
             }
           },
         ));
+    }
+
+    if (canDelete && widget.episodeId == null) {
+      options.add((
+        title: l10n.removeFromServer,
+        icon: Icons.delete_forever_outlined,
+        onTap: () async {
+          if (_isBusy) return;
+          final navigator = Navigator.of(context);
+          final removed = await showDeleteItemDialog(
+            context,
+            ref,
+            widget.itemId,
+          );
+          if (!removed || !mounted) return;
+          navigator.pop();
+          // The detail page of a removed item has nothing left to show.
+          if (widget.inDetailScreen && navigator.context.mounted) {
+            await Navigator.of(navigator.context).maybePop();
+          }
+        },
+      ));
     }
 
     options.add((

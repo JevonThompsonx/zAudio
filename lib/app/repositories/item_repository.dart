@@ -14,6 +14,11 @@ class ItemRepository {
   Future<T> _call<T>(Future<T> Function() call, {String? logMessage}) =>
       logApiCall(call, source: _source, logMessage: logMessage);
 
+  Future<void> deleteItem(String itemId, {bool deleteFiles = false}) => _call(
+    () => _api.delete(itemId, deleteFiles: deleteFiles),
+    logMessage: 'Error removing library item',
+  );
+
   Future<LibraryItem> getItem(
     String itemId, {
     bool isExpanded = true,

@@ -26,6 +26,7 @@ class ApiRoutes {
 
   // Library
   static const libraries = '/api/libraries';
+  static const upload = '/api/upload';
   static const _libraryById = '/api/libraries/:id';
   static const _libraryItems = '/api/libraries/:id/items';
   static const _recentEpisodes = '/api/libraries/:id/recent-episodes';

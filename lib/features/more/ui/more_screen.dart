@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/router.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
 import 'package:zaudio/features/admin/ui/admin_tile.dart';
 import 'package:zaudio/features/more/ui/about_screen.dart';
 import 'package:zaudio/shared/widgets/logo_header.dart';
@@ -17,6 +18,7 @@ class MoreScreen extends ConsumerWidget {
     final remainingTargets = ref.watch(remainingNavTargetsProvider);
     final hasUnsyncedSessions =
         (ref.watch(localSessionsProvider).value ?? []).isNotEmpty;
+    final canUpload = ref.watch(userPermissionsProvider).value?.upload ?? false;
 
     return Scaffold(
       body: SafeArea(
@@ -74,6 +76,12 @@ class MoreScreen extends ConsumerWidget {
                 leading: const Icon(Icons.widgets_outlined),
                 title: Text(l10n.widgets),
               ),
+              if (canUpload)
+                ListTile(
+                  onTap: () => context.push(AppRoute.upload.path),
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(l10n.uploadBook),
+                ),
               const AdminTile(),
               const Divider(),
               ListTile(
