@@ -13,7 +13,13 @@ Likhith Praveen K. It is not affiliated with Storii or Audiobookshelf.
 - Streams and downloads audiobooks and podcasts, with progress sync, sleep
   timer, equalizer, bookmarks, queue, widget and Android Auto (from Storii)
 - Edits titles, authors, series and covers, matches and scans (from Storii)
+- Removes and uploads books
+- Assistant: ask your library, what next, tidy missing details, request books
+  through zMedia, and "Where was I?"
 - z family look: Material, or Liquid Glass
+
+The assistant works with plain code on the phone. An AI server and zMedia of
+your own are optional.
 
 [PRODUCT.md](PRODUCT.md) lists what is built and [ROADMAP.md](ROADMAP.md) what is next.
 

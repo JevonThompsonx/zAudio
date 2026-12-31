@@ -1,0 +1,28 @@
+# Decisions
+
+Newest first. A changed decision gets a new entry.
+
+## DEC-005 · Recap through the server's HLS pieces
+
+- 2026-12-31. Audiobookshelf cuts the audio for any file format, so no native
+  code is needed. Costs a second play session and needs the AI server.
+
+## DEC-004 · Plain code first, models only for words
+
+- 2026-12-31. Search, suggestions and cleanup are rules that can say why. The
+  home AI server reads a wish only when the rules find nothing. A model on the
+  phone is not built yet.
+
+## DEC-003 · Full library control, behind the server's permissions
+
+- 2026-12-31, owner answer. Removing keeps the files unless the box is ticked.
+
+## DEC-002 · z family look
+
+- 2026-12-31, owner answer. Material and Liquid Glass in zAudio only; other z
+  apps are not changed.
+
+## DEC-001 · Hard fork of Storii
+
+- 2026-12-31, owner answer. New name, package and id; iOS and upstream CI
+  removed. Upstream fixes are ported by hand. GPL-3.0 and Storii's credit stay.
