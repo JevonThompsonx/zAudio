@@ -5,6 +5,8 @@ import 'package:zaudio/app/providers/nav_providers.dart';
 import 'package:zaudio/app/providers/settings_provider.dart';
 import 'package:zaudio/features/admin/ui/admin_screen.dart';
 import 'package:zaudio/features/admin/ui/library_management_screen.dart';
+import 'package:zaudio/features/ai/ui/assistant_screen.dart';
+import 'package:zaudio/features/ai/ui/servers_screen.dart';
 import 'package:zaudio/features/auth/logic/add_user_notifier.dart';
 import 'package:zaudio/features/auth/ui/server_list_screen.dart';
 import 'package:zaudio/features/author/ui/author_detail_screen.dart';
@@ -72,6 +74,8 @@ enum AppRoute {
   admin('/admin'),
   adminLibraries('/admin/libraries'),
   more('/more'),
+  assistant('/more/assistant'),
+  servers('/more/servers'),
   upload('/more/upload'),
   settings('/more/settings'),
   appearanceSettings('/more/settings/appearance'),
@@ -300,6 +304,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'assistant',
+                    builder: (context, state) => const AssistantScreen(),
+                  ),
+                  GoRoute(
+                    path: 'servers',
+                    builder: (context, state) => const ServersScreen(),
                   ),
                   GoRoute(
                     path: 'upload',

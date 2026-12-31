@@ -56,6 +56,11 @@ class MoreScreen extends ConsumerWidget {
               ],
               const Divider(),
               ListTile(
+                onTap: () => context.push(AppRoute.assistant.path),
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: Text(l10n.assistant),
+              ),
+              ListTile(
                 onTap: () => context.push(AppRoute.playbackHistory.path),
                 leading: const Icon(Icons.history),
                 title: Text(l10n.playbackHistory),
