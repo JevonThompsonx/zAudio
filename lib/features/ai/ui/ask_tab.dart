@@ -11,6 +11,7 @@ class _AskTabState extends ConsumerState<_AskTab>
     with AutomaticKeepAliveClientMixin {
   SmartQuery? _query;
   var _busy = false;
+  var _wishes = 0;
 
   /// Who read the wish, shown so the owner knows what left the phone.
   String? _readBy;
@@ -20,9 +21,13 @@ class _AskTabState extends ConsumerState<_AskTab>
 
   Future<void> _ask(String input, List<BookInfo> books) async {
     if (input.trim().isEmpty) return;
+    // Only the latest wish may change the screen.
+    final wish = ++_wishes;
+    bool latest() => mounted && wish == _wishes;
     final genres = {for (final b in books) ...b.genres}.toList()..sort();
     final plain = SmartQuery.parse(input, genres);
     setState(() {
+      _busy = false;
       _query = plain;
       _readBy = l10n.readOnPhone;
     });
@@ -30,22 +35,22 @@ class _AskTabState extends ConsumerState<_AskTab>
     if (books.any(plain.matches)) return;
 
     final service = await ref.read(serviceProvider(ServiceKind.ai).future);
-    if (service == null || !mounted) return;
+    if (service == null || !latest()) return;
     setState(() => _busy = true);
     try {
       final answer = await AiServer(service)
           .chat(SmartQuery.prompt(genres), input);
       final better = SmartQuery.fromModel(answer, input: input, genres: genres);
-      if (mounted && better != null) {
+      if (latest() && better != null) {
         setState(() {
           _query = better;
           _readBy = l10n.readOnServer;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _readBy = l10n.serverFailed);
+      if (latest()) setState(() => _readBy = l10n.serverFailed);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (latest()) setState(() => _busy = false);
     }
   }
 

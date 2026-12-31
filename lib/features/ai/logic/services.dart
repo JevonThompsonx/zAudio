@@ -13,6 +13,12 @@ class Service {
 
   Uri uri(String path) =>
       Uri.parse('${url.trim().replaceFirst(RegExp(r'/+$'), '')}/$path');
+
+  /// A bare host name means https.
+  static String address(String typed) {
+    final url = typed.trim();
+    return url.isEmpty || url.contains('://') ? url : 'https://$url';
+  }
 }
 
 enum ServiceKind { ai, zmedia }
@@ -34,7 +40,7 @@ class ServiceStore {
     final keep = url.trim().isNotEmpty && key.trim().isNotEmpty;
     await _storage.write(
       key: 'service:${kind.name}:url',
-      value: keep ? url.trim() : null,
+      value: keep ? Service.address(url) : null,
     );
     await _storage.write(
       key: 'service:${kind.name}:key',

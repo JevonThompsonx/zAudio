@@ -77,6 +77,9 @@ class ApiClient {
 
   Future<Response> _retryRequest(RequestOptions options, String token) {
     options.headers['Authorization'] = 'Bearer $token';
+    // A form can only be read once.
+    final data = options.data;
+    if (data is FormData) options.data = data.clone();
     return _dio.fetch(options);
   }
 
@@ -122,6 +125,7 @@ class ApiClient {
     Options? options,
     CancelToken? requestCancelToken,
     ProgressCallback? onSendProgress,
+    Map<String, dynamic>? extra,
   }) async {
     try {
       final response = await _dio.request<T>(
@@ -141,6 +145,7 @@ class ApiClient {
                   'Cookie': '${cookie.name}=${cookie.value}',
               },
               followRedirects: followRedirects,
+              extra: extra,
             ),
         cancelToken: requestCancelToken ?? cancelToken,
         onSendProgress: onSendProgress,

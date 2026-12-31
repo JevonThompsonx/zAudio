@@ -59,4 +59,10 @@ void main() {
     expect(sent.requests.last.data, {'key': 'readmeabook:book:B1'});
     expect(sent.requests.last.headers['Authorization'], 'Bearer zmm-1');
   });
+
+  test('a bare host name is reached over https', () {
+    expect(Service.address(' ai.example.com '), 'https://ai.example.com');
+    expect(Service.address('http://10.0.0.5:8766'), 'http://10.0.0.5:8766');
+    expect(Service.address(''), '');
+  });
 }

@@ -36,8 +36,11 @@ class _RecapDialogState extends ConsumerState<_RecapDialog> {
     final user = await ref.read(authenticatedUserProvider.future);
     final audio = await RecapAudio(ref.read(apiClientProvider(user)))
         .fetch(widget.itemId, widget.position);
+    // A closed dialog means: send nothing more.
+    if (!mounted) return '';
     final server = AiServer(service);
     final heard = await server.transcribe(audio);
+    if (!mounted) return '';
     if (heard.trim().isEmpty) return l10n.recapNothingHeard;
     return server.chat(recapPrompt, heard);
   }

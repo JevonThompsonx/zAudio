@@ -1,6 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:zaudio/api/abs/abs_api.dart';
+
+/// Audio that is read once has no place in the HTTP cache.
+final _noCache = const CacheOptions(store: null, policy: .noCache).toExtra();
 
 /// How much of the story is read back.
 const recapLength = Duration(minutes: 3);
@@ -60,6 +64,7 @@ class RecapAudio {
         url,
         method: .get,
         responseType: .plain,
+        extra: _noCache,
       );
       final audio = BytesBuilder(copy: false);
       for (final name in segmentsBefore(playlist.data!, position: position)) {
@@ -83,6 +88,7 @@ class RecapAudio {
           path,
           method: .get,
           responseType: .bytes,
+          extra: _noCache,
         );
         return response.data!;
       } on ApiException catch (e) {

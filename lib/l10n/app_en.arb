@@ -822,5 +822,6 @@
   "whereWasI": "Where was I?",
   "recapNotSetUp": "Set up the AI server under Assistant, Home servers.",
   "recapNothingHeard": "No speech was heard in the last minutes.",
-  "close": "Close"
+  "close": "Close",
+  "savedNotEncrypted": "Saved. This address is not encrypted: the key and audio can be read on the way."
 }

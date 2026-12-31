@@ -301,17 +301,18 @@ class _MoreOptionsWidgetState extends ConsumerState<_MoreOptionsWidget> {
         icon: Icons.delete_forever_outlined,
         onTap: () async {
           if (_isBusy) return;
-          final navigator = Navigator.of(context);
+          final router = GoRouter.of(context);
           final removed = await showDeleteItemDialog(
             context,
             ref,
             widget.itemId,
           );
-          if (!removed || !mounted) return;
-          navigator.pop();
-          // The detail page of a removed item has nothing left to show.
-          if (widget.inDetailScreen && navigator.context.mounted) {
-            await Navigator.of(navigator.context).maybePop();
+          // The sheet closes itself after this. The detail page of a removed
+          // item has nothing left to show, so it goes right after the sheet.
+          if (removed && widget.inDetailScreen) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (router.canPop()) router.pop();
+            });
           }
         },
       ));

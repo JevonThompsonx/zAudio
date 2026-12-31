@@ -5,6 +5,7 @@ import 'package:zaudio/api/abs/abs_api.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/providers/api_providers.dart';
 import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
 import 'package:zaudio/features/library/logic/user_libraries_provider.dart';
 import 'package:zaudio/features/manage/logic/refresh_library.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
@@ -35,13 +36,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   }
 
   Future<void> _pick() async {
-    final picked = await FilePicker.pickFiles(
-      type: .custom,
-      allowedExtensions: [
-        'm4b', 'm4a', 'mp3', 'flac', 'ogg', 'opus', 'aac', //
-        'jpg', 'jpeg', 'png', 'pdf', 'epub', 'cue', 'opf', 'txt',
-      ],
-    );
+    final picked = await FilePicker.pickFiles();
     if (!mounted || picked.isEmpty) return;
     setState(() => _files = picked.where((f) => f.path != null).toList());
   }
@@ -49,29 +44,37 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   Future<void> _upload(Library library, Folder folder) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
+    final isAdmin = ref.read(isUserAdminProvider);
     setState(() => _progress = 0);
     try {
       final user = await ref.read(authenticatedUserProvider.future);
-      await ref
-          .read(libraryApiProvider(user))
-          .upload(
-            libraryId: library.id,
-            folderId: folder.id,
-            title: _title.text.trim(),
-            author: _author.text.trim(),
-            series: _series.text.trim(),
-            files: [
-              for (final file in _files)
-                FileUpload.fromPath(filename: file.name, filePath: file.path!),
-            ],
-            onProgress: (sent, total) {
-              if (mounted && total > 0) {
-                setState(() => _progress = sent / total);
-              }
-            },
-          );
-      // The server only lists new files after a scan.
-      await ref.read(libraryApiProvider(user)).scan(library.id);
+      // Read before the upload: the screen may be gone when it ends.
+      final api = ref.read(libraryApiProvider(user));
+      await api.upload(
+        libraryId: library.id,
+        folderId: folder.id,
+        title: _title.text.trim(),
+        author: _author.text.trim(),
+        series: _series.text.trim(),
+        files: [
+          for (final file in _files)
+            FileUpload.fromPath(filename: file.name, filePath: file.path!),
+        ],
+        onProgress: (sent, total) {
+          if (mounted && total > 0) {
+            setState(() => _progress = sent / total);
+          }
+        },
+      );
+      // Only an admin may scan. A server that watches its folders finds the
+      // files by itself.
+      if (isAdmin) {
+        try {
+          await api.scan(library.id);
+        } catch (_) {
+          // The files arrived; a later scan lists them.
+        }
+      }
       refreshLibraryLists(container);
       messenger.showAppSnackBar(l10n.uploadDone);
       if (mounted) setState(() => _files = []);

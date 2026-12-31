@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/features/ai/logic/services.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/local_network.dart';
 
 class ServersScreen extends StatelessWidget {
   const new({super.key});
@@ -55,9 +56,16 @@ class _ServerFormState extends ConsumerState<_ServerForm> {
 
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
-    await const ServiceStore().write(widget.kind, _url.text, _key.text);
+    final url = Service.address(_url.text);
+    _url.text = url;
+    await const ServiceStore().write(widget.kind, url, _key.text);
     ref.invalidate(serviceProvider(widget.kind));
-    messenger.showAppSnackBar(l10n.success);
+    final uri = Uri.tryParse(url);
+    final exposed = uri != null && uri.scheme == 'http' && !uri.isLocal;
+    messenger.showAppSnackBar(
+      exposed ? l10n.savedNotEncrypted : l10n.success,
+      isError: exposed,
+    );
   }
 
   @override
