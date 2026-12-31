@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -45,7 +47,7 @@ final serviceProvider = FutureProvider.family<Service?, ServiceKind>(
   (ref, kind) => const ServiceStore().read(kind),
 );
 
-Options _options(Map<String, String> headers) => Options(
+Options _options(Map<String, Object> headers) => Options(
   headers: headers,
   followRedirects: false,
   sendTimeout: const Duration(seconds: 95),
@@ -59,6 +61,20 @@ class AiServer {
 
   final Service service;
   final Dio _dio;
+
+  /// The words in a piece of audio.
+  Future<String> transcribe(Uint8List audio) async {
+    final response = await _dio.postUri<Map<String, dynamic>>(
+      service.uri('transcribe'),
+      data: Stream.value(audio),
+      options: _options({
+        'X-Auth-Secret': service.key,
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': audio.length,
+      }),
+    );
+    return response.data?['text'] as String? ?? '';
+  }
 
   /// Never sends the header that allows a paid model.
   Future<String> chat(String system, String user) async {

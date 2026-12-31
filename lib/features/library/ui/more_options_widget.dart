@@ -12,6 +12,7 @@ import 'package:zaudio/app/providers/media_progress_map_provider.dart';
 import 'package:zaudio/app/providers/repository_providers.dart';
 import 'package:zaudio/app/providers/settings_provider.dart';
 import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/features/ai/ui/recap_dialog.dart';
 import 'package:zaudio/features/downloads/logic/download_queue.dart';
 import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
 import 'package:zaudio/features/downloads/logic/storage_locations_provider.dart';
@@ -104,7 +105,14 @@ class _MoreOptionsWidgetState extends ConsumerState<_MoreOptionsWidget> {
         ref.watch(userPermissionsProvider).value?.download ?? false;
     final canDelete = ref.watch(canUserDeleteProvider).value ?? false;
 
+    final heard = mediaProgress?.currentTime;
     final options = <_Option>[
+      if (widget.episodeId == null && heard != null && heard > Duration.zero)
+        (
+          title: l10n.whereWasI,
+          icon: Icons.history_edu_outlined,
+          onTap: () => showRecapDialog(context, widget.itemId, heard),
+        ),
       (
         title: l10n.addToQueue,
         icon: Icons.horizontal_split_outlined,

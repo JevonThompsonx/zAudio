@@ -818,5 +818,9 @@
   "@renameTo": { "placeholders": { "title": { "type": "String" } } },
   "missingFields": "Missing: {fields}",
   "@missingFields": { "placeholders": { "fields": { "type": "String" } } },
-  "cover": "Cover"
+  "cover": "Cover",
+  "whereWasI": "Where was I?",
+  "recapNotSetUp": "Set up the AI server under Assistant, Home servers.",
+  "recapNothingHeard": "No speech was heard in the last minutes.",
+  "close": "Close"
 }
