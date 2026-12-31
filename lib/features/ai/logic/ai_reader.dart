@@ -85,7 +85,7 @@ final aiReaderProvider = FutureProvider<AiReader>((ref) async {
 });
 
 /// Whether any allowed tier could answer, to hide what cannot work.
-final aiReadyProvider = Provider<bool>((ref) {
+final aiReadyProvider = Provider.autoDispose<bool>((ref) {
   final tiers = ref.watch(aiRouteProvider).tiers;
   final server = ref.watch(serviceProvider(.ai)).value;
   final models = ref.watch(phoneModelsProvider).value ?? const [];

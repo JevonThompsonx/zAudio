@@ -8,6 +8,7 @@ import 'package:zaudio/app/providers/api_providers.dart';
 import 'package:zaudio/app/providers/authenticated_user_provider.dart';
 import 'package:zaudio/app/providers/user_provider.dart';
 import 'package:zaudio/features/ai/logic/cleanup.dart';
+import 'package:zaudio/features/ai/logic/tiers.dart';
 import 'package:zaudio/features/library/logic/user_libraries_provider.dart';
 import 'package:zaudio/features/manage/logic/refresh_library.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
@@ -92,7 +93,12 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       messenger.showAppSnackBar(l10n.uploadDone);
       if (mounted) setState(() => _files = []);
     } catch (e) {
-      messenger.showAppSnackBar(l10n.uploadFailed, isError: true);
+      final reason = switch (e) {
+        ApiException(:final message) => message,
+        AiException(:final message) => message,
+        _ => '$e',
+      };
+      messenger.showAppSnackBar('${l10n.uploadFailed}: $reason', isError: true);
     } finally {
       if (mounted) setState(() => _progress = null);
     }

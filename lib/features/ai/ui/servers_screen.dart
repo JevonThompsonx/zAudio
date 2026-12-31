@@ -90,6 +90,17 @@ class ServersScreen extends ConsumerWidget {
                   ),
               ],
               AsyncLoading() => const [LinearProgressIndicator()],
+              AsyncError() => [
+                Text(l10n.phoneModelsError),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: .centerLeft,
+                  child: OutlinedButton(
+                    onPressed: () => ref.invalidate(phoneModelsProvider),
+                    child: Text(l10n.retry),
+                  ),
+                ),
+              ],
               _ => [Text(l10n.phoneModelsUnavailable)],
             },
             _Heading(l10n.yourServers),

@@ -5,6 +5,7 @@ import 'package:zaudio/app/config/keys.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/providers/authenticated_user_provider.dart';
 import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/app/repositories/item_repository.dart';
 import 'package:zaudio/features/manage/logic/refresh_library.dart';
 import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
@@ -18,9 +19,19 @@ Future<bool> showDeleteItemDialog(
   String itemId,
 ) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final user = await ref.read(authenticatedUserProvider.future);
-  final repository = ref.read(itemRepositoryProvider(user));
-  final item = await repository.getItem(itemId);
+  final ItemRepository repository;
+  final LibraryItem item;
+  try {
+    final user = await ref.read(authenticatedUserProvider.future);
+    repository = ref.read(itemRepositoryProvider(user));
+    item = await repository.getItem(itemId);
+  } catch (_) {
+    globalMessengerKey.currentState?.showAppSnackBar(
+      l10n.removeItemFailed,
+      isError: true,
+    );
+    return false;
+  }
   if (!context.mounted) return false;
 
   final deleteFiles = await showDialog<bool>(

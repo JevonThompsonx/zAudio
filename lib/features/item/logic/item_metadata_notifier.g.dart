@@ -51,7 +51,7 @@ final class ItemMetadataNotifierProvider
 }
 
 String _$itemMetadataNotifierHash() =>
-    r'ae7f827bf53cc31e4f97f19de018b1060772fd36';
+    r'12a1bf7d3e39540859a90bb94b59efed7d24497d';
 
 final class ItemMetadataNotifierFamily extends $Family
     with

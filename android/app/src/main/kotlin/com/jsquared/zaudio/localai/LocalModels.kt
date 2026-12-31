@@ -76,5 +76,17 @@ object LocalModels {
     /** The recommended one first. */
     val all = listOf(qwenSmall, gemmaE2b)
 
+    /**
+     * Only the processor types whose libraries are in the build. Release keeps
+     * arm64 only; debug keeps x86_64 for the emulator.
+     */
+    fun forAbis(
+        abis: Array<String>,
+        debuggable: Boolean,
+    ): List<LocalModel> {
+        val allowed = if (debuggable) setOf("arm64-v8a", "x86_64") else setOf("arm64-v8a")
+        return if (abis.any { it in allowed }) all else emptyList()
+    }
+
     fun byId(id: String): LocalModel? = all.firstOrNull { it.id == id }
 }

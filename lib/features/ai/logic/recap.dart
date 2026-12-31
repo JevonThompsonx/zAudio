@@ -1,12 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart' show CancelToken;
+import 'package:dio/dio.dart' show CancelToken, ResponseType;
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:zaudio/api/abs/abs_api.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/features/ai/logic/ai_reader.dart';
 import 'package:zaudio/features/ai/logic/text.dart';
 import 'package:zaudio/features/ai/logic/tiers.dart';
+import 'package:zaudio/features/player/logic/session_extensions.dart';
 
 /// Audio that is read once has no place in the HTTP cache.
 final _noCache = const CacheOptions(store: null, policy: .noCache).toExtra();
@@ -66,6 +67,16 @@ Future<Recap> makeRecap(
   stopIfCancelled();
   if (heard.isEmpty) return const Recap('');
   onStage(.summary);
+  return summarize(heard, reader, cancel);
+}
+
+/// Asks a model to sum up words that were already written down. A new try can
+/// ask again without sending the audio a second time.
+Future<Recap> summarize(
+  String heard,
+  AiReader reader,
+  CancelToken cancel,
+) async {
   try {
     final result = await reader.read(
       recapPrompt(heard),
@@ -77,6 +88,17 @@ Future<Recap> makeRecap(
   } on TiersExhausted catch (e) {
     return Recap(heard, failure: '$e');
   }
+}
+
+/// The track that covers [position] and the offset within that track.
+({String url, Duration within}) recapTrack(
+  PlaybackSession session,
+  Duration position,
+) {
+  final tracks = session.audioTracks;
+  if (tracks == null || tracks.isEmpty) throw AiException(l10n.recapFailed);
+  final (index, within) = session.getIndexAndOffset(position);
+  return (url: tracks[index].contentUrl, within: within);
 }
 
 /// The pieces of an HLS playlist that cover [back] up to [position].
@@ -113,6 +135,11 @@ class RecapAudio {
     Duration position, {
     CancelToken? cancel,
   }) async {
+    void stopIfCancelled() {
+      if (cancel?.isCancelled ?? false) throw const AiCancelled();
+    }
+
+    stopIfCancelled();
     final session = await ItemApi(_client).createSession(
       libraryItemId: itemId,
       params: const PlayItemRequestParams(
@@ -127,45 +154,82 @@ class RecapAudio {
       ),
     );
     try {
-      final url = session.audioTracks!.single.contentUrl;
+      stopIfCancelled();
+      final track = recapTrack(session, position);
+      final url = track.url;
       final folder = url.substring(0, url.lastIndexOf('/'));
-      final playlist = await _client.request<String>(
+      final playlist = await _get<String>(
         url,
-        method: .get,
         responseType: .plain,
-        extra: _noCache,
+        cancel: cancel,
       );
       final audio = BytesBuilder(copy: false);
-      for (final name in segmentsBefore(playlist.data!, position: position)) {
-        if (cancel?.isCancelled ?? false) throw const AiCancelled();
-        audio.add(await _segment('$folder/$name'));
+      for (final name in segmentsBefore(playlist, position: track.within)) {
+        stopIfCancelled();
+        audio.add(await _segment('$folder/$name', cancel: cancel));
       }
       return audio.takeBytes();
     } finally {
       // Closed without a sync, so the place in the book stays as it is.
-      await _client.request<Object?>(
-        ApiRoutes.sessionClose(session.id),
-        method: .post,
-      );
+      try {
+        await _client.request<Object?>(
+          ApiRoutes.sessionClose(session.id),
+          method: .post,
+        );
+      } catch (_) {
+        // The place in the book stays as it is either way.
+      }
     }
   }
 
   /// A piece is made when it is first asked for, so it may take a moment.
-  Future<Uint8List> _segment(String path) async {
+  Future<Uint8List> _segment(String path, {CancelToken? cancel}) async {
     for (var attempt = 0; ; attempt++) {
+      if (cancel?.isCancelled ?? false) throw const AiCancelled();
       try {
-        final response = await _client.request<Uint8List>(
+        return await _get<Uint8List>(
           path,
-          method: .get,
           responseType: .bytes,
-          extra: _noCache,
+          cancel: cancel,
         );
-        return response.data!;
       } on ApiException catch (e) {
         // Audiobookshelf answers 404 until the piece is written.
         if (e.statusCode != 404 || attempt == 20) rethrow;
-        await Future<void>.delayed(const Duration(milliseconds: 500));
+        await _waitOrCancel(cancel);
       }
     }
+  }
+
+  Future<T> _get<T>(
+    String path, {
+    required ResponseType responseType,
+    CancelToken? cancel,
+  }) async {
+    if (cancel?.isCancelled ?? false) throw const AiCancelled();
+    try {
+      final response = await _client.request<T>(
+        path,
+        method: .get,
+        responseType: responseType,
+        extra: _noCache,
+        requestCancelToken: cancel,
+      );
+      return response.data as T;
+    } on ApiException {
+      if (cancel?.isCancelled ?? false) throw const AiCancelled();
+      rethrow;
+    }
+  }
+
+  Future<void> _waitOrCancel(CancelToken? cancel) async {
+    const pause = Duration(milliseconds: 500);
+    if (cancel == null) {
+      await Future<void>.delayed(pause);
+      return;
+    }
+    await Future.any<void>([
+      Future<void>.delayed(pause),
+      cancel.whenCancel.then<void>((_) {}),
+    ]);
   }
 }

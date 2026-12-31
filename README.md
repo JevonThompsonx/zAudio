@@ -38,6 +38,8 @@ flutter build apk --release --target-platform android-arm64
 Tests of the Android code: `cd android && ./gradlew :app:testDebugUnitTest`.
 
 A release build is signed from `android/key.properties`, which is never committed.
+Check a signed APK with `tools/check-release.sh <apk> <version>`; the certificate
+fingerprint is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 

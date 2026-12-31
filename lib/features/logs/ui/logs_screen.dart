@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/keys.dart';
 import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/redact.dart';
 import 'package:zaudio/app/models/log_entry.dart';
 import 'package:zaudio/app/providers/logs_provider.dart';
 import 'package:zaudio/features/logs/ui/log_entry_sheet.dart';
@@ -59,7 +60,7 @@ Source: ${entry.source ?? 'N/A'}
 Message: ${entry.message}${entry.stackTrace != null ? '\nStackTrace:\n${entry.stackTrace}' : ''}
 ''');
     }
-    final text = buffer.toString().trim();
+    final text = redactAddresses(buffer.toString().trim());
 
     await Clipboard.setData(ClipboardData(text: text));
     _clearSelection();

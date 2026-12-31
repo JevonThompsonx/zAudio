@@ -35,18 +35,19 @@ class _AskTabState extends ConsumerState<_AskTab>
   /// Rules answer at once. A model is asked when they find nothing, or when
   /// the owner wants it to.
   void _ask(List<BookInfo> books, {bool model = false}) {
-    if (_wish.text.trim().isEmpty) return;
+    final input = _wish.text;
+    if (input.trim().isEmpty) return;
     _asking?.cancel();
-    final answer = answerWithRules(_wish.text, books);
+    final answer = answerWithRules(input, books);
     final exact = answer.books.isNotEmpty && !answer.closest;
     setState(() {
       _asking = null;
       _answer = answer;
     });
-    if (model || !exact) unawaited(_askModel(books));
+    if (model || !exact) unawaited(_askModel(input, books));
   }
 
-  Future<void> _askModel(List<BookInfo> books) async {
+  Future<void> _askModel(String input, List<BookInfo> books) async {
     final cancel = CancelToken();
     setState(() => _asking = cancel);
     // Only the latest wish may change the screen.
@@ -54,7 +55,7 @@ class _AskTabState extends ConsumerState<_AskTab>
     try {
       final reader = await ref.read(aiReaderProvider.future);
       if (!latest()) return;
-      final answer = await askModel(_wish.text, books, reader, cancel: cancel);
+      final answer = await askModel(input, books, reader, cancel: cancel);
       if (latest()) setState(() => _answer = answer);
     } on AiCancelled {
       return;

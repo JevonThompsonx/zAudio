@@ -9,6 +9,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// A release build passes -PrequireTagVersion=true so it can never ship with
+// the version that happens to be in the tree.
+if (providers.gradleProperty("requireTagVersion").orNull == "true") {
+    listOf("VERSION_NAME", "VERSION_CODE").forEach { name ->
+        require(!System.getenv(name).isNullOrBlank()) { "$name must be set when requireTagVersion is true" }
+    }
+}
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {

@@ -3,6 +3,7 @@ package com.jsquared.zaudio.localai
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
@@ -46,9 +47,12 @@ class LocalAiChannel private constructor(
             ActivityManager.MemoryInfo().also(manager::getMemoryInfo).totalMem / 1_000_000_000.0
         }
 
-    /** The engine is built for 64 bit processors only. */
+    /** Only where the native library is packaged: arm64 in release, x86_64 in debug. */
     private val models =
-        if (Build.SUPPORTED_ABIS.any { it == "arm64-v8a" || it == "x86_64" }) LocalModels.all else emptyList()
+        LocalModels.forAbis(
+            Build.SUPPORTED_ABIS,
+            context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
+        )
 
     private val answers = ConcurrentHashMap<Int, Job>()
     private var watching: Job? = null

@@ -2,6 +2,7 @@ import 'dart:developer' as dev;
 
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:zaudio/app/logs/redact.dart';
 import 'package:zaudio/app/models/log_entry.dart';
 import 'package:zaudio/app/providers/logs_provider.dart';
 import 'package:zaudio/app/providers/settings_provider.dart';
@@ -43,13 +44,16 @@ class LogService {
     final enableHttp = _container.read(enableHttpLogsProvider);
     if (level == .http && !enableHttp) return;
 
-    final msg = originalError != null ? '$message\n$originalError' : message;
+    final msg = redactAddresses(
+      originalError != null ? '$message\n$originalError' : message,
+    );
+    final stack = _truncateStackTrace(stackTrace);
     final entry = LogEntry(
       timestamp: DateTime.now(),
       message: _truncateMessage(msg),
       source: source,
       level: level,
-      stackTrace: _truncateStackTrace(stackTrace),
+      stackTrace: stack == null ? null : redactAddresses(stack),
     );
 
     if (kDebugMode) {

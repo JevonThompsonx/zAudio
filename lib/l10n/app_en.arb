@@ -839,6 +839,7 @@
   "modelLargeNote": "Also writes the summary for “Where was I?”. For phones with 8 GB of memory or more.",
   "modelTooBig": "This phone may not have enough memory for it.",
   "phoneModelsUnavailable": "No model can run on this phone. Your server can still help.",
+  "phoneModelsError": "The models on this phone could not be checked.",
   "downloadSize": "Download {size}",
   "@downloadSize": {"placeholders": {"size": {"type": "String"}}},
   "resumeSize": "Resume, {size} left",

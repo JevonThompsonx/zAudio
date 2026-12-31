@@ -2,6 +2,16 @@
 
 Newest first. A changed decision gets a new entry.
 
+## DEC-008 · The version code comes from pubspec.yaml
+
+- 2026-12-31. `version:` in `pubspec.yaml` is `MAJOR.MINOR.PATCH+N`, and `N`
+  is the Android versionCode (0.2.0+2 gave versionCode 2 in the published APK).
+  The release is one arm64 APK built with
+  `flutter build apk --release --target-platform android-arm64`, so the APK
+  carries `N` directly. If a split build is ever used, Gradle sets
+  `N * 10 + ABI` (arm64 is 2); a split build and a plain build must not share a
+  release line. Raise `N` for every published release and never lower it.
+
 ## DEC-007 · Release for 64 bit ARM only
 
 - 2026-12-31. The kit's advice: four processor types multiply the size. A phone

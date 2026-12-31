@@ -56,6 +56,7 @@ class ModelDownloads(
         model: LocalModel,
         onInstalled: suspend () -> Unit = {},
     ) {
+        if (model.id in deleting) return
         if (jobs[model.id]?.isActive == true) return
         val turn = Any()
         turns[model.id] = turn
@@ -104,11 +105,15 @@ class ModelDownloads(
             try {
                 running?.cancel()
                 running?.join()
-                beforeDelete(model)
-                store.delete(model)
+                oneAtATime.withLock {
+                    beforeDelete(model)
+                    store.delete(model)
+                }
             } finally {
-                deleting -= model.id
+                // Still marked as deleting while the status is written, so a
+                // new download cannot be shown as started before this refresh.
                 refresh(model)
+                deleting -= model.id
             }
         }
     }

@@ -83,7 +83,30 @@ class _RecapDialogState extends ConsumerState<RecapDialog> {
     }
   }
 
+  Future<void> _summarize(String heard) async {
+    setState(() {
+      _error = null;
+      _recap = null;
+      _stage = .summary;
+    });
+    try {
+      final reader = await ref.read(aiReaderProvider.future);
+      if (!mounted) return;
+      final recap = await summarize(heard, reader, _cancel);
+      if (mounted) setState(() => _recap = recap);
+    } on AiCancelled {
+      return;
+    } catch (e) {
+      if (mounted) setState(() => _recap = Recap(heard, failure: '$e'));
+    }
+  }
+
   void _retry() {
+    final heard = _recap?.heard;
+    if (heard != null && heard.isNotEmpty) {
+      _summarize(heard);
+      return;
+    }
     setState(() {
       _error = null;
       _recap = null;

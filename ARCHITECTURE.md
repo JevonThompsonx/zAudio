@@ -50,9 +50,35 @@ A second play session with its own device id and `forceTranscode` makes HLS
 pieces. The app takes the pieces before the listening position, closes the
 session without a sync, and sends the audio to the AI server.
 
+## Release
+
+- Public feed: <https://github.com/JevonThompsonx/zaudio-android-releases>.
+  v0.2.0 is published there as `zaudio-v0.2.0.apk`.
+- The signing key is kept outside the repository and is never copied into it.
+  Its path is not recorded here.
+- Certificate SHA-256: cc05d9547b301db965151a945e2c478952a394b80f065a53b0a34498696879e9
+- Check a build before publishing: `tools/check-release.sh <apk> <version>`
+  reads versionName and versionCode with aapt2 and compares the certificate
+  with the line above using apksigner. It passed on the published v0.2.0 APK
+  (versionCode 2) on 2026-12-31.
+- With `-PrequireTagVersion=true` the Gradle build fails unless `VERSION_NAME`
+  and `VERSION_CODE` are set. `tools/smoke/` starts a release APK on an
+  emulator and fails when it does not stay open.
+
+## Known limits
+
+- Android allows cleartext HTTP everywhere: `usesCleartextTraffic` and the
+  network security config are inherited from Storii, and the config also
+  trusts user certificates. The app warns before saving a non-HTTPS server
+  outside the local network, but a home server on plain HTTP keeps working.
+  This is on purpose for now.
+
 ## Verified
 
 2026-12-31, against Audiobookshelf 3.0.1: upload, list, series parsing, rename,
 removal with files, and the recap's audio. The AI server and zMedia calls are
 tested against stubs only. The model on the phone compiles, and its download,
-hash and idle code is tested on a computer; it has not run on a phone.
+hash and idle code is tested on a computer; it has not run on a phone. The
+Gemma 4 E2B and Qwen 3.5 0.8B Hugging Face pages state Apache 2.0 on
+2026-12-31. The published v0.2.0 APK matches the pinned certificate above.
+The release keep rules and an emulator start are NOT VERIFIED.

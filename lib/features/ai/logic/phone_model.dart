@@ -109,6 +109,6 @@ class PhoneModel {
 
 final phoneModelProvider = Provider((ref) => const PhoneModel());
 
-final phoneModelsProvider = StreamProvider<List<PhoneModelInfo>>(
+final phoneModelsProvider = StreamProvider.autoDispose<List<PhoneModelInfo>>(
   (ref) => ref.watch(phoneModelProvider).watch(),
 );

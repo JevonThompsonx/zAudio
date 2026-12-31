@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/keys.dart';
 import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/redact.dart';
 import 'package:zaudio/app/models/log_entry.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
 import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
@@ -38,14 +39,13 @@ void showLogEntrySheet(BuildContext context, LogEntry entry) {
                         icon: const Icon(Icons.copy_rounded),
                         tooltip: l10n.copy,
                         onPressed: () async {
-                          final fullLog =
-                              '''
+                          final fullLog = redactAddresses('''
 Timestamp: ${entry.timestamp.fString(forLogs: true)}
 Level: ${entry.level.name.toUpperCase()}
 Source: ${entry.source ?? 'N/A'}
 Message: ${entry.message}
       ${entry.stackTrace != null ? '\nStackTrace:\n${entry.stackTrace}' : ''}
-''';
+''');
                           await Clipboard.setData(ClipboardData(text: fullLog));
 
                           if (context.mounted) {
