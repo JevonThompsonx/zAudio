@@ -138,6 +138,9 @@ extension AppSettingsSetters on AppSettingsNotifier {
   Future<void> setLiquidGlass(bool value) =>
       _save(state.copyWith(liquidGlass: value));
 
+  Future<void> setAiRoute(AiRoute value) =>
+      _save(state.copyWith(aiRoute: value));
+
   Future<void> setCompletedColor(Color value) =>
       _save(state.copyWith(completedColor: value));
 
@@ -199,6 +202,11 @@ final usePureBlackProvider = Provider<bool>(
 final liquidGlassProvider = Provider<bool>(
   (ref) => ref.watch(appSettingsProvider.select((s) => s.liquidGlass)),
   name: 'liquidGlassProvider',
+);
+
+final aiRouteProvider = Provider<AiRoute>(
+  (ref) => ref.watch(appSettingsProvider.select((s) => s.aiRoute)),
+  name: 'aiRouteProvider',
 );
 
 final completedColorProvider = Provider<Color>(

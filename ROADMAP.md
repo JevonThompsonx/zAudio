@@ -4,19 +4,23 @@
 
 1. T-01 Run on a phone: sign in, both looks, remove, upload, assistant, recap,
    large text and TalkBack.
-2. T-02 Signing key and first release.
-3. T-03 Try the AI server and zMedia calls against the real servers.
-4. T-04 Model on the phone (LiteRT-LM) as the first step before the AI server.
+2. T-03 Try the AI server and zMedia calls against the real servers with the
+   test buttons under AI and servers.
+3. T-05 Test both models on the phone in the release build: speed, warmth, memory.
+4. T-06 Publish 0.2.0.
 
 ## Later
 
+- Speech on the phone (sherpa-onnx), so that a recap needs no server
+- Say what a series is missing, and request that book in one tap
+- Undo for a genre change; merge or remove duplicates from the list
 - Accessibility, performance and security passes over the whole app
-- Speak a wish instead of typing it
 - Translate the new texts (they show in English)
 - E-book reader, Chromecast
 - Downloads and widget after a book is removed from the server
 
 ## Done
 
+- 2026-12-31 0.2.0 in the tree: AI on the phone, tiers, tests, a better assistant
+- 2026-12-31 signing key, `zaudio-android-releases`, 0.1.0 published
 - 2026-12-31 fork, rename, look, removal and upload, assistant, recap
-  (`flutter analyze` clean, `flutter test` 174 passed)

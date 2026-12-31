@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:zaudio/features/ai/logic/book_info.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 enum PickReason { nextInSeries, sameAuthor, sameGenre }
 
@@ -25,12 +28,18 @@ List<Pick> whatNext(List<BookInfo> books, {int limit = 20}) {
       picks.putIfAbsent(book.id, () => Pick(book, reason, detail));
 
   for (final series in {for (final b in finished) ?b.series}) {
+    final parts = books.where((b) => b.series == series && b.sequence != null);
+    // In the middle of the series already: finishing that comes first.
+    if (parts.any((b) => b.state == .inProgress)) continue;
+    final last = parts
+        .where((b) => b.state == .finished)
+        .fold(double.negativeInfinity, (m, b) => max(m, b.sequence!));
+    final left = parts.where((b) => b.state == .notStarted).toList()
+      ..sort((a, b) => a.sequence!.compareTo(b.sequence!));
+    // The one after the last finished, or an earlier one that was left out.
     final next =
-        unstarted
-            .where((b) => b.series == series && b.sequence != null)
-            .toList()
-          ..sort((a, b) => a.sequence!.compareTo(b.sequence!));
-    if (next.isNotEmpty) add(next.first, .nextInSeries, series);
+        left.firstWhereOrNull((b) => b.sequence! > last) ?? left.firstOrNull;
+    if (next != null) add(next, .nextInSeries, series);
   }
   // Later books of a series wait for the earlier ones.
   final waiting = unstarted.where((b) => b.series == null).toList();

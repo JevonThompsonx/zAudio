@@ -24,6 +24,8 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
       DynamicSchemeVariant.fidelity,
   usePureBlack: json['usePureBlack'] as bool? ?? false,
   liquidGlass: json['liquidGlass'] as bool? ?? false,
+  aiRoute:
+      $enumDecodeNullable(_$AiRouteEnumMap, json['aiRoute']) ?? AiRoute.auto,
   completedColor: json['completedColor'] == null
       ? defaultCompletedColor
       : const ColorConverter().fromJson(
@@ -66,6 +68,7 @@ Map<String, dynamic> _$AppSettingsToJson(
   'schemeVariant': _$DynamicSchemeVariantEnumMap[instance.schemeVariant]!,
   'usePureBlack': instance.usePureBlack,
   'liquidGlass': instance.liquidGlass,
+  'aiRoute': _$AiRouteEnumMap[instance.aiRoute]!,
   'completedColor': const ColorConverter().toJson(instance.completedColor),
   'inProgressColor': const ColorConverter().toJson(instance.inProgressColor),
   'currentUser': ?instance.currentUser?.toJson(),
@@ -95,4 +98,10 @@ const _$DynamicSchemeVariantEnumMap = {
   DynamicSchemeVariant.content: 'content',
   DynamicSchemeVariant.rainbow: 'rainbow',
   DynamicSchemeVariant.fruitSalad: 'fruitSalad',
+};
+
+const _$AiRouteEnumMap = {
+  AiRoute.auto: 'auto',
+  AiRoute.phoneOnly: 'phoneOnly',
+  AiRoute.serverOnly: 'serverOnly',
 };

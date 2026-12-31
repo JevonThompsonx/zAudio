@@ -9,6 +9,7 @@ import 'package:zaudio/app/models/enums.dart';
 import 'package:zaudio/app/models/storage_location.dart';
 import 'package:zaudio/app/models/user.dart';
 import 'package:zaudio/app/models/user_settings.dart';
+import 'package:zaudio/features/ai/logic/tiers.dart';
 import 'package:zaudio/storage/local/settings_store.dart';
 
 export 'package:zaudio/app/models/app_settings.dart';

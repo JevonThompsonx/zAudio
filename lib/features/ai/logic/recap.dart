@@ -1,7 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/ai/logic/ai_reader.dart';
+import 'package:zaudio/features/ai/logic/text.dart';
+import 'package:zaudio/features/ai/logic/tiers.dart';
 
 /// Audio that is read once has no place in the HTTP cache.
 final _noCache = const CacheOptions(store: null, policy: .noCache).toExtra();
@@ -9,10 +14,70 @@ final _noCache = const CacheOptions(store: null, policy: .noCache).toExtra();
 /// How much of the story is read back.
 const recapLength = Duration(minutes: 3);
 
-const recapPrompt =
-    'These are the last minutes someone heard of an audiobook. In at most '
-    'four sentences, say who is there and what was happening, so they can go '
-    'on listening. Use only this text. Do not guess what comes next.';
+/// What was heard, cut to what a model on the phone can take in. The end is
+/// kept, because that is where the listener stopped.
+AiPrompt recapPrompt(String heard) => AiPrompt(
+  'You remind a listener where they stopped in an audiobook. Say in at most '
+  'four short sentences who is there and what just happened. Tell it from '
+  'outside, with names, never as "I". Use only the text given. Do not guess '
+  'what comes next.',
+  heard.length <= 4500 ? heard : heard.substring(heard.length - 4500),
+);
+
+enum RecapStage { audio, words, summary }
+
+class Recap {
+  const new(this.heard, {this.summary, this.tier, this.failure});
+
+  /// The words that were spoken.
+  final String heard;
+
+  /// Null when no model could sum them up; [failure] then says why.
+  final String? summary;
+  final AiTier? tier;
+  final String? failure;
+}
+
+/// Speech is only written down by the owner's server, so a recap needs it.
+bool canRecap(AiReader reader) => reader.mayUseServer;
+
+/// Sends nothing more once [cancel] is used.
+Future<Recap> makeRecap(
+  AiReader reader, {
+  required Future<Uint8List> Function() audio,
+  required void Function(RecapStage stage) onStage,
+  required CancelToken cancel,
+}) async {
+  if (!canRecap(reader)) throw AiException(l10n.recapNotSetUp);
+  void stopIfCancelled() {
+    if (cancel.isCancelled) throw const AiCancelled();
+  }
+
+  final server = reader.server!;
+  onStage(.audio);
+  // The speech model loads while Audiobookshelf cuts the audio.
+  final warm = server.warm(cancel: cancel);
+  final sound = await audio();
+  await warm;
+  stopIfCancelled();
+  if (!canRecap(reader)) throw AiException(l10n.recapNotSetUp);
+  onStage(.words);
+  final heard = (await server.transcribe(sound, cancel: cancel)).trim();
+  stopIfCancelled();
+  if (heard.isEmpty) return const Recap('');
+  onStage(.summary);
+  try {
+    final result = await reader.read(
+      recapPrompt(heard),
+      (answer) => sentences(answer, 4),
+      writes: true,
+      cancel: cancel,
+    );
+    return Recap(heard, summary: result.value, tier: result.tier);
+  } on TiersExhausted catch (e) {
+    return Recap(heard, failure: '$e');
+  }
+}
 
 /// The pieces of an HLS playlist that cover [back] up to [position].
 List<String> segmentsBefore(
@@ -43,7 +108,11 @@ class RecapAudio {
 
   final ApiClient _client;
 
-  Future<Uint8List> fetch(String itemId, Duration position) async {
+  Future<Uint8List> fetch(
+    String itemId,
+    Duration position, {
+    CancelToken? cancel,
+  }) async {
     final session = await ItemApi(_client).createSession(
       libraryItemId: itemId,
       params: const PlayItemRequestParams(
@@ -68,6 +137,7 @@ class RecapAudio {
       );
       final audio = BytesBuilder(copy: false);
       for (final name in segmentsBefore(playlist.data!, position: position)) {
+        if (cancel?.isCancelled ?? false) throw const AiCancelled();
         audio.add(await _segment('$folder/$name'));
       }
       return audio.takeBytes();

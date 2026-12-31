@@ -2,6 +2,19 @@
 
 Newest first. A changed decision gets a new entry.
 
+## DEC-007 · Release for 64 bit ARM only
+
+- 2026-12-31. The kit's advice: four processor types multiply the size. A phone
+  with a 32 bit processor cannot update from 0.1.0.
+
+## DEC-006 · A model on the phone, first in line
+
+- 2026-12-31, from the z apps' kit and zReader's DEC-014. Replaces the last two
+  sentences of DEC-004. The small model only sorts words; only the large one
+  writes. Length and state of a book are read by rules, never by a model.
+- Speech on the phone is left out: it needs a second engine and a second
+  download. The recap keeps needing the AI server.
+
 ## DEC-005 · Recap through the server's HLS pieces
 
 - 2026-12-31. Audiobookshelf cuts the audio for any file format, so no native

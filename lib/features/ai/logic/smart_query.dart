@@ -1,9 +1,11 @@
-import 'dart:convert';
-
+import 'package:zaudio/features/ai/logic/ai_reader.dart';
 import 'package:zaudio/features/ai/logic/book_info.dart';
+import 'package:zaudio/features/ai/logic/text.dart';
 
 const _shortHours = 6;
 const _longHours = 15;
+
+final _apostrophes = RegExp("['’]");
 
 /// Words that say nothing about which book is wanted.
 const _filler = {
@@ -20,6 +22,7 @@ class SmartQuery {
   const new({
     this.genres = const [],
     this.state,
+    this.notFinished = false,
     this.minHours,
     this.maxHours,
     this.words = const [],
@@ -28,15 +31,27 @@ class SmartQuery {
   /// Any of these.
   final List<String> genres;
   final ReadState? state;
+
+  /// Started or not, but not finished.
+  final bool notFinished;
   final num? minHours;
   final num? maxHours;
 
   /// All of these, in the title, author, series, narrator or description.
   final List<String> words;
 
+  SmartQuery withoutWords() => SmartQuery(
+    genres: genres,
+    state: state,
+    notFinished: notFinished,
+    minHours: minHours,
+    maxHours: maxHours,
+  );
+
   bool matches(BookInfo book) {
     final hours = book.duration.inMinutes / 60;
     if (state != null && book.state != state) return false;
+    if (notFinished && book.state == .finished) return false;
     if (minHours != null && hours < minHours!) return false;
     if (maxHours != null && hours > maxHours!) return false;
     if (genres.isNotEmpty &&
@@ -45,18 +60,41 @@ class SmartQuery {
         )) {
       return false;
     }
-    final text = [
-      book.title,
-      book.author,
-      book.series ?? '',
-      book.narrator,
-      book.description,
-    ].join(' ').toLowerCase();
-    return words.every(text.contains);
+    return words.every((w) => _weight(book, w) > 0);
+  }
+
+  /// The books that fit, those that have the words in their title first.
+  List<BookInfo> search(List<BookInfo> books) {
+    final weights = {
+      for (final book in books)
+        if (matches(book))
+          book: words.fold(0, (sum, word) => sum + _weight(book, word)),
+    };
+    return weights.keys.toList()..sort((a, b) {
+      final better = weights[b]!.compareTo(weights[a]!);
+      return better != 0 ? better : a.title.compareTo(b.title);
+    });
+  }
+
+  static int _weight(BookInfo book, String word) {
+    // "dragons" finds "dragon", and "war" does not find "toward".
+    final stem = word.length > 3 && word.endsWith('s') && !word.endsWith('ss')
+        ? word.substring(0, word.length - 1)
+        : word;
+    final start = RegExp(
+      r'(^|[^\p{L}\p{N}])' + RegExp.escape(stem),
+      unicode: true,
+    );
+    bool has(String text) =>
+        start.hasMatch(text.toLowerCase().replaceAll(_apostrophes, ''));
+    if (has(book.title)) return 4;
+    if (has(book.author) || has(book.series ?? '')) return 3;
+    if (has(book.narrator)) return 2;
+    return has(book.description) || book.genres.any(has) ? 1 : 0;
   }
 
   static SmartQuery parse(String input, List<String> genres) {
-    var text = ' ${input.toLowerCase().replaceAll(RegExp("['’]"), '')} ';
+    var text = ' ${input.toLowerCase().replaceAll(_apostrophes, '')} ';
 
     bool take(String pattern) {
       final found = RegExp(pattern);
@@ -79,7 +117,10 @@ class SmartQuery {
     if (take(r'\blong\b')) minHours ??= _longHours;
 
     ReadState? state;
-    if (take(r'\b(not|havent|never) (yet )?(started|read|listened)( to)?\b') ||
+    final notFinished = take(r'\b(not|havent|never) (yet )?finished\b');
+    if (take(
+          r'\b(not|havent|never) (yet )?(started|read|listened|heard|tried|touched)( to)?\b',
+        ) ||
         take(r'\bunread\b') ||
         take(r'\bnew to me\b')) {
       state = .notStarted;
@@ -90,68 +131,83 @@ class SmartQuery {
     }
 
     final wanted = [
-      for (final genre in genres)
+      // "Science Fiction" before "Fiction", which is a part of it.
+      for (final genre in [
+        ...genres,
+      ]..sort((a, b) => b.length.compareTo(a.length)))
         if (take('\\b${RegExp.escape(genre.toLowerCase())}\\b')) genre,
     ];
 
     return SmartQuery(
       genres: wanted,
       state: state,
+      notFinished: notFinished,
       minHours: minHours,
       maxHours: maxHours,
-      words: [
-        for (final word in text.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
-          if (word.length > 1 && !_filler.contains(word)) word,
-      ],
+      words: _words(text),
     );
   }
 
-  static String prompt(List<String> genres) =>
-      'Turn the wish for an audiobook into JSON: '
-      '{"genres":[],"state":"","max_hours":null,"min_hours":null,"words":[]}. '
-      'genres only from: ${genres.join(', ')}. '
-      'state is "notStarted", "inProgress", "finished" or "". '
-      'words are names or subjects copied from the wish. Answer with JSON only.';
+  static List<String> _words(String text) => [
+    for (final word in text.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
+      if (word.length > 1 && !_filler.contains(word)) word,
+  ];
+
+  /// Books with all words of [input] in their title, when it has at least two.
+  static List<BookInfo> titled(String input, List<BookInfo> books) {
+    final words = _words(input.toLowerCase().replaceAll(_apostrophes, ''));
+    if (words.length < 2) return const [];
+    return [
+      for (final book in books)
+        if (words.every((w) => _weight(book, w) == 4)) book,
+    ];
+  }
+
+  /// Length and state are not asked for: a small model gets those wrong, and
+  /// [parse] knows the ways to say them.
+  static AiPrompt prompt(String input, List<String> genres) => AiPrompt(
+    'Sort the wish of an audiobook listener into JSON: '
+    '{"genres":[],"words":[]}. genres: only from this list, those that suit '
+    'the wish: ${genreList(genres)}. words: names or subjects copied from the '
+    'wish, without the genres. Answer with JSON only.',
+    cut(input, 300),
+    most: 80,
+  );
 
   /// Reads a model's answer. Values that are not in [genres] or [input] are
-  /// dropped, so a model cannot make up what was asked.
+  /// dropped, so a model cannot make up what was asked. Null when it adds
+  /// nothing to search with.
   static SmartQuery? fromModel(
     String answer, {
     required String input,
     required List<String> genres,
   }) {
-    final start = answer.indexOf('{');
-    final end = answer.lastIndexOf('}');
-    if (start < 0 || end < start) return null;
-    final Object? json;
-    try {
-      json = jsonDecode(answer.substring(start, end + 1));
-    } on FormatException {
-      return null;
-    }
-    if (json is! Map<String, dynamic>) return null;
+    final json = jsonIn(answer);
+    if (json == null) return null;
 
-    final said = input.toLowerCase();
-    List<String> strings(Object? value) =>
-        value is List ? value.whereType<String>().toList() : const [];
-    num? number(Object? value) =>
-        value is num && said.contains('${value.toInt()}') ? value : null;
-    final named = strings(json['genres']).map((g) => g.toLowerCase()).toSet();
-    // "short" and "long" carry no number; the plain parser knows them.
     final plain = parse(input, genres);
-
-    return SmartQuery(
+    List<String> strings(Object? value) => value is List
+        ? [for (final v in value.whereType<String>()) v.toLowerCase().trim()]
+        : const [];
+    final named = {
+      ...strings(json['genres']),
+      ...plain.genres.map((g) => g.toLowerCase()),
+    };
+    final query = SmartQuery(
       genres: [
         for (final genre in genres)
           if (named.contains(genre.toLowerCase())) genre,
       ],
-      state: ReadState.values.asNameMap()[json['state']],
-      maxHours: number(json['max_hours']) ?? plain.maxHours,
-      minHours: number(json['min_hours']) ?? plain.minHours,
+      state: plain.state,
+      notFinished: plain.notFinished,
+      minHours: plain.minHours,
+      maxHours: plain.maxHours,
       words: [
         for (final word in strings(json['words']))
-          if (said.contains(word.toLowerCase())) word.toLowerCase(),
+          for (final part in word.replaceAll(_apostrophes, '').split(' '))
+            if (plain.words.contains(part)) part,
       ],
     );
+    return query.genres.isEmpty && query.words.isEmpty ? null : query;
   }
 }

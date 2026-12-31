@@ -6,6 +6,7 @@ import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/logs/log_service.dart';
 import 'package:zaudio/app/providers/authenticated_user_provider.dart';
 import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/features/ai/logic/assistant_providers.dart';
 import 'package:zaudio/features/item/logic/item_detail_provider.dart';
 
 part 'item_metadata_notifier.freezed.dart';
@@ -56,6 +57,7 @@ class ItemMetadataNotifier extends _$ItemMetadataNotifier {
       final repo = ref.read(itemRepositoryProvider(user));
       final params = diffMedia(draft: curr.draft, original: curr.original);
       await repo.updateMetadata(id, parameters: params);
+      if (ref.mounted) ref.invalidate(assistantItemsProvider);
       return true;
     } catch (e) {
       return false;

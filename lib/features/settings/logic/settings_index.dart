@@ -7,6 +7,7 @@ enum SettingId {
   rootDownloads,
   rootLibrary,
   rootCustomization,
+  rootAi,
   rootAdvanced,
   rootResetTips,
   accountSwitchAccount,
@@ -140,6 +141,13 @@ List<SettingsIndexEntry> buildSettingsIndex() => [
     id: .rootCustomization,
     title: l10n.customization,
     route: '/more/settings/customization',
+    screen: l10n.settings,
+  ),
+  SettingsIndexEntry(
+    id: .rootAi,
+    title: l10n.homeServers,
+    subtitle: l10n.aiSettingsSubtitle,
+    route: '/more/settings',
     screen: l10n.settings,
   ),
   SettingsIndexEntry(

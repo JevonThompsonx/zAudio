@@ -32,6 +32,15 @@ ThemeData applyZLook(ThemeData base, {required bool liquidGlass}) {
         side: liquidGlass ? BorderSide(color: glass.rim) : BorderSide.none,
       ),
     ),
+    // No page draws behind its app bar, so it can be clear without text showing
+    // through it.
+    appBarTheme: liquidGlass
+        ? base.appBarTheme.copyWith(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+          )
+        : base.appBarTheme,
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: liquidGlass ? glass.barFill : scheme.surfaceContainer,
     ),

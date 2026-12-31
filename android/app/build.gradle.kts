@@ -85,6 +85,16 @@ android {
     }
 }
 
+// Flutter only leaves out its own libraries for other processors. Those of
+// plugins would let the app install on a phone where it cannot start.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        listOf("armeabi-v7a", "x86", "x86_64").forEach {
+            variant.packaging.jniLibs.excludes.add("lib/$it/**")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
@@ -98,4 +108,9 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.media:media:1.8.0")
+    // Runs a small language model on the phone: https://ai.google.dev/edge/litert-lm/android
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }

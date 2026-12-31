@@ -1,11 +1,13 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:zaudio/api/abs/abs_api.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/providers/api_providers.dart';
 import 'package:zaudio/app/providers/authenticated_user_provider.dart';
 import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/features/ai/logic/cleanup.dart';
 import 'package:zaudio/features/library/logic/user_libraries_provider.dart';
 import 'package:zaudio/features/manage/logic/refresh_library.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
@@ -27,6 +29,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   var _files = <PlatformFile>[];
   double? _progress;
 
+  /// The title that came from a file name and not from the owner.
+  String? _guess;
+
   @override
   void dispose() {
     _title.dispose();
@@ -38,7 +43,15 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   Future<void> _pick() async {
     final picked = await FilePicker.pickFiles();
     if (!mounted || picked.isEmpty) return;
-    setState(() => _files = picked.where((f) => f.path != null).toList());
+    setState(() {
+      _files = picked.where((f) => f.path != null).toList();
+      // A guess from the file name saves typing and can be changed.
+      final typed = _title.text.trim();
+      if ((typed.isEmpty || typed == _guess) && _files.isNotEmpty) {
+        final name = p.basenameWithoutExtension(_files.first.name);
+        _title.text = _guess = tidyTitle(name) ?? name;
+      }
+    });
   }
 
   Future<void> _upload(Library library, Folder folder) async {
@@ -168,7 +181,17 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           label: Text(l10n.chooseFiles),
         ),
         for (final file in _files)
-          ListTile(dense: true, title: Text(file.name)),
+          ListTile(
+            dense: true,
+            title: Text(file.name),
+            trailing: IconButton(
+              tooltip: l10n.remove,
+              icon: const Icon(Icons.close),
+              onPressed: busy
+                  ? null
+                  : () => setState(() => _files = [..._files]..remove(file)),
+            ),
+          ),
         const SizedBox(height: 12),
         if (busy) LinearProgressIndicator(value: _progress),
         const SizedBox(height: 12),

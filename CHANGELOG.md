@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-31
+
+### Added
+
+- optional AI on the phone: download a model once, and nothing you ask leaves it
+- choose where AI may run: automatic, phone only, or your server
+- a test for each model and server, with the reason when it fails
+- ask: examples, best matches first, and "closest" when nothing fits exactly
+- clean up: filters, tidy many titles at once with undo, books that are there twice, genre suggestions from your own genres
+- request: how far your requests are, and what is already in the library
+- "Where was I?" shows each step, the words that were said, and retry
+- surprise me, covers in the assistant, a title filled in from the uploaded file
+
+### Changed
+
+- what next continues after the last book you finished in a series
+- your key is not sent without encryption outside your network unless you agree
+- the top bar is clear in Liquid Glass
+
+### Fixed
+
+- the assistant loaded the whole library again every few seconds during playback
+- leaving the assistant could fail when zMedia was not set up
+- an empty answer from a model listed every book
+
 ## [v0.1.0] - 2026-12-31
 
 ### Added

@@ -18,8 +18,8 @@ Likhith Praveen K. It is not affiliated with Storii or Audiobookshelf.
   through zMedia, and "Where was I?"
 - z family look: Material, or Liquid Glass
 
-The assistant works with plain code on the phone. An AI server and zMedia of
-your own are optional.
+The assistant works with plain rules. A model on the phone, an AI server and
+zMedia of your own are optional.
 
 [PRODUCT.md](PRODUCT.md) lists what is built and [ROADMAP.md](ROADMAP.md) what is next.
 
@@ -32,8 +32,10 @@ flutter pub get
 dart run build_runner build
 flutter analyze
 flutter test
-flutter build apk --release --split-per-abi
+flutter build apk --release --target-platform android-arm64
 ```
+
+Tests of the Android code: `cd android && ./gradlew :app:testDebugUnitTest`.
 
 A release build is signed from `android/key.properties`, which is never committed.
 

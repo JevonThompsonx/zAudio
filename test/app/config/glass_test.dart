@@ -43,6 +43,7 @@ void main() {
       expect(glass.scaffoldBackgroundColor.a, 0);
       expect(material.cardTheme.color!.a, 1);
       expect(glass.cardTheme.color!.a, lessThan(1));
+      expect(glass.appBarTheme.backgroundColor!.a, 0);
     });
   }
 }

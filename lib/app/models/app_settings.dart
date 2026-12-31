@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/theme.dart';
 import 'package:zaudio/app/models/storage_location.dart';
 import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/features/ai/logic/tiers.dart';
 import 'package:zaudio/shared/helpers/converters.dart';
 
 part 'app_settings.freezed.dart';
@@ -22,6 +23,8 @@ sealed class AppSettings with _$AppSettings {
     @Default(false) bool usePureBlack,
 
     @Default(false) bool liquidGlass,
+
+    @Default(AiRoute.auto) AiRoute aiRoute,
 
     @ColorConverter() @Default(defaultCompletedColor) Color completedColor,
 

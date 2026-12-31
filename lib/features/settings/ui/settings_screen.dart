@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/ai/ui/servers_screen.dart';
 import 'package:zaudio/features/settings/logic/settings_index.dart';
 import 'package:zaudio/features/settings/ui/account_section.dart';
 import 'package:zaudio/features/settings/ui/advanced/advanced_settings_screen.dart';
@@ -77,6 +78,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               isTarget: widget.targetId == .rootCustomization,
               targetKey: _targetKey,
               child: const CustomizationSettingsTile(),
+            ),
+            FlashTile(
+              isTarget: widget.targetId == .rootAi,
+              targetKey: _targetKey,
+              child: const AiSettingsTile(),
             ),
             FlashTile(
               isTarget: widget.targetId == .rootAdvanced,
