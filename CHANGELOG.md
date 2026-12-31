@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [v0.2.1] - 2026-12-31
+
+### Fixed
+
+- a failed upload says why, and the delete dialog says what happened to the files
+- what you typed for the assistant stays when the screen is left
+- a cancelled recap sends nothing more and closes its session on the server
+- a list of phone models that did not load can be tried again
+- removing a model no longer waits for the download of another one
+- logs that you share no longer name your server
+
 ## [v0.2.0] - 2026-12-31
 
 ### Added

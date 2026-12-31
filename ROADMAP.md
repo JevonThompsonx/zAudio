@@ -21,7 +21,7 @@
 
 ## Done
 
-- 2026-12-31 audit fixes: recap tracks, delete dialog, assistant draft, model
+- 2026-12-31 0.2.1 published, audit fixes: delete dialog, assistant draft, model
   download/delete order, ABI gate, upload error text, recap cancel and close,
   phone model error retry, log redaction, release check and version guard
 - 2026-12-31 0.2.0 in the tree and published: AI on the phone, tiers, tests, a

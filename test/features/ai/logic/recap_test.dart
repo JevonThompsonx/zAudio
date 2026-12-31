@@ -7,18 +7,6 @@ import 'package:zaudio/features/ai/logic/tiers.dart';
 import '../../../fakes/fake_recap.dart';
 import '../../../helpers/init_globals.dart';
 
-PlaybackSession _session(List<AudioTrack> tracks) => PlaybackSession(
-  id: 'session-1',
-  userId: 'user-1',
-  libraryId: 'library-1',
-  libraryItemId: 'item-1',
-  mediaType: .book,
-  duration: const Duration(minutes: 20),
-  startedAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-  audioTracks: tracks,
-);
-
 void main() {
   setUpAll(initGlobals);
   tearDownAll(disposeGlobals);
@@ -46,37 +34,6 @@ void main() {
     expect(pick(6, 60), ['out-0.ts']);
     expect(pick(0, 60), isEmpty);
     expect(pick(26, 3), ['out-3.ts', 'out-4.ts']);
-  });
-
-  test('the track and the place within it are picked', () {
-    final session = _session(const [
-      AudioTrack(
-        index: 0,
-        startOffset: Duration.zero,
-        duration: Duration(minutes: 6),
-        title: 'One',
-        contentUrl: 'https://abs.example/one/playlist.m3u8',
-      ),
-      AudioTrack(
-        index: 1,
-        startOffset: Duration(minutes: 6),
-        duration: Duration(minutes: 8),
-        title: 'Two',
-        contentUrl: 'https://abs.example/two/playlist.m3u8',
-      ),
-    ]);
-
-    final track = recapTrack(session, const Duration(minutes: 7, seconds: 30));
-
-    expect(track.url, 'https://abs.example/two/playlist.m3u8');
-    expect(track.within, const Duration(minutes: 1, seconds: 30));
-  });
-
-  test('a session without audio cannot be cut', () {
-    expect(
-      () => recapTrack(_session(const []), const Duration(minutes: 1)),
-      throwsA(isA<AiException>()),
-    );
   });
 
   group('cutting the audio', () {
@@ -113,6 +70,16 @@ void main() {
       );
       expect(watch.elapsedMilliseconds, lessThan(1000));
       expect(server.segmentRequests, 1);
+    });
+
+    test('a finished book still gives its last pieces', () async {
+      final server = FakeRecapServer();
+
+      final bytes = await RecapAudio(client(server))
+          // The fake playlist is one piece of 6 seconds.
+          .fetch('item-1', const Duration(seconds: 6));
+
+      expect(bytes, isNotEmpty);
     });
 
     test('a failed close keeps the audio that was fetched', () async {

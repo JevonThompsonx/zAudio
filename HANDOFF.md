@@ -1,10 +1,7 @@
 # Handoff
 
-2026-12-31. 0.2.0 is published in `zaudio-android-releases`. The tree holds
-the audit fixes after it, not published: recap tracks, the delete dialog, the
-assistant draft, model download/delete order, the ABI gate, upload errors,
-recap cancel/close, the phone model error state, log redaction, the release
-check script and the version guard.
+2026-12-31. 0.2.1 is published in `zaudio-android-releases`. It holds the fixes
+of an audit; see [CHANGELOG.md](CHANGELOG.md).
 
 - Checks: see the commands in [AGENTS.md](AGENTS.md), and
   `cd android && ./gradlew :app:testDebugUnitTest`.

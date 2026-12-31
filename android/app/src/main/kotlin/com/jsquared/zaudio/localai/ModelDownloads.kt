@@ -105,10 +105,9 @@ class ModelDownloads(
             try {
                 running?.cancel()
                 running?.join()
-                oneAtATime.withLock {
-                    beforeDelete(model)
-                    store.delete(model)
-                }
+                // Not behind [oneAtATime]: another model's download may hold that for a long time.
+                beforeDelete(model)
+                store.delete(model)
             } finally {
                 // Still marked as deleting while the status is written, so a
                 // new download cannot be shown as started before this refresh.

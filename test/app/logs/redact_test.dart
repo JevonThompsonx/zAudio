@@ -39,6 +39,24 @@ void main() {
     );
   });
 
+  test('the address that a refused connection names is removed', () {
+    expect(
+      redactAddresses(
+        'Connection refused (OS Error: Connection refused, errno = 111), '
+        'address = books.lan, port = 55555',
+      ),
+      isNot(contains('books.lan')),
+    );
+  });
+
+  test('a stack trace keeps its places', () {
+    const frames =
+        '#0 main (package:zaudio/main.dart:12:5)\n'
+        '#1 _rootRun (dart:async/zone.dart:1399:13)\n'
+        '#2 f (package:zaudio/app/log_service.dart:7:3)';
+    expect(redactAddresses(frames), frames);
+  });
+
   test('a logged error keeps no server address', () async {
     final capture = _Capture();
     final container = ProviderContainer(

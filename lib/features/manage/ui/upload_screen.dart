@@ -94,6 +94,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       if (mounted) setState(() => _files = []);
     } catch (e) {
       final reason = switch (e) {
+        ApiException(:final statusCode?) when statusCode > 0 =>
+          'HTTP $statusCode',
         ApiException(:final message) => message,
         AiException(:final message) => message,
         _ => '$e',

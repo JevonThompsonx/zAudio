@@ -7,7 +7,6 @@ import 'package:zaudio/app/init.dart';
 import 'package:zaudio/features/ai/logic/ai_reader.dart';
 import 'package:zaudio/features/ai/logic/text.dart';
 import 'package:zaudio/features/ai/logic/tiers.dart';
-import 'package:zaudio/features/player/logic/session_extensions.dart';
 
 /// Audio that is read once has no place in the HTTP cache.
 final _noCache = const CacheOptions(store: null, policy: .noCache).toExtra();
@@ -90,17 +89,6 @@ Future<Recap> summarize(
   }
 }
 
-/// The track that covers [position] and the offset within that track.
-({String url, Duration within}) recapTrack(
-  PlaybackSession session,
-  Duration position,
-) {
-  final tracks = session.audioTracks;
-  if (tracks == null || tracks.isEmpty) throw AiException(l10n.recapFailed);
-  final (index, within) = session.getIndexAndOffset(position);
-  return (url: tracks[index].contentUrl, within: within);
-}
-
 /// The pieces of an HLS playlist that cover [back] up to [position].
 List<String> segmentsBefore(
   String playlist, {
@@ -155,8 +143,10 @@ class RecapAudio {
     );
     try {
       stopIfCancelled();
-      final track = recapTrack(session, position);
-      final url = track.url;
+      // A transcoded session is one track over the whole book, however many files the book has.
+      final tracks = session.audioTracks;
+      if (tracks == null || tracks.isEmpty) throw AiException(l10n.recapFailed);
+      final url = tracks.single.contentUrl;
       final folder = url.substring(0, url.lastIndexOf('/'));
       final playlist = await _get<String>(
         url,
@@ -164,7 +154,7 @@ class RecapAudio {
         cancel: cancel,
       );
       final audio = BytesBuilder(copy: false);
-      for (final name in segmentsBefore(playlist, position: track.within)) {
+      for (final name in segmentsBefore(playlist, position: position)) {
         stopIfCancelled();
         audio.add(await _segment('$folder/$name', cancel: cancel));
       }

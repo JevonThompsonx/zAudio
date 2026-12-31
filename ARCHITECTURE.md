@@ -53,7 +53,7 @@ session without a sync, and sends the audio to the AI server.
 ## Release
 
 - Public feed: <https://github.com/JevonThompsonx/zaudio-android-releases>.
-  v0.2.0 is published there as `zaudio-v0.2.0.apk`.
+  The newest is v0.2.1, `zaudio-v0.2.1.apk`.
 - The signing key is kept outside the repository and is never copied into it.
   Its path is not recorded here.
 - Certificate SHA-256: cc05d9547b301db965151a945e2c478952a394b80f065a53b0a34498696879e9
