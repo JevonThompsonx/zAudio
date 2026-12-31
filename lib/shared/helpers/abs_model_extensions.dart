@@ -1,10 +1,10 @@
 //* app-layer extensions on API models
 
 import 'package:flutter/widgets.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 extension AudiobookSortX on Iterable<LibraryItem> {
   List<LibraryItem> sortedBySequence() {

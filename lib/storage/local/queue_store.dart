@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/models/queue_state.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/models/queue_state.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'queue_store.g.dart';
 

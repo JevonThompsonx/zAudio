@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/storage/local/font_service.dart';
+import 'package:zaudio/storage/local/font_service.dart';
 
 part 'user_fonts.g.dart';
 

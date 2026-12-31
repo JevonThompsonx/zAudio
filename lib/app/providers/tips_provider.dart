@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/app_tips.dart';
-import 'package:storii/storage/local/tips_store.dart';
+import 'package:zaudio/app/models/app_tips.dart';
+import 'package:zaudio/storage/local/tips_store.dart';
 
 part 'tips_provider.g.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/theme.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/settings/logic/dynamic_colors.dart';
+import 'package:zaudio/app/config/theme.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/settings/logic/dynamic_colors.dart';
 
 class SystemThemeTile extends ConsumerWidget {
   const new({super.key});

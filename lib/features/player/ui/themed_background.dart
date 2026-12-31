@@ -1,12 +1,12 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/cover_url_provider.dart';
-import 'package:storii/features/player/logic/player_theme.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/settings/logic/app_cache.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/cover_url_provider.dart';
+import 'package:zaudio/features/player/logic/player_theme.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/settings/logic/app_cache.dart';
 
 class ThemedBackground extends ConsumerWidget {
   const new({super.key, this.miniplayer = false, this.child});

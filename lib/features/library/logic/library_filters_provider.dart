@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/settings_provider.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
 
 part 'library_filters_provider.freezed.dart';
 part 'library_filters_provider.g.dart';

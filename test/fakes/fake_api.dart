@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:storii/api/abs/abs_api.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
 
 import 'fake_socket.dart';
 

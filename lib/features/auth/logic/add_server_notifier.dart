@@ -1,14 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/shared/helpers/app_error.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/helpers/local_network.dart';
-import 'package:storii/shared/helpers/ref_extensions.dart';
-import 'package:storii/storage/local/servers_store.dart';
-import 'package:storii/storage/local/users_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/local_network.dart';
+import 'package:zaudio/shared/helpers/ref_extensions.dart';
+import 'package:zaudio/storage/local/servers_store.dart';
+import 'package:zaudio/storage/local/users_store.dart';
 
 part 'add_server_notifier.g.dart';
 

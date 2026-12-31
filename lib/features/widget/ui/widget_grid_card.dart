@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/widget_config.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/widget/logic/widget_controller.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/press_feedback.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/widget_config.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/widget/logic/widget_controller.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/press_feedback.dart';
 
 class WidgetGridCard extends ConsumerWidget {
   const new(this.widgetId, {super.key, this.config});

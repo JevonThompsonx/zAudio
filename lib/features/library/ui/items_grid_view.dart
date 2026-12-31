@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/grid_height_provider.dart';
-import 'package:storii/features/library/ui/library_item_card.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/grid_height_provider.dart';
+import 'package:zaudio/features/library/ui/library_item_card.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class ItemsGridView extends ConsumerWidget {
   const new(

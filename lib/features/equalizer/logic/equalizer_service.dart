@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/equalizer/models/equalizer.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/equalizer/models/equalizer.dart';
 
 part 'equalizer_service.g.dart';
 

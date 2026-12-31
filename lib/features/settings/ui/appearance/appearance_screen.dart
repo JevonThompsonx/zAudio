@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/appearance/app_color_tile.dart';
-import 'package:storii/features/settings/ui/appearance/app_progress_color_tile.dart';
-import 'package:storii/features/settings/ui/appearance/binary_bytes_tile.dart';
-import 'package:storii/features/settings/ui/appearance/datetime_format_tile.dart';
-import 'package:storii/features/settings/ui/appearance/font_family.dart';
-import 'package:storii/features/settings/ui/appearance/font_scale.dart';
-import 'package:storii/features/settings/ui/appearance/marquee_speed_tile.dart';
-import 'package:storii/features/settings/ui/appearance/system_theme_tile.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_header.dart';
-import 'package:storii/features/settings/ui/settings_reset_button.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/appearance/app_color_tile.dart';
+import 'package:zaudio/features/settings/ui/appearance/app_progress_color_tile.dart';
+import 'package:zaudio/features/settings/ui/appearance/binary_bytes_tile.dart';
+import 'package:zaudio/features/settings/ui/appearance/datetime_format_tile.dart';
+import 'package:zaudio/features/settings/ui/appearance/font_family.dart';
+import 'package:zaudio/features/settings/ui/appearance/font_scale.dart';
+import 'package:zaudio/features/settings/ui/appearance/marquee_speed_tile.dart';
+import 'package:zaudio/features/settings/ui/appearance/system_theme_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_header.dart';
+import 'package:zaudio/features/settings/ui/settings_reset_button.dart';
 
 class AppearanceTile extends ConsumerWidget {
   const new({super.key});
@@ -125,6 +125,16 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
                     subtitle: Text(l10n.pureBlackSubtitle),
                     value: isPureBlack,
                     onChanged: notifier.setUsePureBlack,
+                  ),
+                ),
+                FlashTile(
+                  isTarget: widget.targetId == .appearanceLiquidGlass,
+                  targetKey: _targetKey,
+                  child: SwitchListTile(
+                    title: Text(l10n.liquidGlass),
+                    subtitle: Text(l10n.liquidGlassSubtitle),
+                    value: ref.watch(liquidGlassProvider),
+                    onChanged: notifier.setLiquidGlass,
                   ),
                 ),
                 FlashTile(

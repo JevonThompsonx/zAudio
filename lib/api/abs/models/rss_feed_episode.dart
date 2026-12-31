@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/rss_feed_episode_enclosure.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/rss_feed_episode_enclosure.dart';
 
 part 'rss_feed_episode.freezed.dart';
 part 'rss_feed_episode.g.dart';

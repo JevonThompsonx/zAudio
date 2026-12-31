@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 
 part 'download_item.freezed.dart';
 part 'download_item.g.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/grid_height_provider.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/grid_height_provider.dart';
 
 class SkeletonBox extends StatefulWidget {
   const new({super.key, this.width, this.height, this.borderRadius});

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/shared/widgets/press_feedback.dart';
-import 'package:storii/shared/widgets/stack_badge.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/shared/widgets/press_feedback.dart';
+import 'package:zaudio/shared/widgets/stack_badge.dart';
 
 class AuthorCard extends ConsumerWidget {
   const new(this.author, {super.key});

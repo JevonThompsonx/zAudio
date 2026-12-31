@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/stats/ui/stat_widgets.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/stats/ui/stat_widgets.dart';
 
 class StreakStat extends StatelessWidget {
   const new(this.days, {super.key});

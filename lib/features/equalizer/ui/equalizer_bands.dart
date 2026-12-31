@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/features/equalizer/logic/equalizer_controller.dart';
-import 'package:storii/features/equalizer/logic/equalizer_service.dart';
-import 'package:storii/features/equalizer/models/equalizer.dart';
-import 'package:storii/shared/widgets/app_slider.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_controller.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_service.dart';
+import 'package:zaudio/features/equalizer/models/equalizer.dart';
+import 'package:zaudio/shared/widgets/app_slider.dart';
 
 const _defaultMinDecibels = -12.0;
 const _defaultMaxDecibels = 12.0;

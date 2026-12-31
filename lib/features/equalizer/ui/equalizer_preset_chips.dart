@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/logic/equalizer_controller.dart';
-import 'package:storii/features/equalizer/logic/equalizer_presets.dart';
-import 'package:storii/shared/widgets/chip_editor.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_controller.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_presets.dart';
+import 'package:zaudio/shared/widgets/chip_editor.dart';
 
 class EqualizerPresetChips extends ConsumerStatefulWidget {
   const new({super.key});

@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/storage/local/playback_history_store.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/storage/local/playback_history_store.dart';
 
 part 'playback_history.g.dart';
 

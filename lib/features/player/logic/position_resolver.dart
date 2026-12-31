@@ -1,6 +1,6 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:storii/app/models/chapter.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/app/models/chapter.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 class PositionResolver {
   final List<Duration> _trackOffsets;

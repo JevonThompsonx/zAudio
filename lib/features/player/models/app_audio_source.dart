@@ -1,5 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:storii/shared/helpers/audio_mime_helper.dart';
+import 'package:zaudio/shared/helpers/audio_mime_helper.dart';
 
 class AppAudioSource {
   const new({

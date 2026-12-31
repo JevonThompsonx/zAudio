@@ -1,11 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/repositories/item_repository.dart';
-import 'package:storii/app/repositories/library_repository.dart';
-import 'package:storii/app/repositories/me_repository.dart';
-import 'package:storii/app/repositories/session_repository.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/repositories/item_repository.dart';
+import 'package:zaudio/app/repositories/library_repository.dart';
+import 'package:zaudio/app/repositories/me_repository.dart';
+import 'package:zaudio/app/repositories/session_repository.dart';
 
 part 'repository_providers.g.dart';
 

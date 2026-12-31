@@ -40,4 +40,4 @@ final class BugReportBodyProvider
   }
 }
 
-String _$bugReportBodyHash() => r'a4c428cc82bb42575d0148385ca223f63b77bdee';
+String _$bugReportBodyHash() => r'aa3320943a5fa23af1f8b375a5d312100be71993';

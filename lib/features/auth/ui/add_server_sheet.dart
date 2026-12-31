@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/features/auth/logic/add_server_notifier.dart';
-import 'package:storii/features/auth/logic/servers_provider.dart';
-import 'package:storii/features/auth/ui/advanced_options.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/features/auth/logic/add_server_notifier.dart';
+import 'package:zaudio/features/auth/logic/servers_provider.dart';
+import 'package:zaudio/features/auth/ui/advanced_options.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
 
 Future<String?> showAddServerSheet(
   BuildContext context, [

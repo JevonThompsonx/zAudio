@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/active_library_provider.dart';
-import 'package:storii/storage/local/downloaded_items_store.dart';
-import 'package:storii/storage/local/downloads_store.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/active_library_provider.dart';
+import 'package:zaudio/storage/local/downloaded_items_store.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 part 'shelves_provider.g.dart';
 

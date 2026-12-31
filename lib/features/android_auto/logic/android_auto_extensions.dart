@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/repositories/item_repository.dart';
-import 'package:storii/features/downloads/logic/cover_helper.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/repositories/item_repository.dart';
+import 'package:zaudio/features/downloads/logic/cover_helper.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 
 const _coversAuthority =
     '${kDebugMode ? debugApplicationId : applicationId}.covers';

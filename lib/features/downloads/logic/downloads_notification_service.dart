@@ -2,12 +2,12 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/helpers.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
 
 part 'downloads_notification_service.g.dart';
 
@@ -47,7 +47,7 @@ class DownloadsNotificationService implements DownloadsNotifications {
         AndroidFlutterLocalNotificationsPlugin
       >();
 
-  static const channelId = 'com.likhithpraveenk.storii.downloads';
+  static const channelId = 'com.jsquared.zaudio.downloads';
   static final channelName = l10n.downloads;
 
   @override

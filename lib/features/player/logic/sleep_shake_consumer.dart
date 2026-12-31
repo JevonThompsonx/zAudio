@@ -3,10 +3,10 @@ import 'dart:math' as math;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/sleep_timer_provider.dart';
 import 'package:vibration/vibration.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/sleep_timer_provider.dart';
 
 part 'sleep_shake_consumer.g.dart';
 

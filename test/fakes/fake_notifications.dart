@@ -1,5 +1,5 @@
-import 'package:storii/features/downloads/logic/downloads_notification_service.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/downloads/logic/downloads_notification_service.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
 
 typedef RecordedProgressNotification = ({
   String title,

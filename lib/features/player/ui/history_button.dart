@@ -2,20 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/playback_history.dart';
-import 'package:storii/features/player/logic/queue_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/ui/history_event_tile.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/playback_history.dart';
+import 'package:zaudio/features/player/logic/queue_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/ui/history_event_tile.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
 
 class HistoryButton extends StatelessWidget {
   const new({

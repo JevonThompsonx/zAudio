@@ -1,11 +1,11 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/android_auto/models/android_auto_media_id.dart';
-import 'package:storii/features/library/logic/active_library_provider.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/android_auto/models/android_auto_media_id.dart';
+import 'package:zaudio/features/library/logic/active_library_provider.dart';
 
 part 'android_auto_providers.g.dart';
 

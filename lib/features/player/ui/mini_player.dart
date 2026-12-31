@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/ui/themed_background.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/marquee_text.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/ui/themed_background.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/marquee_text.dart';
 
 class MiniPlayer extends ConsumerWidget {
   const new({super.key});

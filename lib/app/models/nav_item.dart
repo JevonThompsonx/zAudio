@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
+import 'package:zaudio/app/config/router.dart';
 
 class NavItem {
   final AppRoute route;

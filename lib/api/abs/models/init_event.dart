@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/user.dart';
+import 'package:zaudio/api/abs/models/user.dart';
 
 part 'init_event.freezed.dart';
 part 'init_event.g.dart';

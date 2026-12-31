@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/features/player/logic/listen_time_accumulator.dart';
-import 'package:storii/features/player/logic/playback_history.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/features/player/logic/listen_time_accumulator.dart';
+import 'package:zaudio/features/player/logic/playback_history.dart';
 
 typedef OnSessionClose = Future<void> Function();
 typedef OnMarkComplete = Future<void> Function();

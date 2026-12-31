@@ -1,6 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/features/player/logic/playback_sync_service.dart';
+import 'package:zaudio/features/player/logic/playback_sync_service.dart';
 
 import '../../../fakes/fake_playback_history_notifier.dart';
 import '../../../fakes/fake_session.dart';

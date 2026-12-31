@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'server_settings_store.g.dart';
 

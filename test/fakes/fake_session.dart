@@ -1,4 +1,4 @@
-import 'package:storii/api/abs/abs_api.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
 
 final fakeBookSession = PlaybackSession(
   id: 'test-session',

@@ -1,17 +1,17 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/features/item/logic/user_progress_actions.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/playback_history.dart';
-import 'package:storii/features/player/logic/playback_sync_service.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/logic/sessions_cleanup.dart';
-import 'package:storii/features/player/logic/sleep_timer_provider.dart';
-import 'package:storii/features/player/logic/sync_interval_provider.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/features/item/logic/user_progress_actions.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/playback_history.dart';
+import 'package:zaudio/features/player/logic/playback_sync_service.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/logic/sessions_cleanup.dart';
+import 'package:zaudio/features/player/logic/sleep_timer_provider.dart';
+import 'package:zaudio/features/player/logic/sync_interval_provider.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 
 part 'session_sync_watcher.g.dart';
 

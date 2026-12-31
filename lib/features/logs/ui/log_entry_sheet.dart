@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/keys.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/app/config/keys.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
 
 void showLogEntrySheet(BuildContext context, LogEntry entry) {
   showModalBottomSheet(

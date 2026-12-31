@@ -1,6 +1,6 @@
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/models/user.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/models/user.dart';
 
 class UriAdapter extends TypeAdapter<Uri> {
   @override

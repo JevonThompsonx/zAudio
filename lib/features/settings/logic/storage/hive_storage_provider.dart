@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/features/settings/logic/storage/hive_box_specs.dart';
-import 'package:storii/features/settings/logic/storage/hive_storage_service.dart';
+import 'package:zaudio/features/settings/logic/storage/hive_box_specs.dart';
+import 'package:zaudio/features/settings/logic/storage/hive_storage_service.dart';
 
 part 'hive_storage_provider.g.dart';
 

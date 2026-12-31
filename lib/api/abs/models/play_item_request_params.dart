@@ -1,6 +1,6 @@
-import 'package:storii/api/abs/models/device_info.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/device_info.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
 
 part 'play_item_request_params.g.dart';
 

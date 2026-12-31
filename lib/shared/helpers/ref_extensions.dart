@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/shared/helpers/api_call_logger.dart' as api_calls;
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/shared/helpers/api_call_logger.dart' as api_calls;
 
 extension RefExtensions on Ref {
   Future<T> logApiCall<T>(

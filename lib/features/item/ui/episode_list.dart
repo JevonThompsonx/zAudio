@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/features/item/logic/episode_filter_provider.dart';
-import 'package:storii/features/item/ui/episode_list_header.dart';
-import 'package:storii/features/item/ui/episode_tile.dart';
-import 'package:storii/shared/helpers/dummy_models.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/features/item/logic/episode_filter_provider.dart';
+import 'package:zaudio/features/item/ui/episode_list_header.dart';
+import 'package:zaudio/features/item/ui/episode_tile.dart';
+import 'package:zaudio/shared/helpers/dummy_models.dart';
 
 class EpisodeList extends ConsumerStatefulWidget {
   const new({super.key, required this.episodes, required this.itemId});

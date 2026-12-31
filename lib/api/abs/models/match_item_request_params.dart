@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/metadata_provider.dart';
+import 'package:zaudio/api/abs/models/metadata_provider.dart';
 
 part 'match_item_request_params.freezed.dart';
 part 'match_item_request_params.g.dart';

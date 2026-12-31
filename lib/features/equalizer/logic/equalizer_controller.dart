@@ -1,13 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/logic/equalizer_presets.dart';
-import 'package:storii/features/equalizer/logic/equalizer_service.dart';
-import 'package:storii/features/equalizer/models/equalizer.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/storage/local/equalizer_store.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_presets.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_service.dart';
+import 'package:zaudio/features/equalizer/models/equalizer.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/storage/local/equalizer_store.dart';
 
 part 'equalizer_controller.g.dart';
 

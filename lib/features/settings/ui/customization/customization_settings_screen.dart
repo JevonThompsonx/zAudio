@@ -1,16 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/customization/nav_label_tile.dart';
-import 'package:storii/features/settings/ui/customization/reorder_nav_tabs.dart';
-import 'package:storii/features/settings/ui/customization/scroll_thumb_tile.dart';
-import 'package:storii/features/settings/ui/customization/show_navbar_always_tile.dart';
-import 'package:storii/features/settings/ui/customization/startup_nav.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_header.dart';
-import 'package:storii/features/settings/ui/settings_reset_button.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/customization/nav_label_tile.dart';
+import 'package:zaudio/features/settings/ui/customization/reorder_nav_tabs.dart';
+import 'package:zaudio/features/settings/ui/customization/scroll_thumb_tile.dart';
+import 'package:zaudio/features/settings/ui/customization/show_navbar_always_tile.dart';
+import 'package:zaudio/features/settings/ui/customization/startup_nav.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_header.dart';
+import 'package:zaudio/features/settings/ui/settings_reset_button.dart';
 
 class CustomizationSettingsTile extends StatelessWidget {
   const new({super.key});

@@ -1,12 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/item/models/episode_filter_state.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/storage/local/downloads_store.dart';
-import 'package:storii/storage/local/episode_sort_filter_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/item/models/episode_filter_state.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
+import 'package:zaudio/storage/local/episode_sort_filter_store.dart';
 
 part 'episode_filter_provider.g.dart';
 

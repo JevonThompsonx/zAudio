@@ -1,5 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 final skipToNextMediaControl = MediaControl(
   androidIcon: 'drawable/skip_to_next',

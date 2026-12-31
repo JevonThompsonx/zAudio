@@ -4,13 +4,13 @@ import 'dart:math';
 import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/logic/equalizer_service.dart';
-import 'package:storii/features/player/models/app_audio_player.dart';
-import 'package:storii/features/player/models/app_audio_source.dart';
-import 'package:storii/features/player/models/app_playback_error.dart';
-import 'package:storii/features/player/models/app_playback_state.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_service.dart';
+import 'package:zaudio/features/player/models/app_audio_player.dart';
+import 'package:zaudio/features/player/models/app_audio_source.dart';
+import 'package:zaudio/features/player/models/app_playback_error.dart';
+import 'package:zaudio/features/player/models/app_playback_state.dart';
 
 part 'just_audio_player.g.dart';
 

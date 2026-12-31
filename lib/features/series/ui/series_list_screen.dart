@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/grid_height_provider.dart';
-import 'package:storii/features/series/logic/series_list_provider.dart';
-import 'package:storii/features/series/ui/series_card.dart';
-import 'package:storii/features/series/ui/series_list_tile.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
-import 'package:storii/shared/widgets/common_app_bar.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/screen_options.dart';
-import 'package:storii/shared/widgets/scrollable_widget.dart';
-import 'package:storii/shared/widgets/skeleton.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/grid_height_provider.dart';
+import 'package:zaudio/features/series/logic/series_list_provider.dart';
+import 'package:zaudio/features/series/ui/series_card.dart';
+import 'package:zaudio/features/series/ui/series_list_tile.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/shared/widgets/common_app_bar.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/screen_options.dart';
+import 'package:zaudio/shared/widgets/scrollable_widget.dart';
+import 'package:zaudio/shared/widgets/skeleton.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class SeriesListScreen extends ConsumerStatefulWidget {
   const new({super.key});

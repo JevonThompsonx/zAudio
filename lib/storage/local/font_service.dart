@@ -4,9 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/user_settings.dart';
 import 'package:ttf_metadata/ttf_metadata.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/user_settings.dart';
 
 class FontService {
   static const _folderName = 'fonts';

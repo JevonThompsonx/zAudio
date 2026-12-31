@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/auth/logic/user_session_controller.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_header.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/auth/logic/user_session_controller.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_header.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class AccountSection extends ConsumerStatefulWidget {
   final SettingId? targetId;

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/stats/ui/stat_widgets.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/stats/ui/stat_widgets.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
 
 class RecentSessions extends StatelessWidget {
   const new(this.sessions, {super.key});

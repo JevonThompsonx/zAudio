@@ -1,5 +1,5 @@
-import 'package:storii/api/abs/models/models.dart';
-import 'package:storii/api/abs/socket/events/socket_events.dart';
+import 'package:zaudio/api/abs/models/models.dart';
+import 'package:zaudio/api/abs/socket/events/socket_events.dart';
 
 class CollectionEvents extends SocketEvents {
   new(super.socket);

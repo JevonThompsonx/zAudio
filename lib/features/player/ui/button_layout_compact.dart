@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/ui/seek_button.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/ui/seek_button.dart';
 
 class ButtonLayoutCompact extends StatelessWidget {
   const new({super.key});

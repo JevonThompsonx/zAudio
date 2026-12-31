@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/playlist_item.dart';
+import 'package:zaudio/api/abs/models/playlist_item.dart';
 
 part 'create_playlist_request_params.freezed.dart';
 part 'create_playlist_request_params.g.dart';

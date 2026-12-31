@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/features/downloads/logic/downloads_provider.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
 
 class DownloadBadge extends ConsumerWidget {
   const new({

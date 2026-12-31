@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class SplashScreen extends StatelessWidget {
   const new({super.key});

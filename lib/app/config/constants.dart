@@ -67,11 +67,11 @@ const imgSizeInMiniPlayer = 64.0;
 const imgLeftPaddingInMiniPlayer = 8.0;
 const maxImgSizeInFullPlayer = 480.0;
 
-const appName = 'Storii';
-const applicationId = 'com.likhithpraveenk.storii';
+const appName = 'zAudio';
+const applicationId = 'com.jsquared.zaudio';
 const debugApplicationId = '$applicationId.debug';
 const kMediaPlayer = '$appName just_audio';
-const githubLink = 'https://github.com/likhithpraveenk/storii';
+const githubLink = 'https://github.com/JevonThompsonx/zAudio';
 const githubIssueLink = '$githubLink/issues/new?template=bug_report.md';
 const githubFeatureLink = '$githubLink/issues/new?template=feature_request.md';
 

@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
-import 'package:storii/api/abs/models/init_event.dart';
-import 'package:storii/api/abs/socket/events/collection_events.dart';
-import 'package:storii/api/abs/socket/events/item_events.dart';
-import 'package:storii/api/abs/socket/events/playlist_events.dart';
-import 'package:storii/api/abs/socket/events/task_events.dart';
-import 'package:storii/api/abs/socket/events/user_events.dart';
+import 'package:zaudio/api/abs/models/init_event.dart';
+import 'package:zaudio/api/abs/socket/events/collection_events.dart';
+import 'package:zaudio/api/abs/socket/events/item_events.dart';
+import 'package:zaudio/api/abs/socket/events/playlist_events.dart';
+import 'package:zaudio/api/abs/socket/events/task_events.dart';
+import 'package:zaudio/api/abs/socket/events/user_events.dart';
 
 enum SocketStatus {
   disconnected,

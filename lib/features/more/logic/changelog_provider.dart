@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/more/ui/changelog_screen.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/more/ui/changelog_screen.dart';
 
 part 'changelog_provider.g.dart';
 

@@ -2,21 +2,21 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "storii",
+      "name": "zaudio",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "debug"
     },
     {
-      "name": "storii (profile)",
+      "name": "zaudio (profile)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "profile"
     },
     {
-      "name": "storii (release)",
+      "name": "zaudio (release)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

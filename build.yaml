@@ -13,7 +13,7 @@ targets:
           - lib/**/models/**
           - lib/features/**/logic/**
           - lib/**/settings_provider.dart
-      storii:settings_generator:
+      zaudio:settings_generator:
         generate_for:
           - lib/**/settings_provider.dart
       riverpod_generator:
@@ -24,7 +24,7 @@ targets:
 
 builders:
   settings_generator:
-    import: "package:storii/builder/settings_builder.dart"
+    import: "package:zaudio/builder/settings_builder.dart"
     builder_factories: ["settingsBuilder"]
     build_extensions: { ".dart": ["settings.g.part"] }
     auto_apply: dependents

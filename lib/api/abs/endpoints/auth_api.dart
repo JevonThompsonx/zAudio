@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/client/base_api_client.dart';
-import 'package:storii/api/abs/endpoints/api_exception.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
-import 'package:storii/api/abs/models/login_response.dart';
-import 'package:storii/api/abs/models/server_status_response.dart';
+import 'package:zaudio/api/abs/client/base_api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_exception.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/login_response.dart';
+import 'package:zaudio/api/abs/models/server_status_response.dart';
 
 class AuthApi {
   final BaseApiClient api;

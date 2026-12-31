@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
 
 final _formatter = NumberFormat('#.#');
 

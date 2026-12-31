@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/library_item.dart';
-import 'package:storii/api/abs/models/series_progress.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/series_progress.dart';
 
 part 'series.freezed.dart';
 part 'series.g.dart';

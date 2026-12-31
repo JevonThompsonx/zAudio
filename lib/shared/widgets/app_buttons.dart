@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class AppFilledButton extends StatelessWidget {
   const new({

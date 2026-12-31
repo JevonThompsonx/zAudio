@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/author/logic/author_provider.dart';
-import 'package:storii/features/author/ui/author_content.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/expandable_text.dart';
-import 'package:storii/shared/widgets/skeleton.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/author/logic/author_provider.dart';
+import 'package:zaudio/features/author/ui/author_content.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/expandable_text.dart';
+import 'package:zaudio/shared/widgets/skeleton.dart';
 
 class AuthorDetailScreen extends ConsumerWidget {
   const new({super.key, required this.id});

@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/abs_urls.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/auth/logic/add_user_notifier.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/html_text.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/abs_urls.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/auth/logic/add_user_notifier.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/html_text.dart';
 
 class UserLoginForm extends ConsumerStatefulWidget {
   const new({
@@ -119,7 +119,7 @@ class _UserLoginFormState extends ConsumerState<UserLoginForm> {
                               borderRadius: .circular(kRadiusXs),
                             ),
                             child: SelectableText(
-                              'storii://oauth',
+                              'zaudio://oauth',
                               style: textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurface,
                                 fontFamily: 'monospace',

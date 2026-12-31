@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:storii/features/downloads/logic/download_transport.dart';
+import 'package:zaudio/features/downloads/logic/download_transport.dart';
 
 class FakeTransportCall {
   const new({

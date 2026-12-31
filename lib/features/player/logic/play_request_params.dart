@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/device_info_provider.dart';
-import 'package:storii/shared/helpers/audio_mime_helper.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/device_info_provider.dart';
+import 'package:zaudio/shared/helpers/audio_mime_helper.dart';
 
 part 'play_request_params.g.dart';
 
@@ -45,7 +45,7 @@ Future<PlayItemRequestParams> playRequestParams(Ref ref) async {
     mediaPlayer: mediaPlayer,
     supportedMimeTypes: AudioMimeHelper.platformSupportedMimeTypes,
     deviceInfo: ClientDeviceInfo(
-      clientName: 'Storii',
+      clientName: 'zAudio',
       clientVersion: package.version,
       deviceId: deviceId,
       deviceName: deviceName,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/shared/widgets/chip_editor.dart';
+import 'package:zaudio/shared/widgets/chip_editor.dart';
 
 void main() {
   const options = ['Harry Potter', 'Harry Styles', 'Fantasy'];

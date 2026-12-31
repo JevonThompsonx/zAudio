@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/item/ui/episode_action_buttons.dart';
-import 'package:storii/features/item/ui/local_session_icon.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/helpers/helpers.dart';
-import 'package:storii/shared/widgets/pulsing_dot.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/item/ui/episode_action_buttons.dart';
+import 'package:zaudio/features/item/ui/local_session_icon.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
+import 'package:zaudio/shared/widgets/pulsing_dot.dart';
 
 class EpisodeTile extends ConsumerWidget {
   const new({required this.episode, super.key});

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 class ProgressLabel extends StatelessWidget {
   const new({

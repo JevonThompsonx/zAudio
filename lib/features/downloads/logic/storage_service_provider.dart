@@ -1,11 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/storage_location.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/logic/internal_storage_service.dart';
-import 'package:storii/features/downloads/logic/saf_storage_service.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/app/models/storage_location.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/logic/internal_storage_service.dart';
+import 'package:zaudio/features/downloads/logic/saf_storage_service.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 part 'storage_service_provider.g.dart';
 

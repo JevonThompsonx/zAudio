@@ -1,8 +1,8 @@
 import 'package:hive_ce/hive_ce.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'playback_history_store.g.dart';
 

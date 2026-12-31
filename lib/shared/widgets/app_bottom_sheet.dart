@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
 
 BoxDecoration bottomSheetDecoration(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;

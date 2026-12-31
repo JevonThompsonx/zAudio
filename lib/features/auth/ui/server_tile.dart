@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/auth/ui/add_server_sheet.dart';
-import 'package:storii/features/auth/ui/add_user_sheet.dart';
-import 'package:storii/features/auth/ui/user_tile.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/shared/widgets/waveform.dart';
-import 'package:storii/storage/local/servers_store.dart';
-import 'package:storii/storage/local/users_store.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/auth/ui/add_server_sheet.dart';
+import 'package:zaudio/features/auth/ui/add_user_sheet.dart';
+import 'package:zaudio/features/auth/ui/user_tile.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
+import 'package:zaudio/storage/local/servers_store.dart';
+import 'package:zaudio/storage/local/users_store.dart';
 
 class ServerTile extends ConsumerStatefulWidget {
   const new(this.server, {super.key});

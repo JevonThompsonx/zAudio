@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/client/api_client.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/client/api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
 
 class AuthInterceptor extends QueuedInterceptorsWrapper {
   final ApiClient api;

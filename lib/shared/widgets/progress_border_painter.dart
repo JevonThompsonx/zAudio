@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
+import 'package:zaudio/app/config/constants.dart';
 
 class ProgressBorderPainter extends CustomPainter {
   const new({required this.progress, required this.color});

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:storii/app/logs/log_service.dart';
+import 'package:zaudio/app/logs/log_service.dart';
 
 class LogsInterceptor extends Interceptor {
   @override

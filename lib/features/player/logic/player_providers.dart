@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/constants.dart';
+import 'package:zaudio/app/config/constants.dart';
 
 part 'player_providers.g.dart';
 

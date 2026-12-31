@@ -42,7 +42,7 @@ final class AppSettingsNotifierProvider
 }
 
 String _$appSettingsNotifierHash() =>
-    r'1b7c9b8650c1ac659eb4e405e51ba632162e3abc';
+    r'e1fb1dd9d757ca7a78bb630c7f2c746276d76f0b';
 
 abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
   AppSettings build();
@@ -135,6 +135,9 @@ extension AppSettingsSetters on AppSettingsNotifier {
   Future<void> setUsePureBlack(bool value) =>
       _save(state.copyWith(usePureBlack: value));
 
+  Future<void> setLiquidGlass(bool value) =>
+      _save(state.copyWith(liquidGlass: value));
+
   Future<void> setCompletedColor(Color value) =>
       _save(state.copyWith(completedColor: value));
 
@@ -191,6 +194,11 @@ final schemeVariantProvider = Provider<DynamicSchemeVariant>(
 final usePureBlackProvider = Provider<bool>(
   (ref) => ref.watch(appSettingsProvider.select((s) => s.usePureBlack)),
   name: 'usePureBlackProvider',
+);
+
+final liquidGlassProvider = Provider<bool>(
+  (ref) => ref.watch(appSettingsProvider.select((s) => s.liquidGlass)),
+  name: 'liquidGlassProvider',
 );
 
 final completedColorProvider = Provider<Color>(

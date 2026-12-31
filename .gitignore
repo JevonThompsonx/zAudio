@@ -34,7 +34,6 @@ lib/l10n/gen/
 .pub/
 /build/
 
-docs/
 
 # Symbolication related
 app.*.symbols

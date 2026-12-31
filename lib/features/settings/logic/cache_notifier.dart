@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/features/settings/logic/app_cache.dart';
+import 'package:zaudio/features/settings/logic/app_cache.dart';
 
 part 'cache_notifier.g.dart';
 

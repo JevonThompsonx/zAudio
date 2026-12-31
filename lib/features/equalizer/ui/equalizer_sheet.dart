@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/logic/equalizer_presets.dart';
-import 'package:storii/features/equalizer/logic/equalizer_service.dart';
-import 'package:storii/features/equalizer/ui/equalizer_bands.dart';
-import 'package:storii/features/equalizer/ui/equalizer_preset_chips.dart';
-import 'package:storii/features/settings/ui/setting_slider.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_presets.dart';
+import 'package:zaudio/features/equalizer/logic/equalizer_service.dart';
+import 'package:zaudio/features/equalizer/ui/equalizer_bands.dart';
+import 'package:zaudio/features/equalizer/ui/equalizer_preset_chips.dart';
+import 'package:zaudio/features/settings/ui/setting_slider.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
 
 Future<void> openEqualizerSheet(BuildContext context) {
   return showModalBottomSheet(

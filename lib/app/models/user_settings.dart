@@ -1,9 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/nav_targets.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/builder/annotations.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/nav_targets.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/builder/annotations.dart';
 
 part 'user_settings.freezed.dart';
 part 'user_settings.g.dart';

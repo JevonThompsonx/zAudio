@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/bookmark.dart';
-import 'package:storii/api/abs/models/enums.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/media_progress.dart';
-import 'package:storii/api/abs/models/playback_session.dart';
-import 'package:storii/api/abs/models/user_permissions.dart';
+import 'package:zaudio/api/abs/models/bookmark.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/media_progress.dart';
+import 'package:zaudio/api/abs/models/playback_session.dart';
+import 'package:zaudio/api/abs/models/user_permissions.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';

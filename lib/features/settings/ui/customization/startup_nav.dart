@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/nav_targets.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/app/config/nav_targets.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
 
 class StartupNavTile extends ConsumerWidget {
   const new({super.key});

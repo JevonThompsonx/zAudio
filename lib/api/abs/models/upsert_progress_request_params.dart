@@ -1,5 +1,5 @@
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
 
 part 'upsert_progress_request_params.g.dart';
 

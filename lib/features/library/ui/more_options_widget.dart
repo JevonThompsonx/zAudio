@@ -2,27 +2,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/keys.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/storage_location.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/app/providers/user_provider.dart';
-import 'package:storii/features/downloads/logic/download_queue.dart';
-import 'package:storii/features/downloads/logic/downloads_provider.dart';
-import 'package:storii/features/downloads/logic/storage_locations_provider.dart';
-import 'package:storii/features/downloads/ui/download_button.dart';
-import 'package:storii/features/item/logic/user_progress_actions.dart';
-import 'package:storii/features/player/logic/queue_providers.dart';
-import 'package:storii/features/widget/logic/widget_controller.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/storage/local/auto_delete_exclusion_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/keys.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/storage_location.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/features/downloads/logic/download_queue.dart';
+import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
+import 'package:zaudio/features/downloads/logic/storage_locations_provider.dart';
+import 'package:zaudio/features/downloads/ui/download_button.dart';
+import 'package:zaudio/features/item/logic/user_progress_actions.dart';
+import 'package:zaudio/features/player/logic/queue_providers.dart';
+import 'package:zaudio/features/widget/logic/widget_controller.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/storage/local/auto_delete_exclusion_store.dart';
 
 Future<void> showMoreItemOptionsSheet(
   BuildContext context, {
@@ -291,7 +291,7 @@ class _MoreOptionsWidgetState extends ConsumerState<_MoreOptionsWidget> {
       onTap: () async {
         if (_isBusy) return;
         setState(() => _isBusy = true);
-        final link = 'storii://play?id=${widget.itemId}';
+        final link = 'zaudio://play?id=${widget.itemId}';
         await Clipboard.setData(ClipboardData(text: link));
         if (!mounted) return;
         setState(() => _isBusy = false);

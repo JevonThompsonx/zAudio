@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/shared/widgets/html_text.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/shared/widgets/html_text.dart';
 
 class ExpandableHtml extends StatefulWidget {
   final String data;

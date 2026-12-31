@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
 
 part 'server_status_response.freezed.dart';
 part 'server_status_response.g.dart';

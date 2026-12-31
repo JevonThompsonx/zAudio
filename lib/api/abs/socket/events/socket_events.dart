@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:socket_io_client/socket_io_client.dart' as io;
-import 'package:storii/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
 
 abstract class SocketEvents {
   final io.Socket socket;

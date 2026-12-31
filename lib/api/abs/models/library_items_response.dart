@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/enums.dart';
-import 'package:storii/api/abs/models/filter.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/filter.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
 
 part 'library_items_response.freezed.dart';
 part 'library_items_response.g.dart';

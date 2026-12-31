@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:hive_ce/hive.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 class HiveBoxStats {
   const new({required this.entries, required this.bytes});

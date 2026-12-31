@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/stats/logic/stats_provider.dart';
-import 'package:storii/features/stats/ui/finished_stats.dart';
-import 'package:storii/features/stats/ui/recent_sessions.dart';
-import 'package:storii/features/stats/ui/stat_widgets.dart';
-import 'package:storii/features/stats/ui/streak_stat.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/stats/logic/stats_provider.dart';
+import 'package:zaudio/features/stats/ui/finished_stats.dart';
+import 'package:zaudio/features/stats/ui/recent_sessions.dart';
+import 'package:zaudio/features/stats/ui/stat_widgets.dart';
+import 'package:zaudio/features/stats/ui/streak_stat.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class StatsScreen extends ConsumerWidget {
   const new({super.key});

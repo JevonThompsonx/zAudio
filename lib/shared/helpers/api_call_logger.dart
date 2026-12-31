@@ -1,5 +1,5 @@
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/shared/helpers/app_error.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
 
 Future<T> logApiCall<T>(
   Future<T> Function() call, {

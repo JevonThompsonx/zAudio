@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/app/providers/user_provider.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/storage/local/progress_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/storage/local/progress_store.dart';
 
 part 'media_progress_map_provider.g.dart';
 

@@ -1,15 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/keys.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/active_library_provider.dart';
-import 'package:storii/features/library/logic/user_libraries_provider.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/keys.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/active_library_provider.dart';
+import 'package:zaudio/features/library/logic/user_libraries_provider.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class LibrarySwitcher extends ConsumerWidget {
   const new({super.key});

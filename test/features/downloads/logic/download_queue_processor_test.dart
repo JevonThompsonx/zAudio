@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/features/downloads/logic/download_queue_processor.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/downloads/logic/download_queue_processor.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
 
 import '../../../fakes/fake_stores.dart';
 import '../../../helpers/init_globals.dart';

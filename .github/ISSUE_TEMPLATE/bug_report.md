@@ -24,7 +24,7 @@ What actually happened. Include any error messages or logs if available
 
 ## Environment
 
-- Storii version (More > About):
+- zAudio version (More > About):
 - Device and OS version: (e.g. Pixel 8, Android 17)
 - Audiobookshelf server version:
 

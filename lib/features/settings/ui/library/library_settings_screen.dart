@@ -1,19 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/library/image_resolution_tiles.dart';
-import 'package:storii/features/settings/ui/library/image_size_tiles.dart';
-import 'package:storii/features/settings/ui/library/pagination_tiles.dart';
-import 'package:storii/features/settings/ui/library/podcast_badge_type.dart';
-import 'package:storii/features/settings/ui/library/remember_sort_tile.dart';
-import 'package:storii/features/settings/ui/library/reorder_home_shelves.dart';
-import 'package:storii/features/settings/ui/library/stacked_images_visible_tile.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_header.dart';
-import 'package:storii/features/settings/ui/settings_reset_button.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/library/image_resolution_tiles.dart';
+import 'package:zaudio/features/settings/ui/library/image_size_tiles.dart';
+import 'package:zaudio/features/settings/ui/library/pagination_tiles.dart';
+import 'package:zaudio/features/settings/ui/library/podcast_badge_type.dart';
+import 'package:zaudio/features/settings/ui/library/remember_sort_tile.dart';
+import 'package:zaudio/features/settings/ui/library/reorder_home_shelves.dart';
+import 'package:zaudio/features/settings/ui/library/stacked_images_visible_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_header.dart';
+import 'package:zaudio/features/settings/ui/settings_reset_button.dart';
 
 class LibrarySettingsTile extends ConsumerWidget {
   const new({super.key});

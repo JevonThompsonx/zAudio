@@ -1,4 +1,4 @@
-import 'package:storii/app/init.dart';
+import 'package:zaudio/app/init.dart';
 
 enum AppPlaybackError {
   network,

@@ -3,10 +3,10 @@ import 'dart:developer';
 import 'dart:math' as math;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/models/sleep_timer_state.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/models/sleep_timer_state.dart';
 
 part 'sleep_timer_provider.g.dart';
 

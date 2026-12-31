@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 class HiveBoxSpec {
   new({

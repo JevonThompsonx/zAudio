@@ -1,5 +1,5 @@
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
 
 class AppError implements Exception {
   final String message;

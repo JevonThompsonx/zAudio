@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/features/downloads/logic/download_track_transfer.dart';
-import 'package:storii/features/downloads/logic/download_transport.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/features/downloads/logic/download_track_transfer.dart';
+import 'package:zaudio/features/downloads/logic/download_transport.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
 
 import '../../../fakes/fake_download_transport.dart';
 import '../../../fakes/fake_storage_service.dart';

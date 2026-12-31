@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/ui/equalizer_sheet.dart';
-import 'package:storii/features/player/logic/session_extensions.dart';
-import 'package:storii/features/player/ui/bookmarks_sheet.dart';
-import 'package:storii/features/player/ui/chapters_button.dart';
-import 'package:storii/features/player/ui/history_button.dart';
-import 'package:storii/features/player/ui/queue_sheet.dart';
-import 'package:storii/features/player/ui/sleep_button.dart';
-import 'package:storii/features/player/ui/speed_button.dart';
-import 'package:storii/features/player/ui/volume_button.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/ui/equalizer_sheet.dart';
+import 'package:zaudio/features/player/logic/session_extensions.dart';
+import 'package:zaudio/features/player/ui/bookmarks_sheet.dart';
+import 'package:zaudio/features/player/ui/chapters_button.dart';
+import 'package:zaudio/features/player/ui/history_button.dart';
+import 'package:zaudio/features/player/ui/queue_sheet.dart';
+import 'package:zaudio/features/player/ui/sleep_button.dart';
+import 'package:zaudio/features/player/ui/speed_button.dart';
+import 'package:zaudio/features/player/ui/volume_button.dart';
 
 extension WidgetX on FullPlayerActions {
   Widget? widget(

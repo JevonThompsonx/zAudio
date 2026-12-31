@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/shared/widgets/placeholder_image.dart';
-import 'package:storii/shared/widgets/press_feedback.dart';
-import 'package:storii/shared/widgets/stack_badge.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/shared/widgets/placeholder_image.dart';
+import 'package:zaudio/shared/widgets/press_feedback.dart';
+import 'package:zaudio/shared/widgets/stack_badge.dart';
 
 class StackedImagesCard extends StatelessWidget {
   const new({

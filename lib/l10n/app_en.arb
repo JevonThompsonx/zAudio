@@ -774,5 +774,7 @@
   "autoDeleteExclusionDescription": "Downloads kept from auto-delete",
   "equalizerPresets": "Equalizer presets",
   "equalizerPresetsDescription": "Your custom equalizer presets",
-  "moreActionsEditSubtitle": "Drag and drop any button in the top row to show it in the player, or below to hide it"
+  "moreActionsEditSubtitle": "Drag and drop any button in the top row to show it in the player, or below to hide it",
+  "liquidGlass": "Liquid Glass",
+  "liquidGlassSubtitle": "Translucent panels over a soft color backdrop"
 }

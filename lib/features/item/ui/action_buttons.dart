@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/app/providers/user_provider.dart';
-import 'package:storii/features/downloads/ui/download_button.dart';
-import 'package:storii/features/item/logic/user_progress_actions.dart';
-import 'package:storii/features/item/ui/local_session_icon.dart';
-import 'package:storii/features/player/ui/bookmarks_sheet.dart';
-import 'package:storii/features/player/ui/history_button.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/features/downloads/ui/download_button.dart';
+import 'package:zaudio/features/item/logic/user_progress_actions.dart';
+import 'package:zaudio/features/item/ui/local_session_icon.dart';
+import 'package:zaudio/features/player/ui/bookmarks_sheet.dart';
+import 'package:zaudio/features/player/ui/history_button.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 class ActionButtons extends ConsumerWidget {
   const new({required this.item, super.key});

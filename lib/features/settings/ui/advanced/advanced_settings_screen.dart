@@ -1,16 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/advanced/app_cache_tile.dart';
-import 'package:storii/features/settings/ui/advanced/app_data_manager_screen.dart';
-import 'package:storii/features/settings/ui/advanced/backup_settings_tile.dart';
-import 'package:storii/features/settings/ui/advanced/http_logs.dart';
-import 'package:storii/features/settings/ui/advanced/local_url_tile.dart';
-import 'package:storii/features/settings/ui/advanced/trust_all_certificates_tile.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_reset_button.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/advanced/app_cache_tile.dart';
+import 'package:zaudio/features/settings/ui/advanced/app_data_manager_screen.dart';
+import 'package:zaudio/features/settings/ui/advanced/backup_settings_tile.dart';
+import 'package:zaudio/features/settings/ui/advanced/http_logs.dart';
+import 'package:zaudio/features/settings/ui/advanced/local_url_tile.dart';
+import 'package:zaudio/features/settings/ui/advanced/trust_all_certificates_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_reset_button.dart';
 
 class AdvancedSettingsTile extends StatelessWidget {
   const new({super.key});

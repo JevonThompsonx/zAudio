@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/app/models/playback_event.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/playback_history.dart';
-import 'package:storii/storage/local/playback_history_store.dart';
+import 'package:zaudio/app/models/playback_event.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/playback_history.dart';
+import 'package:zaudio/storage/local/playback_history_store.dart';
 
 import '../../../fakes/fake_stores.dart';
 

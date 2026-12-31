@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/features/library/ui/library_item_list_tile.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/features/library/ui/library_item_list_tile.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class ItemsListView extends ConsumerWidget {
   const new(

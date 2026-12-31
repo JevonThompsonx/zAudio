@@ -1,18 +1,18 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/account_section.dart';
-import 'package:storii/features/settings/ui/advanced/advanced_settings_screen.dart';
-import 'package:storii/features/settings/ui/appearance/appearance_screen.dart';
-import 'package:storii/features/settings/ui/customization/customization_settings_screen.dart';
-import 'package:storii/features/settings/ui/downloads/downloads_settings_screen.dart';
-import 'package:storii/features/settings/ui/library/library_settings_screen.dart';
-import 'package:storii/features/settings/ui/player_settings/player_settings_screen.dart';
-import 'package:storii/features/settings/ui/reset_settings_action.dart';
-import 'package:storii/features/settings/ui/reset_tips_tile.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_search.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/account_section.dart';
+import 'package:zaudio/features/settings/ui/advanced/advanced_settings_screen.dart';
+import 'package:zaudio/features/settings/ui/appearance/appearance_screen.dart';
+import 'package:zaudio/features/settings/ui/customization/customization_settings_screen.dart';
+import 'package:zaudio/features/settings/ui/downloads/downloads_settings_screen.dart';
+import 'package:zaudio/features/settings/ui/library/library_settings_screen.dart';
+import 'package:zaudio/features/settings/ui/player_settings/player_settings_screen.dart';
+import 'package:zaudio/features/settings/ui/reset_settings_action.dart';
+import 'package:zaudio/features/settings/ui/reset_tips_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_search.dart';
 
 class SettingsScreen extends StatefulWidget {
   final SettingId? targetId;

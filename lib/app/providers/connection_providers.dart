@@ -1,13 +1,13 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/auth/logic/servers_provider.dart';
-import 'package:storii/shared/helpers/app_error.dart';
-import 'package:storii/storage/local/servers_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/auth/logic/servers_provider.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
+import 'package:zaudio/storage/local/servers_store.dart';
 
 part 'connection_providers.g.dart';
 

@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/chapter.dart';
-import 'package:storii/features/android_auto/models/android_auto_media_id.dart';
-import 'package:storii/features/player/logic/custom_media_icons.dart';
-import 'package:storii/features/player/logic/position_resolver.dart';
-import 'package:storii/features/player/models/app_audio_player.dart';
-import 'package:storii/features/player/models/app_audio_source.dart';
-import 'package:storii/features/player/models/app_playback_error.dart';
-import 'package:storii/features/player/models/app_playback_state.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/chapter.dart';
+import 'package:zaudio/features/android_auto/models/android_auto_media_id.dart';
+import 'package:zaudio/features/player/logic/custom_media_icons.dart';
+import 'package:zaudio/features/player/logic/position_resolver.dart';
+import 'package:zaudio/features/player/models/app_audio_player.dart';
+import 'package:zaudio/features/player/models/app_audio_source.dart';
+import 'package:zaudio/features/player/models/app_playback_error.dart';
+import 'package:zaudio/features/player/models/app_playback_state.dart';
 
 enum AudioHandlerEvent {
   play,

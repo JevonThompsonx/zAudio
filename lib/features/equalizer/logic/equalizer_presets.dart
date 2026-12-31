@@ -1,9 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/equalizer/models/equalizer.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/storage/local/equalizer_store.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/equalizer/models/equalizer.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/storage/local/equalizer_store.dart';
 
 part 'equalizer_presets.g.dart';
 

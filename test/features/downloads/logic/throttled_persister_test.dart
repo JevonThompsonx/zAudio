@@ -1,7 +1,7 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/features/downloads/logic/throttled_persister.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/downloads/logic/throttled_persister.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
 
 import '../../../fakes/fake_stores.dart';
 

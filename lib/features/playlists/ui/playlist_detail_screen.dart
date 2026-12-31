@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/collections/ui/edit_name_description_form.dart';
-import 'package:storii/features/collections/ui/reorderable_item_card.dart';
-import 'package:storii/features/playlists/logic/playlist_providers.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/expandable_text.dart';
-import 'package:storii/shared/widgets/marquee_text.dart';
-import 'package:storii/shared/widgets/scrollable_widget.dart';
-import 'package:storii/shared/widgets/skeleton.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/collections/ui/edit_name_description_form.dart';
+import 'package:zaudio/features/collections/ui/reorderable_item_card.dart';
+import 'package:zaudio/features/playlists/logic/playlist_providers.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/expandable_text.dart';
+import 'package:zaudio/shared/widgets/marquee_text.dart';
+import 'package:zaudio/shared/widgets/scrollable_widget.dart';
+import 'package:zaudio/shared/widgets/skeleton.dart';
 
 class PlaylistDetailScreen extends ConsumerStatefulWidget {
   const new({required this.id, super.key});

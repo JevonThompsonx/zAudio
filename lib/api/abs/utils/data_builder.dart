@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/models/file_upload.dart';
-import 'package:storii/api/abs/utils/mime_type_resolver.dart';
+import 'package:zaudio/api/abs/models/file_upload.dart';
+import 'package:zaudio/api/abs/utils/mime_type_resolver.dart';
 
 Future<Object?> dataBuilder({
   Object? json,

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/app/models/enums.dart';
+import 'package:zaudio/app/models/enums.dart';
 
 part 'episode_filter_state.freezed.dart';
 part 'episode_filter_state.g.dart';

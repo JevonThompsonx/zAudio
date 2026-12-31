@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/player/logic/queue_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/ui/queue_tile.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/player/logic/queue_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/ui/queue_tile.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
 
 class ActiveQueueButton extends ConsumerWidget {
   const new({super.key});

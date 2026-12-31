@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/player_cover_geometry.dart';
-import 'package:storii/features/player/logic/player_providers.dart';
-import 'package:storii/features/player/ui/more_actions_sheet.dart';
-import 'package:storii/features/player/ui/progress_label.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/player_cover_geometry.dart';
+import 'package:zaudio/features/player/logic/player_providers.dart';
+import 'package:zaudio/features/player/ui/more_actions_sheet.dart';
+import 'package:zaudio/features/player/ui/progress_label.dart';
 
 double fullPlayerTopInset(BuildContext context) =>
     fullPlayerHeaderHeight + statusBarHeight(context);

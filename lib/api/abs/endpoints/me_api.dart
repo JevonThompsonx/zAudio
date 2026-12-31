@@ -1,13 +1,13 @@
-import 'package:storii/api/abs/client/api_client.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/audio_bookmark.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
-import 'package:storii/api/abs/models/library_item.dart';
-import 'package:storii/api/abs/models/media_progress.dart';
-import 'package:storii/api/abs/models/upsert_progress_request_params.dart';
-import 'package:storii/api/abs/models/user.dart';
-import 'package:storii/api/abs/models/user_sessions_response.dart';
-import 'package:storii/api/abs/models/user_stats_response.dart';
+import 'package:zaudio/api/abs/client/api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/audio_bookmark.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/media_progress.dart';
+import 'package:zaudio/api/abs/models/upsert_progress_request_params.dart';
+import 'package:zaudio/api/abs/models/user.dart';
+import 'package:zaudio/api/abs/models/user_sessions_response.dart';
+import 'package:zaudio/api/abs/models/user_stats_response.dart';
 
 class MeApi {
   final ApiClient api;

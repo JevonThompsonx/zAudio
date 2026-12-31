@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/item/logic/item_metadata_notifier.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/item/logic/item_metadata_notifier.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
 
 class UpdateCoverWidget extends ConsumerWidget {
   const new(this.id, {super.key});

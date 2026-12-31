@@ -1,8 +1,8 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/settings_provider.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
 
 part 'device_info_provider.g.dart';
 

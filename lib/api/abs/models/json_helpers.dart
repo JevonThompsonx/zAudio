@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:storii/api/abs/endpoints/api_exception.dart';
+import 'package:zaudio/api/abs/endpoints/api_exception.dart';
 
 List<T> listFromJson<T>(
   dynamic json,

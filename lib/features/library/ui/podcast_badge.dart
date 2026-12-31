@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/models/models.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/widgets/stack_badge.dart';
-import 'package:storii/storage/local/downloads_store.dart';
+import 'package:zaudio/api/abs/models/models.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/widgets/stack_badge.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
 
 class PodcastBadge extends ConsumerWidget {
   const new({super.key, required this.item});

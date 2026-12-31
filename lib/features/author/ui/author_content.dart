@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/ui/collapsible_section.dart';
-import 'package:storii/features/library/ui/library_item_card.dart';
-import 'package:storii/features/library/ui/library_item_list_tile.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/ui/collapsible_section.dart';
+import 'package:zaudio/features/library/ui/library_item_card.dart';
+import 'package:zaudio/features/library/ui/library_item_list_tile.dart';
 
 class AuthorContent extends ConsumerWidget {
   const new({

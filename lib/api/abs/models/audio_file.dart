@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/audio_meta_tags.dart';
-import 'package:storii/api/abs/models/book_chapter.dart';
-import 'package:storii/api/abs/models/file_metadata.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/audio_meta_tags.dart';
+import 'package:zaudio/api/abs/models/book_chapter.dart';
+import 'package:zaudio/api/abs/models/file_metadata.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
 
 part 'audio_file.freezed.dart';
 part 'audio_file.g.dart';

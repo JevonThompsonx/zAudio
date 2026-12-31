@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
 
 class SettingsSearchAction extends StatelessWidget {
   const new({super.key});

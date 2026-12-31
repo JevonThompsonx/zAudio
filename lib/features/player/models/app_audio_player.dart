@@ -1,5 +1,5 @@
-import 'package:storii/features/player/models/app_audio_source.dart';
-import 'package:storii/features/player/models/app_playback_state.dart';
+import 'package:zaudio/features/player/models/app_audio_source.dart';
+import 'package:zaudio/features/player/models/app_playback_state.dart';
 
 abstract class AppAudioPlayer {
   int? get index;

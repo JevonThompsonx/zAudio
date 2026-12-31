@@ -1,10 +1,10 @@
-import 'package:storii/api/abs/client/api_client.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
-import 'package:storii/api/abs/models/playback_session.dart';
-import 'package:storii/api/abs/models/sessions_response.dart';
-import 'package:storii/api/abs/models/sync_local_session_response.dart';
-import 'package:storii/api/abs/models/sync_session_request_params.dart';
+import 'package:zaudio/api/abs/client/api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/playback_session.dart';
+import 'package:zaudio/api/abs/models/sessions_response.dart';
+import 'package:zaudio/api/abs/models/sync_local_session_response.dart';
+import 'package:zaudio/api/abs/models/sync_session_request_params.dart';
 
 class SessionsApi {
   const new(this.api);

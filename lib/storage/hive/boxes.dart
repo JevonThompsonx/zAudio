@@ -5,9 +5,9 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:http_cache_hive_store/http_cache_hive_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/storage/hive/hive_adapters.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/storage/hive/hive_adapters.dart';
 
 const appSettingsBoxName = 'app_settings_box';
 const userSettingsBoxName = 'user_settings_box';

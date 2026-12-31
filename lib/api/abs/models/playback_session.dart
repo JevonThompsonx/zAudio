@@ -1,12 +1,12 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/audio_track.dart';
-import 'package:storii/api/abs/models/book_chapter.dart';
-import 'package:storii/api/abs/models/device_info.dart';
-import 'package:storii/api/abs/models/enums.dart';
-import 'package:storii/api/abs/models/json_converters.dart';
-import 'package:storii/api/abs/models/library_item.dart';
-import 'package:storii/api/abs/models/media_metadata.dart';
-import 'package:storii/api/abs/models/session_user.dart';
+import 'package:zaudio/api/abs/models/audio_track.dart';
+import 'package:zaudio/api/abs/models/book_chapter.dart';
+import 'package:zaudio/api/abs/models/device_info.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/media_metadata.dart';
+import 'package:zaudio/api/abs/models/session_user.dart';
 
 part 'playback_session.freezed.dart';
 part 'playback_session.g.dart';

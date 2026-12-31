@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/features/downloads/logic/download_auto_delete.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/features/downloads/logic/download_auto_delete.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 
 import '../../../fakes/fake_stores.dart';
 import '../../../helpers/init_globals.dart';

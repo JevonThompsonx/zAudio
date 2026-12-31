@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
 
 part 'playlist_events_provider.g.dart';
 

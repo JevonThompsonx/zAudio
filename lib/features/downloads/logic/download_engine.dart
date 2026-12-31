@@ -2,20 +2,20 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/app/providers/token_provider.dart';
-import 'package:storii/features/downloads/logic/cover_helper.dart';
-import 'package:storii/features/downloads/logic/download_track_transfer.dart';
-import 'package:storii/features/downloads/logic/download_transport.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
-import 'package:storii/features/downloads/logic/storage_service_provider.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/app_error.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/app/providers/token_provider.dart';
+import 'package:zaudio/features/downloads/logic/cover_helper.dart';
+import 'package:zaudio/features/downloads/logic/download_track_transfer.dart';
+import 'package:zaudio/features/downloads/logic/download_transport.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/features/downloads/logic/storage_service_provider.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
 
 part 'download_engine.g.dart';
 

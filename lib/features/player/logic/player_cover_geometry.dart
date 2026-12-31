@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:storii/app/config/constants.dart';
+import 'package:zaudio/app/config/constants.dart';
 
 const fullPlayerHeaderHeight = 56.0;
 

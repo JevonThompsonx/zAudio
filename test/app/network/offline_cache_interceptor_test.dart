@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/app/network/offline_cache_interceptor.dart';
+import 'package:zaudio/app/network/offline_cache_interceptor.dart';
 
 class _FakeCacheStore implements CacheStore {
   @override

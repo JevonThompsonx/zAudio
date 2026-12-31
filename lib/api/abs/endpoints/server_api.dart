@@ -1,8 +1,8 @@
-import 'package:storii/api/abs/client/api_client.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
-import 'package:storii/api/abs/models/login_response.dart';
-import 'package:storii/api/abs/models/metadata_providers_response.dart';
+import 'package:zaudio/api/abs/client/api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/login_response.dart';
+import 'package:zaudio/api/abs/models/metadata_providers_response.dart';
 
 class ServerApi {
   final ApiClient api;

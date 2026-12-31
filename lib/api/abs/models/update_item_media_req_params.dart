@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/author.dart';
-import 'package:storii/api/abs/models/enums.dart';
-import 'package:storii/api/abs/models/series.dart';
+import 'package:zaudio/api/abs/models/author.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/series.dart';
 
 part 'update_item_media_req_params.freezed.dart';
 part 'update_item_media_req_params.g.dart';

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/app_tips.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/app_tips.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
 
 Future<void> showWidgetBindingTipDialog(
   BuildContext context, {

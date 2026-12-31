@@ -1,13 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/features/collections/logic/collection_events_provider.dart';
-import 'package:storii/features/library/logic/active_library_provider.dart';
-import 'package:storii/features/player/logic/queue_providers.dart';
-import 'package:storii/shared/helpers/ref_extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/features/collections/logic/collection_events_provider.dart';
+import 'package:zaudio/features/library/logic/active_library_provider.dart';
+import 'package:zaudio/features/player/logic/queue_providers.dart';
+import 'package:zaudio/shared/helpers/ref_extensions.dart';
 
 part 'collection_providers.g.dart';
 

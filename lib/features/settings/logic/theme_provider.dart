@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/theme.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/cover_url_provider.dart';
-import 'package:storii/features/player/logic/image_seed_color.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/settings/logic/dynamic_colors.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/theme.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/cover_url_provider.dart';
+import 'package:zaudio/features/player/logic/image_seed_color.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/settings/logic/dynamic_colors.dart';
 
 part 'theme_provider.g.dart';
 
@@ -41,7 +41,7 @@ ThemeData themeData(Ref ref, Brightness brightness) {
     );
   }
 
-  return ThemeData(
+  final theme = ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: colorScheme,
@@ -112,6 +112,8 @@ ThemeData themeData(Ref ref, Brightness brightness) {
       shadowColor: Colors.transparent,
     ),
   );
+
+  return applyZLook(theme, liquidGlass: ref.watch(liquidGlassProvider));
 }
 
 @riverpod

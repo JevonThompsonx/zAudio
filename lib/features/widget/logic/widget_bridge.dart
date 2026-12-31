@@ -6,7 +6,7 @@ part 'widget_bridge.g.dart';
 class WidgetBridge {
   new() : _channel = const MethodChannel(WidgetBridge.channelName);
 
-  static const channelName = 'com.likhithpraveenk.storii/widget';
+  static const channelName = 'com.jsquared.zaudio/widget';
 
   final MethodChannel _channel;
 

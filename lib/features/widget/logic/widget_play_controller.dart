@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/player/logic/queue_providers.dart';
-import 'package:storii/features/widget/logic/widget_bridge.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/player/logic/queue_providers.dart';
+import 'package:zaudio/features/widget/logic/widget_bridge.dart';
 
 part 'widget_play_controller.g.dart';
 

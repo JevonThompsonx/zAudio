@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/user_provider.dart';
-import 'package:storii/features/admin/ui/library_management_screen.dart';
-import 'package:storii/features/settings/ui/settings_header.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/user_provider.dart';
+import 'package:zaudio/features/admin/ui/library_management_screen.dart';
+import 'package:zaudio/features/settings/ui/settings_header.dart';
 
 class AdminScreen extends ConsumerWidget {
   const new({super.key});

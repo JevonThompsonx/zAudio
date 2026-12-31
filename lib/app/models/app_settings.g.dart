@@ -23,6 +23,7 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
       ) ??
       DynamicSchemeVariant.fidelity,
   usePureBlack: json['usePureBlack'] as bool? ?? false,
+  liquidGlass: json['liquidGlass'] as bool? ?? false,
   completedColor: json['completedColor'] == null
       ? defaultCompletedColor
       : const ColorConverter().fromJson(
@@ -64,6 +65,7 @@ Map<String, dynamic> _$AppSettingsToJson(
   'appColor': const ColorConverter().toJson(instance.appColor),
   'schemeVariant': _$DynamicSchemeVariantEnumMap[instance.schemeVariant]!,
   'usePureBlack': instance.usePureBlack,
+  'liquidGlass': instance.liquidGlass,
   'completedColor': const ColorConverter().toJson(instance.completedColor),
   'inProgressColor': const ColorConverter().toJson(instance.inProgressColor),
   'currentUser': ?instance.currentUser?.toJson(),

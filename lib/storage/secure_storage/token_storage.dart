@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/shared/helpers/app_error.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
 
 class TokenStorage {
   final FlutterSecureStorage _storage;

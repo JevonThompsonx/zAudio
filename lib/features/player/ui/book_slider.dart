@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_slider.dart';
-import 'package:storii/shared/widgets/wavy_slider_track_shape.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_slider.dart';
+import 'package:zaudio/shared/widgets/wavy_slider_track_shape.dart';
 
 class BookSlider extends ConsumerStatefulWidget {
   const new({super.key});

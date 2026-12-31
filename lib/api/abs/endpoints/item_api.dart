@@ -1,19 +1,19 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/client/api_client.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/enums.dart';
-import 'package:storii/api/abs/models/file_upload.dart';
-import 'package:storii/api/abs/models/json_helpers.dart';
-import 'package:storii/api/abs/models/library_item.dart';
-import 'package:storii/api/abs/models/match_item_request_params.dart';
-import 'package:storii/api/abs/models/match_item_response.dart';
-import 'package:storii/api/abs/models/play_item_request_params.dart';
-import 'package:storii/api/abs/models/playback_session.dart';
-import 'package:storii/api/abs/models/update_cover_response.dart';
-import 'package:storii/api/abs/models/update_item_media_req_params.dart';
-import 'package:storii/api/abs/utils/data_builder.dart';
+import 'package:zaudio/api/abs/client/api_client.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/models/file_upload.dart';
+import 'package:zaudio/api/abs/models/json_helpers.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/match_item_request_params.dart';
+import 'package:zaudio/api/abs/models/match_item_response.dart';
+import 'package:zaudio/api/abs/models/play_item_request_params.dart';
+import 'package:zaudio/api/abs/models/playback_session.dart';
+import 'package:zaudio/api/abs/models/update_cover_response.dart';
+import 'package:zaudio/api/abs/models/update_item_media_req_params.dart';
+import 'package:zaudio/api/abs/utils/data_builder.dart';
 
 class ItemApi {
   final ApiClient api;

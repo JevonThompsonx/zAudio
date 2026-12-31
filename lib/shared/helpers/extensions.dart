@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/theme.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/app/models/playback_event.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/theme.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/app/models/playback_event.dart';
 
 extension IterableExtensions<T> on Iterable<T> {
   T? firstWhereOrNull(bool Function(T element) test) {

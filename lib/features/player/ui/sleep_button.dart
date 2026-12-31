@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/sleep_timer_provider.dart';
-import 'package:storii/features/player/models/sleep_timer_state.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/wheel_picker.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/sleep_timer_provider.dart';
+import 'package:zaudio/features/player/models/sleep_timer_state.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/wheel_picker.dart';
 
 class SleepButton extends ConsumerWidget {
   const new({super.key, required this.inOverflow});

@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/models/playback_session.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/marquee_text.dart';
-import 'package:storii/storage/local/downloaded_items_store.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/api/abs/models/playback_session.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/marquee_text.dart';
+import 'package:zaudio/storage/local/downloaded_items_store.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 class LocalSessionsScreen extends ConsumerStatefulWidget {
   const new({super.key});

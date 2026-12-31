@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/features/player/logic/listen_time_accumulator.dart';
+import 'package:zaudio/features/player/logic/listen_time_accumulator.dart';
 
 Future<T> _tickAsync<T>(
   FutureOr<T> Function(ListenTimeAccumulator, void Function(Duration)) action,

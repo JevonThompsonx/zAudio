@@ -3,9 +3,9 @@ import 'dart:developer';
 
 import 'package:hive_ce/hive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/app_settings.dart';
-import 'package:storii/app/models/user_settings.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/models/app_settings.dart';
+import 'package:zaudio/app/models/user_settings.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'settings_store.g.dart';
 

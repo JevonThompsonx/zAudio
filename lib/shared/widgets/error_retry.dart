@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
 
 class ErrorRetryWidget extends StatelessWidget {
   const new(this.message, {super.key, this.onRetry});

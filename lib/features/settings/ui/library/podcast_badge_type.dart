@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
 
 class PodcastBadgeTypeTile extends ConsumerWidget {
   const new({super.key});

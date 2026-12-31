@@ -1,12 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/app/providers/logs_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/l10n/gen/l10n.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/app/providers/logs_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/l10n/gen/l10n.dart';
 
 class FakeLogs extends LogsNotifier {
   int logsAdded = 0;

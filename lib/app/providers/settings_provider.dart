@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/nav_targets.dart';
-import 'package:storii/app/config/theme.dart';
-import 'package:storii/app/models/app_settings.dart';
-import 'package:storii/app/models/enums.dart';
-import 'package:storii/app/models/storage_location.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/models/user_settings.dart';
-import 'package:storii/storage/local/settings_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/nav_targets.dart';
+import 'package:zaudio/app/config/theme.dart';
+import 'package:zaudio/app/models/app_settings.dart';
+import 'package:zaudio/app/models/enums.dart';
+import 'package:zaudio/app/models/storage_location.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/models/user_settings.dart';
+import 'package:zaudio/storage/local/settings_store.dart';
 
-export 'package:storii/app/models/app_settings.dart';
-export 'package:storii/app/models/user_settings.dart';
+export 'package:zaudio/app/models/app_settings.dart';
+export 'package:zaudio/app/models/user_settings.dart';
 
 part 'settings_provider.g.dart';
 
@@ -52,6 +52,7 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
       inProgressColor: defaultInProgressColor,
       schemeVariant: .fidelity,
       usePureBlack: false,
+      liquidGlass: false,
     ),
   );
 

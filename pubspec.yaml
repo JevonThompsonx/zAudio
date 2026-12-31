@@ -1,8 +1,8 @@
-name: storii
-description: An audiobookshelf client
+name: zaudio
+description: Audiobookshelf client with library control and private AI
 publish_to: none
 
-version: 0.15.0+537
+version: 0.1.0+1
 
 environment:
   sdk: ^3.14.0

@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
 
 class InternalStorageService extends StorageService {
   new(super.location);

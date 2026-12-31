@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
+import 'package:zaudio/app/init.dart';
 
 const List<String> emojis = [
   r'¯\_(ツ)_/¯',

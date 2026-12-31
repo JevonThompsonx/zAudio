@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/author.dart';
-import 'package:storii/api/abs/models/series.dart';
+import 'package:zaudio/api/abs/models/author.dart';
+import 'package:zaudio/api/abs/models/series.dart';
 
 part 'library_filter_data.freezed.dart';
 part 'library_filter_data.g.dart';

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/models/storage_location.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/models/storage_location.dart';
 
 part 'cover_helper.g.dart';
 

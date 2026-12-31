@@ -1,12 +1,12 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/features/item/logic/item_detail_provider.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/features/item/logic/item_detail_provider.dart';
 
 part 'item_metadata_notifier.freezed.dart';
 part 'item_metadata_notifier.g.dart';

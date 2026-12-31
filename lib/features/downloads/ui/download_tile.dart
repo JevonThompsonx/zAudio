@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/features/downloads/ui/download_widgets.dart';
-import 'package:storii/features/library/ui/image_widget.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/downloads/ui/download_widgets.dart';
+import 'package:zaudio/features/library/ui/image_widget.dart';
 
 class DownloadTile extends StatefulWidget {
   const new({super.key, required this.item});

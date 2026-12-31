@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 class LocalSessionIcon extends ConsumerWidget {
   const new({super.key, required this.itemId, this.episodeId});

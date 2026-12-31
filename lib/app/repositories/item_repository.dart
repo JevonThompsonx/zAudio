@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/shared/helpers/api_call_logger.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/shared/helpers/api_call_logger.dart';
 
 class ItemRepository {
   final ItemApi _api;

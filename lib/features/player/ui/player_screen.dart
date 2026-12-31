@@ -3,18 +3,18 @@ import 'dart:developer';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/player_cover_geometry.dart';
-import 'package:storii/features/player/logic/player_theme.dart';
-import 'package:storii/features/player/logic/sleep_shake_consumer.dart';
-import 'package:storii/features/player/ui/book_slider.dart';
-import 'package:storii/features/player/ui/full_player.dart';
-import 'package:storii/features/player/ui/full_player_widgets.dart';
-import 'package:storii/features/player/ui/mini_player.dart';
-import 'package:storii/features/player/ui/player_builder.dart';
-import 'package:storii/features/player/ui/player_cover.dart';
-import 'package:storii/features/player/ui/themed_background.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/player_cover_geometry.dart';
+import 'package:zaudio/features/player/logic/player_theme.dart';
+import 'package:zaudio/features/player/logic/sleep_shake_consumer.dart';
+import 'package:zaudio/features/player/ui/book_slider.dart';
+import 'package:zaudio/features/player/ui/full_player.dart';
+import 'package:zaudio/features/player/ui/full_player_widgets.dart';
+import 'package:zaudio/features/player/ui/mini_player.dart';
+import 'package:zaudio/features/player/ui/player_builder.dart';
+import 'package:zaudio/features/player/ui/player_cover.dart';
+import 'package:zaudio/features/player/ui/themed_background.dart';
 
 class PlayerScreen extends ConsumerWidget {
   const new({super.key});

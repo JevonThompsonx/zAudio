@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.likhithpraveenk.storii"
+    namespace = "com.jsquared.zaudio"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +27,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.likhithpraveenk.storii"
+        applicationId = "com.jsquared.zaudio"
         minSdk = 24
         targetSdk = 37
         versionCode = flutter.versionCode

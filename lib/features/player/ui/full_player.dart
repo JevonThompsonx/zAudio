@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/player_cover_geometry.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/ui/book_slider.dart';
-import 'package:storii/features/player/ui/button_layout_big.dart';
-import 'package:storii/features/player/ui/button_layout_compact.dart';
-import 'package:storii/features/player/ui/button_layout_default.dart';
-import 'package:storii/features/player/ui/full_player_actions.dart';
-import 'package:storii/features/player/ui/full_player_widgets.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/player_cover_geometry.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/ui/book_slider.dart';
+import 'package:zaudio/features/player/ui/button_layout_big.dart';
+import 'package:zaudio/features/player/ui/button_layout_compact.dart';
+import 'package:zaudio/features/player/ui/button_layout_default.dart';
+import 'package:zaudio/features/player/ui/full_player_actions.dart';
+import 'package:zaudio/features/player/ui/full_player_widgets.dart';
 
 class FullPlayer extends ConsumerWidget {
   const new({super.key, required this.expandFactor});

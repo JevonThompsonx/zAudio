@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/shared/helpers/local_network.dart';
+import 'package:zaudio/shared/helpers/local_network.dart';
 
 void main() {
   group('Uri.isLocal', () {

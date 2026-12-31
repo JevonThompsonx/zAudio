@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/library/logic/library_items_provider.dart';
-import 'package:storii/features/library/ui/items_grid_view.dart';
-import 'package:storii/features/library/ui/items_list_view.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
-import 'package:storii/shared/widgets/common_app_bar.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/screen_options.dart';
-import 'package:storii/shared/widgets/scrollable_widget.dart';
-import 'package:storii/shared/widgets/skeleton.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/library/logic/library_items_provider.dart';
+import 'package:zaudio/features/library/ui/items_grid_view.dart';
+import 'package:zaudio/features/library/ui/items_list_view.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/shared/widgets/common_app_bar.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/screen_options.dart';
+import 'package:zaudio/shared/widgets/scrollable_widget.dart';
+import 'package:zaudio/shared/widgets/skeleton.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const new({super.key});

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:storii/app/models/storage_location.dart';
+import 'package:zaudio/app/models/storage_location.dart';
 
 typedef TrackFileStat = ({String path, int length});
 

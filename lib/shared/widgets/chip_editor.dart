@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
+import 'package:zaudio/app/config/constants.dart';
 
 class ChipEditor extends StatefulWidget {
   const new({

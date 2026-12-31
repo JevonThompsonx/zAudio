@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/shared/widgets/app_slider.dart';
+import 'package:zaudio/shared/widgets/app_slider.dart';
 
 class SettingSlider extends StatelessWidget {
   const new({

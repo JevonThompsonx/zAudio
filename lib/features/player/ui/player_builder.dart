@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/features/player/logic/player_providers.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/features/player/logic/player_providers.dart';
 
 typedef PlayerWidgetBuilder = Widget Function(
   BuildContext context,

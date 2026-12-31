@@ -1,5 +1,5 @@
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 enum SettingId {
   rootAppearance,
@@ -15,6 +15,7 @@ enum SettingId {
   // Appearance
   appearanceThemeMode,
   appearancePureBlack,
+  appearanceLiquidGlass,
   appearanceNowPlayingTheme,
   appearanceAppColor,
   appearanceCompletedColor,
@@ -178,6 +179,13 @@ List<SettingsIndexEntry> buildSettingsIndex() => [
     id: .appearancePureBlack,
     title: l10n.pureBlack,
     subtitle: l10n.pureBlackSubtitle,
+    route: '/more/settings/appearance',
+    screen: l10n.appearance,
+  ),
+  SettingsIndexEntry(
+    id: .appearanceLiquidGlass,
+    title: l10n.liquidGlass,
+    subtitle: l10n.liquidGlassSubtitle,
     route: '/more/settings/appearance',
     screen: l10n.appearance,
   ),

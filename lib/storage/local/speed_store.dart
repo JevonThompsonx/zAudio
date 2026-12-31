@@ -1,6 +1,6 @@
 import 'package:hive_ce/hive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'speed_store.g.dart';
 

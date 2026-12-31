@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/config/nav_targets.dart';
-import 'package:storii/app/providers/settings_provider.dart';
+import 'package:zaudio/app/config/nav_targets.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
 
 part 'nav_providers.g.dart';
 

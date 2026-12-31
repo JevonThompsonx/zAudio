@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
 
 class NotFoundScreen extends StatefulWidget {
   final String path;

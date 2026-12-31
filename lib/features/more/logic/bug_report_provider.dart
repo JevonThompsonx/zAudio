@@ -1,9 +1,9 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/device_info_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/auth/logic/add_server_notifier.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/device_info_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/auth/logic/add_server_notifier.dart';
 
 part 'bug_report_provider.g.dart';
 
@@ -51,7 +51,7 @@ Future<String> bugReportBody(Ref ref) async {
 
 ## Environment
 
-- Storii version: ${package.version} (${package.buildNumber})
+- zAudio version: ${package.version} (${package.buildNumber})
 - Device: $os
 - Audiobookshelf server version: $serverVersion
 

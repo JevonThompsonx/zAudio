@@ -2,10 +2,10 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:storii/api/abs/client/interceptors.dart';
-import 'package:storii/api/abs/endpoints/api_exception.dart';
-import 'package:storii/api/abs/endpoints/api_routes.dart';
-import 'package:storii/api/abs/models/enums.dart';
+import 'package:zaudio/api/abs/client/interceptors.dart';
+import 'package:zaudio/api/abs/endpoints/api_exception.dart';
+import 'package:zaudio/api/abs/endpoints/api_routes.dart';
+import 'package:zaudio/api/abs/models/enums.dart';
 
 class ApiClient {
   final Dio _dio;

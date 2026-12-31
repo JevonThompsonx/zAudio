@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/shared/helpers/app_error.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
 
 part 'servers_provider.g.dart';
 

@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/app/repositories/session_repository.dart';
-import 'package:storii/features/player/logic/session_extensions.dart';
-import 'package:storii/shared/helpers/app_error.dart';
-import 'package:storii/storage/local/progress_store.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/app/repositories/session_repository.dart';
+import 'package:zaudio/features/player/logic/session_extensions.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
+import 'package:zaudio/storage/local/progress_store.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 part 'sessions_cleanup.g.dart';
 

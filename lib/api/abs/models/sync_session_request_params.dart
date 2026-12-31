@@ -1,4 +1,4 @@
-import 'package:storii/api/abs/models/json_converters.dart';
+import 'package:zaudio/api/abs/models/json_converters.dart';
 
 part 'sync_session_request_params.g.dart';
 

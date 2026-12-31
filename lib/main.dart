@@ -1,16 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/keys.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart' as init;
-import 'package:storii/app/providers/app_controller.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/settings/logic/theme_provider.dart';
-import 'package:storii/l10n/gen/l10n.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/storage/hive/boxes.dart';
-import 'package:storii/storage/local/font_service.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/glass.dart';
+import 'package:zaudio/app/config/keys.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart' as init;
+import 'package:zaudio/app/providers/app_controller.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/settings/logic/theme_provider.dart';
+import 'package:zaudio/l10n/gen/l10n.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
+import 'package:zaudio/storage/local/font_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +37,7 @@ class MyApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final textScaler = ref.watch(textScalerProvider);
+    final liquidGlass = ref.watch(liquidGlassProvider);
     final lightTheme = ref.watch(themeDataProvider(.light));
     final darkTheme = ref.watch(themeDataProvider(.dark));
 
@@ -53,9 +55,10 @@ class MyApp extends ConsumerWidget {
           supported.findBestMatch(locale),
       builder: (context, child) {
         init.l10n = AppLocalizations.of(context)!;
+        final page = child ?? const SizedBox.shrink();
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-          child: child ?? const SizedBox.shrink(),
+          child: liquidGlass ? GlassBackdrop(child: page) : page,
         );
       },
     );

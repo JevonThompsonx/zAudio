@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/logic/downloads_provider.dart';
-import 'package:storii/features/downloads/ui/download_sort_sheet.dart';
-import 'package:storii/features/downloads/ui/download_tile.dart';
-import 'package:storii/features/library/ui/items_grid_view.dart';
-import 'package:storii/features/library/ui/items_list_view.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
+import 'package:zaudio/features/downloads/ui/download_sort_sheet.dart';
+import 'package:zaudio/features/downloads/ui/download_tile.dart';
+import 'package:zaudio/features/library/ui/items_grid_view.dart';
+import 'package:zaudio/features/library/ui/items_list_view.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class DownloadsScreen extends ConsumerStatefulWidget {
   const new({super.key});

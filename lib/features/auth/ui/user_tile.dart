@@ -1,19 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/auth/logic/user_auth_status.dart';
-import 'package:storii/features/auth/ui/add_user_sheet.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/storage/local/users_store.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/auth/logic/user_auth_status.dart';
+import 'package:zaudio/features/auth/ui/add_user_sheet.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/storage/local/users_store.dart';
 
 class UserTile extends ConsumerWidget {
   const new({super.key, required this.user, required this.server});

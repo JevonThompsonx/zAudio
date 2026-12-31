@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/features/settings/logic/app_cache.dart';
+import 'package:zaudio/features/settings/logic/app_cache.dart';
 
 part 'image_seed_color.g.dart';
 

@@ -3,15 +3,15 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/settings/logic/user_fonts.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
-import 'package:storii/shared/widgets/waveform.dart';
-import 'package:storii/storage/local/font_service.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/settings/logic/user_fonts.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
+import 'package:zaudio/storage/local/font_service.dart';
 
 class FontFamilyTile extends ConsumerWidget {
   const new({super.key});

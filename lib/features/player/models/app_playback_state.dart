@@ -1,5 +1,5 @@
-import 'package:storii/features/player/models/app_playback_error.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/features/player/models/app_playback_error.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 enum AppPlaybackStatus { idle, buffering, ready, completed, error }
 

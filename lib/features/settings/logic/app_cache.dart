@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 class NetworkCache {
   new _();

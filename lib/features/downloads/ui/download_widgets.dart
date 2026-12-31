@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/logic/download_queue.dart';
-import 'package:storii/features/downloads/logic/downloads_provider.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/helpers.dart';
-import 'package:storii/shared/widgets/app_dialog.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/logic/download_queue.dart';
+import 'package:zaudio/features/downloads/logic/downloads_provider.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
+import 'package:zaudio/shared/widgets/app_dialog.dart';
 
 class DownloadTrackProgress extends ConsumerWidget {
   const new({super.key, required this.item});

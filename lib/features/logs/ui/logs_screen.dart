@@ -2,16 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/keys.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/app/providers/logs_provider.dart';
-import 'package:storii/features/logs/ui/log_entry_sheet.dart';
-import 'package:storii/features/logs/ui/logs_filter_sheet.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/config/keys.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/app/providers/logs_provider.dart';
+import 'package:zaudio/features/logs/ui/log_entry_sheet.dart';
+import 'package:zaudio/features/logs/ui/logs_filter_sheet.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class LogsScreen extends ConsumerStatefulWidget {
   const new({super.key});

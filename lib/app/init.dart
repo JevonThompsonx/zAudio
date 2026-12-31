@@ -8,17 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/app/security/custom_http_overrides.dart';
-import 'package:storii/features/android_auto/logic/android_auto_browser.dart';
-import 'package:storii/features/android_auto/logic/android_auto_playback.dart';
-import 'package:storii/features/android_auto/logic/android_auto_providers.dart';
-import 'package:storii/features/downloads/logic/downloads_notification_service.dart';
-import 'package:storii/features/player/logic/audio_handler.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/just_audio_player.dart';
-import 'package:storii/l10n/gen/l10n.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/app/security/custom_http_overrides.dart';
+import 'package:zaudio/features/android_auto/logic/android_auto_browser.dart';
+import 'package:zaudio/features/android_auto/logic/android_auto_playback.dart';
+import 'package:zaudio/features/android_auto/logic/android_auto_providers.dart';
+import 'package:zaudio/features/downloads/logic/downloads_notification_service.dart';
+import 'package:zaudio/features/player/logic/audio_handler.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/just_audio_player.dart';
+import 'package:zaudio/l10n/gen/l10n.dart';
 
 late final AppLinks appLinks;
 late AppLocalizations l10n;
@@ -42,7 +42,7 @@ Future<void> setupLicenses() async {
 
   LicenseRegistry.addLicense(() async* {
     final gplV3 = await rootBundle.loadString('LICENSE.txt');
-    yield LicenseEntryWithLineBreaks(['storii'], gplV3);
+    yield LicenseEntryWithLineBreaks(['zaudio'], gplV3);
   });
 }
 
@@ -110,7 +110,7 @@ Future<AppAudioHandler> setupAudioService(ProviderContainer container) async {
       searchFn: autoBrowser.search,
     ),
     config: AudioServiceConfig(
-      androidNotificationChannelId: 'com.likhithpraveenk.storii.playback',
+      androidNotificationChannelId: 'com.jsquared.zaudio.playback',
       androidNotificationChannelName: l10n.playback,
       androidNotificationIcon: 'drawable/ic_notification',
       fastForwardInterval: container.read(skipForwardProvider),

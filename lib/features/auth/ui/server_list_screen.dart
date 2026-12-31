@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/config/theme.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/auth/ui/add_server_sheet.dart';
-import 'package:storii/features/auth/ui/add_user_sheet.dart';
-import 'package:storii/features/auth/ui/server_tile.dart';
-import 'package:storii/features/settings/ui/advanced/backup_settings_tile.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/helpers/helpers.dart';
-import 'package:storii/shared/widgets/app_buttons.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/waveform.dart';
-import 'package:storii/storage/local/servers_store.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/config/theme.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/auth/ui/add_server_sheet.dart';
+import 'package:zaudio/features/auth/ui/add_user_sheet.dart';
+import 'package:zaudio/features/auth/ui/server_tile.dart';
+import 'package:zaudio/features/settings/ui/advanced/backup_settings_tile.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
+import 'package:zaudio/shared/widgets/app_buttons.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
+import 'package:zaudio/storage/local/servers_store.dart';
 
 class ServerListScreen extends ConsumerWidget {
   const new({super.key});

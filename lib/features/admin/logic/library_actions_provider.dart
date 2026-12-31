@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/authenticated_user_provider.dart';
-import 'package:storii/app/providers/repository_providers.dart';
-import 'package:storii/features/admin/logic/task_stream_provider.dart';
+import 'package:zaudio/app/providers/authenticated_user_provider.dart';
+import 'package:zaudio/app/providers/repository_providers.dart';
+import 'package:zaudio/features/admin/logic/task_stream_provider.dart';
 
 part 'library_actions_provider.g.dart';
 

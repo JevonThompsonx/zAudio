@@ -1,8 +1,8 @@
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/downloads/logic/download_transport.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/shared/helpers/app_error.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/downloads/logic/download_transport.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
 
 class TrackTransferResult(final DownloadStatus status, final int bytesReceived);
 

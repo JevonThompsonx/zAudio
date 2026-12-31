@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/logic/download_queue.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/storage/local/auto_delete_exclusion_store.dart';
-import 'package:storii/storage/local/downloads_store.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/logic/download_queue.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/storage/local/auto_delete_exclusion_store.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
 
 part 'download_auto_delete.g.dart';
 

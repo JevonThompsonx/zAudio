@@ -2,9 +2,9 @@ import 'dart:developer' as dev;
 
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/app/providers/logs_provider.dart';
-import 'package:storii/app/providers/settings_provider.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/app/providers/logs_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
 
 const _maxLines = 8;
 

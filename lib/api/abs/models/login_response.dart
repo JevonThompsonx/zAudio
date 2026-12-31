@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/server_settings.dart';
-import 'package:storii/api/abs/models/user.dart';
+import 'package:zaudio/api/abs/models/server_settings.dart';
+import 'package:zaudio/api/abs/models/user.dart';
 
 part 'login_response.freezed.dart';
 part 'login_response.g.dart';

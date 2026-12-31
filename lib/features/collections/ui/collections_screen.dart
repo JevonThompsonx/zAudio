@@ -1,20 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/nav_targets.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/nav_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/collections/logic/collection_providers.dart';
-import 'package:storii/features/library/logic/grid_height_provider.dart';
-import 'package:storii/shared/widgets/app_scrollbar.dart';
-import 'package:storii/shared/widgets/common_app_bar.dart';
-import 'package:storii/shared/widgets/empty_state.dart';
-import 'package:storii/shared/widgets/error_retry.dart';
-import 'package:storii/shared/widgets/scrollable_widget.dart';
-import 'package:storii/shared/widgets/skeleton.dart';
-import 'package:storii/shared/widgets/stacked_images_card.dart';
+import 'package:zaudio/app/config/nav_targets.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/nav_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/collections/logic/collection_providers.dart';
+import 'package:zaudio/features/library/logic/grid_height_provider.dart';
+import 'package:zaudio/shared/widgets/app_scrollbar.dart';
+import 'package:zaudio/shared/widgets/common_app_bar.dart';
+import 'package:zaudio/shared/widgets/empty_state.dart';
+import 'package:zaudio/shared/widgets/error_retry.dart';
+import 'package:zaudio/shared/widgets/scrollable_widget.dart';
+import 'package:zaudio/shared/widgets/skeleton.dart';
+import 'package:zaudio/shared/widgets/stacked_images_card.dart';
 
 class CollectionsScreen extends ConsumerStatefulWidget {
   const new({super.key});

@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:saf_util/saf_util.dart';
-import 'package:storii/app/models/storage_location.dart';
+import 'package:zaudio/app/models/storage_location.dart';
 
 part 'folder_permission.g.dart';
 

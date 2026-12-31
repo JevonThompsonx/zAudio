@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/shared/helpers/app_error.dart';
-import 'package:storii/shared/helpers/ref_extensions.dart';
-import 'package:storii/storage/local/server_settings_store.dart';
-import 'package:storii/storage/local/servers_store.dart';
-import 'package:storii/storage/local/users_store.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
+import 'package:zaudio/shared/helpers/ref_extensions.dart';
+import 'package:zaudio/storage/local/server_settings_store.dart';
+import 'package:zaudio/storage/local/servers_store.dart';
+import 'package:zaudio/storage/local/users_store.dart';
 
 part 'authenticated_user_provider.g.dart';
 

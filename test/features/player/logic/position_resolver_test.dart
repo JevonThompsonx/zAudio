@@ -1,7 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/app/models/chapter.dart';
-import 'package:storii/features/player/logic/position_resolver.dart';
+import 'package:zaudio/app/models/chapter.dart';
+import 'package:zaudio/features/player/logic/position_resolver.dart';
 
 void main() {
   PositionResolver makeFromItems(List<MediaItem> items) =>

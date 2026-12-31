@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/features/player/logic/sleep_timer_provider.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/features/player/logic/sleep_timer_provider.dart';
 
 part 'sleep_window_consumer.g.dart';
 

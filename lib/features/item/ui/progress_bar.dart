@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/providers/media_progress_map_provider.dart';
-import 'package:storii/features/player/logic/session_extensions.dart';
-import 'package:storii/storage/local/session_store.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/providers/media_progress_map_provider.dart';
+import 'package:zaudio/features/player/logic/session_extensions.dart';
+import 'package:zaudio/storage/local/session_store.dart';
 
 class ProgressBar extends ConsumerWidget {
   const new({required this.itemId, this.episodeId, super.key});

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
 
 part 'storage_location.freezed.dart';
 part 'storage_location.g.dart';

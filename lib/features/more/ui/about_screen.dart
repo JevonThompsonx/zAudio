@@ -2,15 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/device_info_provider.dart';
-import 'package:storii/features/more/logic/bug_report_provider.dart';
-import 'package:storii/features/more/ui/changelog_screen.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/shared/helpers/helpers.dart';
-import 'package:storii/shared/widgets/logo_header.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/device_info_provider.dart';
+import 'package:zaudio/features/more/logic/bug_report_provider.dart';
+import 'package:zaudio/features/more/ui/changelog_screen.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
+import 'package:zaudio/shared/widgets/logo_header.dart';
 
 class AboutTile extends StatelessWidget {
   const new({super.key});

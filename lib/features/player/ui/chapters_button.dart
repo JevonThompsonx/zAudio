@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/models/chapter.dart';
-import 'package:storii/features/item/ui/chapter_list.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/models/chapter.dart';
+import 'package:zaudio/features/item/ui/chapter_list.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
 
 extension on Chapter {
   BookChapter toBookChapter() =>

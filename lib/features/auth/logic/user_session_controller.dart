@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/app/providers/api_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/app/providers/token_provider.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/features/player/logic/session_notifier.dart';
-import 'package:storii/shared/helpers/ref_extensions.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/app/providers/api_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/app/providers/token_provider.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/features/player/logic/session_notifier.dart';
+import 'package:zaudio/shared/helpers/ref_extensions.dart';
 
 part 'user_session_controller.g.dart';
 

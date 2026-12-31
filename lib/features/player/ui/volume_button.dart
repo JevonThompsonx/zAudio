@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/player/logic/audio_providers.dart';
-import 'package:storii/shared/widgets/app_bottom_sheet.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/player/logic/audio_providers.dart';
+import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
 
 class VolumeButton extends ConsumerWidget {
   const new({super.key, required this.inOverflow});

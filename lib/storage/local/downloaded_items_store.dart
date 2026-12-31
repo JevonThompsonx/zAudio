@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:hive_ce/hive_ce.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'downloaded_items_store.g.dart';
 

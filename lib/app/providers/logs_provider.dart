@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/models/log_entry.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/models/log_entry.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 part 'logs_provider.g.dart';
 

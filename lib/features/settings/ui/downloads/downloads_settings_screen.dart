@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/router.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/features/settings/logic/settings_index.dart';
-import 'package:storii/features/settings/ui/downloads/auto_delete_tile.dart';
-import 'package:storii/features/settings/ui/downloads/parallel_downloads_tile.dart';
-import 'package:storii/features/settings/ui/downloads/storage_tile.dart';
-import 'package:storii/features/settings/ui/downloads/unmetered_only_tile.dart';
-import 'package:storii/features/settings/ui/settings_flash_tile.dart';
-import 'package:storii/features/settings/ui/settings_reset_button.dart';
+import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/features/settings/logic/settings_index.dart';
+import 'package:zaudio/features/settings/ui/downloads/auto_delete_tile.dart';
+import 'package:zaudio/features/settings/ui/downloads/parallel_downloads_tile.dart';
+import 'package:zaudio/features/settings/ui/downloads/storage_tile.dart';
+import 'package:zaudio/features/settings/ui/downloads/unmetered_only_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_flash_tile.dart';
+import 'package:zaudio/features/settings/ui/settings_reset_button.dart';
 
 class DownloadsSettingsTile extends StatelessWidget {
   const new({super.key});

@@ -1,10 +1,10 @@
-import 'package:storii/api/abs/abs_api.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/downloads/logic/cover_helper.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/features/player/logic/session_extensions.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/downloads/logic/cover_helper.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/player/logic/session_extensions.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 Future<bool> isItemFullyDownloaded({
   required DownloadItem item,

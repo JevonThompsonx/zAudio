@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:storii/api/abs/models/extensions.dart';
-import 'package:storii/api/abs/models/filter.dart';
+import 'package:zaudio/api/abs/models/extensions.dart';
+import 'package:zaudio/api/abs/models/filter.dart';
 
 const _converters = <JsonConverter<dynamic, dynamic>>[
   DateTimeEpochConverter(),

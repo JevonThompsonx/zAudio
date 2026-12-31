@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/library_item.dart';
-import 'package:storii/api/abs/models/podcast_episode.dart';
+import 'package:zaudio/api/abs/models/library_item.dart';
+import 'package:zaudio/api/abs/models/podcast_episode.dart';
 
 part 'playlist_item.freezed.dart';
 part 'playlist_item.g.dart';

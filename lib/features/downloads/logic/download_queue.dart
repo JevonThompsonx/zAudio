@@ -1,23 +1,23 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/app/models/storage_location.dart';
-import 'package:storii/app/providers/connection_providers.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/downloads/logic/download_engine.dart';
-import 'package:storii/features/downloads/logic/download_extensions.dart';
-import 'package:storii/features/downloads/logic/download_queue_processor.dart';
-import 'package:storii/features/downloads/logic/download_task.dart';
-import 'package:storii/features/downloads/logic/downloads_notification_service.dart';
-import 'package:storii/features/downloads/logic/storage_service_provider.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/features/item/logic/item_detail_provider.dart';
-import 'package:storii/shared/helpers/abs_model_extensions.dart';
-import 'package:storii/shared/helpers/app_error.dart';
-import 'package:storii/shared/helpers/extensions.dart';
-import 'package:storii/storage/local/downloaded_items_store.dart';
-import 'package:storii/storage/local/downloads_store.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/app/models/storage_location.dart';
+import 'package:zaudio/app/providers/connection_providers.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/downloads/logic/download_engine.dart';
+import 'package:zaudio/features/downloads/logic/download_extensions.dart';
+import 'package:zaudio/features/downloads/logic/download_queue_processor.dart';
+import 'package:zaudio/features/downloads/logic/download_task.dart';
+import 'package:zaudio/features/downloads/logic/downloads_notification_service.dart';
+import 'package:zaudio/features/downloads/logic/storage_service_provider.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/features/item/logic/item_detail_provider.dart';
+import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
+import 'package:zaudio/shared/helpers/app_error.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/storage/local/downloaded_items_store.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
 
 part 'download_queue.g.dart';
 

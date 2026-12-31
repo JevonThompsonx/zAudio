@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/downloads/models/download_item.dart';
-import 'package:storii/storage/local/downloads_store.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/downloads/models/download_item.dart';
+import 'package:zaudio/storage/local/downloads_store.dart';
 
 const _persistenceInterval = Duration(milliseconds: 250);
 

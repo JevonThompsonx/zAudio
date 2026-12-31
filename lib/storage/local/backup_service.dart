@@ -4,12 +4,12 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:intl/intl.dart';
-import 'package:storii/app/models/server.dart';
-import 'package:storii/app/models/user.dart';
-import 'package:storii/storage/hive/boxes.dart';
+import 'package:zaudio/app/models/server.dart';
+import 'package:zaudio/app/models/user.dart';
+import 'package:zaudio/storage/hive/boxes.dart';
 
 class BackupService {
-  static const _format = 'storii-backup';
+  static const _format = 'zaudio-backup';
   static const _version = 1;
 
   static final List<BoxBase> _boxes = [

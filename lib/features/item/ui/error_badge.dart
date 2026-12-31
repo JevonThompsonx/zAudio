@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/config/constants.dart';
-import 'package:storii/shared/helpers/extensions.dart';
+import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/shared/helpers/extensions.dart';
 
 class ErrorBadge extends StatelessWidget {
   const new({super.key, required this.message, this.size = 16});

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:storii/api/abs/models/media_progress.dart';
+import 'package:zaudio/api/abs/models/media_progress.dart';
 
 part 'user_item_progress_updated_event.freezed.dart';
 part 'user_item_progress_updated_event.g.dart';

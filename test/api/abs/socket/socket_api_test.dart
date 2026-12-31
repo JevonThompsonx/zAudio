@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storii/api/abs/abs_api.dart';
+import 'package:zaudio/api/abs/abs_api.dart';
 
 import '../../../fakes/fake_socket.dart';
 

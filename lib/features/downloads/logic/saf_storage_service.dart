@@ -5,8 +5,8 @@ import 'package:path/path.dart' as p;
 import 'package:saf_stream/saf_stream.dart';
 import 'package:saf_stream/saf_stream_platform_interface.dart';
 import 'package:saf_util/saf_util.dart';
-import 'package:storii/app/logs/log_service.dart';
-import 'package:storii/features/downloads/logic/storage_service.dart';
+import 'package:zaudio/app/logs/log_service.dart';
+import 'package:zaudio/features/downloads/logic/storage_service.dart';
 
 class SafStorageService extends StorageService {
   final SafUtil _safUtil;

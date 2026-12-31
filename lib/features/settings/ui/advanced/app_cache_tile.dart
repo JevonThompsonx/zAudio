@@ -2,11 +2,11 @@ import 'dart:developer';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:storii/app/init.dart';
-import 'package:storii/app/providers/settings_provider.dart';
-import 'package:storii/features/settings/logic/cache_notifier.dart';
-import 'package:storii/shared/helpers/helpers.dart';
-import 'package:storii/shared/widgets/waveform.dart';
+import 'package:zaudio/app/init.dart';
+import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/features/settings/logic/cache_notifier.dart';
+import 'package:zaudio/shared/helpers/helpers.dart';
+import 'package:zaudio/shared/widgets/waveform.dart';
 
 class AppCacheTile extends ConsumerWidget {
   const new({super.key});
