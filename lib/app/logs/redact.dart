@@ -1,6 +1,11 @@
-/// Removes server addresses and IP addresses so that a log can be shared.
+/// Removes server addresses, IP addresses and the secrets in a link, such as the
+/// code of a sign-in, so that a log can be shared.
 String redactAddresses(String text) {
   var out = text.replaceAllMapped(
+    RegExp(r'([?&#](?:code|state|[\w-]*token)=)[^&#\s]+', caseSensitive: false),
+    (m) => '${m[1]}<secret>',
+  );
+  out = out.replaceAllMapped(
     RegExp(r'([a-zA-Z][a-zA-Z0-9+.-]*://)[^\s/?#<>"]+'),
     (m) => '${m[1]}<address>',
   );
