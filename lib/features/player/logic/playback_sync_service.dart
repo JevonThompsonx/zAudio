@@ -81,7 +81,7 @@ class PlaybackSyncService {
   }
 
   Future<void> onError() async {
-    await _sync(.stop, keepRunning: false, playbackError: true);
+    await _sync(.stop, keepRunning: false, playbackError: true, closing: true);
     await onClose();
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:uuid/uuid.dart';
 import 'package:zaudio/api/abs/abs_api.dart';
 import 'package:zaudio/app/logs/log_service.dart';
 import 'package:zaudio/app/models/user.dart';
@@ -14,6 +15,10 @@ import 'package:zaudio/storage/local/session_store.dart';
 part 'sessions_cleanup.g.dart';
 
 const _source = 'SessionsCleanup';
+
+/// How long a session is offered to a server that answers with an error. The
+/// server also answers so when the book is gone, which never gets better.
+const _keepFor = Duration(days: 30);
 
 class SessionsCleanup {
   const new({
@@ -47,18 +52,15 @@ class SessionsCleanup {
           await repo.syncLocal(localSession: session.stripped);
           unawaited(progressStore.put(session.toMediaProgress()));
         } else {
-          await repo.syncSession(
-            sessionId: session.id,
-            params: SyncSessionRequestParams(
-              currentTime: session.currentTime ?? .zero,
-              timeListened: session.timeListening ?? .zero,
-            ),
-          );
+          await _syncStream(session);
         }
 
         await store.delete(session.id);
       } on AppError catch (e) {
-        if (e.type == .notFound || e.type == .server) {
+        final old = session.updatedAt.isBefore(
+          DateTime.now().subtract(_keepFor),
+        );
+        if (e.type == .notFound || (e.type == .server && old)) {
           await store.delete(session.id);
         } else {
           LogService.log(
@@ -79,6 +81,29 @@ class SessionsCleanup {
           stackTrace: error.stackTrace,
         );
       }
+    }
+  }
+
+  Future<void> _syncStream(PlaybackSession session) async {
+    try {
+      await repo.syncSession(
+        sessionId: session.id,
+        params: SyncSessionRequestParams(
+          currentTime: session.currentTime ?? .zero,
+          timeListened: session.timeListening ?? .zero,
+        ),
+      );
+    } on AppError catch (e) {
+      if (e.type != .notFound) rethrow;
+      // The server forgets its open sessions when it restarts. It still takes
+      // one that was played offline. The old id may be in its history, with
+      // more listening time than is left to send here.
+      await repo.syncLocal(
+        localSession: session.stripped.copyWith(
+          id: const Uuid().v4(),
+          playMethod: .local,
+        ),
+      );
     }
   }
 }
