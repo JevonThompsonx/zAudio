@@ -90,6 +90,7 @@ Message: ${entry.message}${entry.stackTrace != null ? '\nStackTrace:\n${entry.st
           style: textTheme.titleLarge,
         ),
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () {
             if (_isSelectMode) {
               _clearSelection();

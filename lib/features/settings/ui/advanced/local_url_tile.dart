@@ -136,6 +136,8 @@ class _LocalUrlSheetState extends ConsumerState<_LocalUrlSheet> {
                   hintText: 'http://192.168.1.100:13378',
                   suffixIcon: _controller.text.isNotEmpty
                       ? IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .clearButtonTooltip,
                           onPressed: () {
                             _controller.clear();
                             setState(() => errorMsg = null);

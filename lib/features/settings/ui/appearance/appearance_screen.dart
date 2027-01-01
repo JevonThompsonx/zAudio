@@ -70,6 +70,7 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () {
             context.pop();
           },

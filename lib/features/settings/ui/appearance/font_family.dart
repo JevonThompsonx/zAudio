@@ -227,6 +227,7 @@ class _FontTile extends StatelessWidget {
           if (selected == value) const Icon(Icons.check),
           if (onDelete != null)
             IconButton(
+              tooltip: l10n.delete,
               visualDensity: .compact,
               icon: const Icon(Icons.delete_outline),
               onPressed: onDelete,

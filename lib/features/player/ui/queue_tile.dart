@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/constants.dart';
@@ -89,7 +90,7 @@ class QueueTile extends ConsumerWidget {
               ReorderableDragStartListener(
                 index: index,
                 child: Padding(
-                  padding: const .symmetric(horizontal: 6, vertical: 12),
+                  padding: const .all(12),
                   child: Icon(
                     Icons.drag_indicator_rounded,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -103,6 +104,13 @@ class QueueTile extends ConsumerWidget {
     );
 
     if (isCurrent) return tile;
+    void remove() {
+      final count = ref.read(queueProvider.notifier).removeAt(index);
+      if (count == 0) {
+        Navigator.of(context).pop();
+      }
+    }
+
     return Dismissible(
       key: ValueKey(mediaItemIdKey(item.itemId, item.episodeId)),
       direction: .startToEnd,
@@ -112,13 +120,14 @@ class QueueTile extends ConsumerWidget {
         padding: const .symmetric(horizontal: 24),
         child: Icon(Icons.delete_outline, color: scheme.onError),
       ),
-      onDismissed: (_) {
-        final count = ref.read(queueProvider.notifier).removeAt(index);
-        if (count == 0) {
-          Navigator.of(context).pop();
-        }
-      },
-      child: tile,
+      onDismissed: (_) => remove(),
+      // A swipe is not possible with a screen reader.
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.remove): remove,
+        },
+        child: tile,
+      ),
     );
   }
 }

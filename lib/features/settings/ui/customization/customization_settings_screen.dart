@@ -56,6 +56,7 @@ class _CustomizationSettingsScreenState
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () {
             context.pop();
           },

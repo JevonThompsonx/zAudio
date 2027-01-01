@@ -28,6 +28,7 @@ class AppCacheTile extends ConsumerWidget {
         },
       ),
       trailing: IconButton(
+        tooltip: l10n.delete,
         icon: const Icon(Icons.delete_sweep),
         onPressed: () {
           ref.read(cacheSizeProvider.notifier).clearCache();

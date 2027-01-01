@@ -114,6 +114,7 @@ class HistorySheet extends ConsumerWidget {
                 Align(
                   alignment: .centerRight,
                   child: IconButton(
+                    tooltip: l10n.delete,
                     visualDensity: .compact,
                     padding: .zero,
                     onPressed: () async {

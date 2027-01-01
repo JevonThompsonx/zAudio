@@ -62,6 +62,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
+                        tooltip: l10n.clearSearch,
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           _controller.clear();

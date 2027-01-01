@@ -25,9 +25,12 @@ class _MarqueeTextState extends ConsumerState<MarqueeText> {
     final painter = TextPainter(
       text: TextSpan(text: widget.text, style: widget.style),
       textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    return painter.width;
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 
   double get _speed => widget.speed ?? ref.read(marqueeSpeedProvider);
@@ -104,7 +107,8 @@ class _MarqueeTextState extends ConsumerState<MarqueeText> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final textWidth = _measureText();
-        if (textWidth <= constraints.maxWidth) {
+        if (textWidth <= constraints.maxWidth ||
+            MediaQuery.disableAnimationsOf(context)) {
           return Text(
             widget.text,
             style: widget.style,
@@ -120,7 +124,9 @@ class _MarqueeTextState extends ConsumerState<MarqueeText> {
             children: [
               Text(widget.text, style: widget.style, maxLines: 1),
               const SizedBox(width: _kMarqueeGap),
-              Text(widget.text, style: widget.style, maxLines: 1),
+              ExcludeSemantics(
+                child: Text(widget.text, style: widget.style, maxLines: 1),
+              ),
             ],
           ),
         );

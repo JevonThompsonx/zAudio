@@ -235,6 +235,7 @@ class _StorageLocationWidget extends ConsumerWidget {
         children: [
           if (!location.isInternal)
             IconButton(
+              tooltip: l10n.remove,
               icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
               onPressed: () async {
                 final ok = await AppDialog.show<bool>(

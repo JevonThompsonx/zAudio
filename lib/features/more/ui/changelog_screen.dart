@@ -51,6 +51,7 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back),
         ),

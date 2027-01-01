@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/constants.dart';
 import 'package:zaudio/app/config/router.dart';
+import 'package:zaudio/app/init.dart';
 import 'package:zaudio/features/downloads/models/download_item.dart';
 import 'package:zaudio/features/downloads/ui/download_widgets.dart';
 import 'package:zaudio/features/library/ui/image_widget.dart';
@@ -72,6 +73,7 @@ class _DownloadTileState extends State<DownloadTile> {
               Consumer(
                 builder: (context, ref, _) {
                   return IconButton(
+                    tooltip: l10n.delete,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => showDownloadsDeleteDialog(
                       context,
@@ -83,6 +85,9 @@ class _DownloadTileState extends State<DownloadTile> {
               ),
               DownloadTileTrailingActions(item: widget.item),
               IconButton(
+                tooltip: isExpanded
+                    ? MaterialLocalizations.of(context).expandedIconTapHint
+                    : MaterialLocalizations.of(context).collapsedIconTapHint,
                 icon: Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
                 onPressed: () => setState(() {
                   isExpanded = !isExpanded;

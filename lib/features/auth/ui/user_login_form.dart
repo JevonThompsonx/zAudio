@@ -138,6 +138,7 @@ class _UserLoginFormState extends ConsumerState<UserLoginForm> {
                       ),
                     ),
                     IconButton(
+                      tooltip: l10n.moreInfo,
                       onPressed: () {
                         launchUrl(AbsUrls.authConfig(widget.serverUrl));
                       },
@@ -192,6 +193,9 @@ class _UserLoginFormState extends ConsumerState<UserLoginForm> {
                 labelText: l10n.password,
                 labelStyle: textTheme.titleSmall,
                 suffixIcon: IconButton(
+                  tooltip: _passwordVisible
+                      ? l10n.hidePassword
+                      : l10n.showPassword,
                   onPressed: () => setState(() {
                     _passwordVisible = !_passwordVisible;
                   }),

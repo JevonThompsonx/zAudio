@@ -10,6 +10,7 @@ import 'package:zaudio/app/providers/settings_provider.dart';
 import 'package:zaudio/features/settings/logic/theme_provider.dart';
 import 'package:zaudio/l10n/gen/l10n.dart';
 import 'package:zaudio/shared/helpers/extensions.dart';
+import 'package:zaudio/shared/helpers/own_text_scaler.dart';
 import 'package:zaudio/storage/hive/boxes.dart';
 import 'package:zaudio/storage/local/font_service.dart';
 
@@ -57,7 +58,12 @@ class MyApp extends ConsumerWidget {
         init.l10n = AppLocalizations.of(context)!;
         final page = child ?? const SizedBox.shrink();
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: OwnTextScaler.on(
+              MediaQuery.textScalerOf(context),
+              textScaler,
+            ),
+          ),
           child: liquidGlass ? GlassBackdrop(child: page) : page,
         );
       },

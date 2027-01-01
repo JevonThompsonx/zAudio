@@ -195,6 +195,7 @@ class _ClearQueueState extends State<_ClearQueue> {
       mainAxisSize: .min,
       children: [
         IconButton.filled(
+          tooltip: l10n.clearQueue,
           visualDensity: .compact,
           iconSize: 20,
           style: IconButton.styleFrom(
@@ -238,11 +239,11 @@ class _ClearQueueState extends State<_ClearQueue> {
         ),
         if (_confirming) ...[
           const SizedBox(width: 4),
-          InkWell(
-            onTap: () {
-              setState(() => _confirming = false);
-            },
-            child: const Icon(Icons.cancel),
+          IconButton(
+            tooltip: l10n.cancel,
+            visualDensity: .compact,
+            onPressed: () => setState(() => _confirming = false),
+            icon: const Icon(Icons.cancel),
           ),
         ] else
           const SizedBox(width: 8),

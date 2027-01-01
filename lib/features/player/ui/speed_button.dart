@@ -73,6 +73,7 @@ class SpeedSheet extends StatelessWidget {
             mainAxisAlignment: .center,
             children: [
               IconButton(
+                tooltip: l10n.decrease,
                 onPressed: speed > speedMin
                     ? () => onChanged(speed - speedStep)
                     : null,
@@ -88,6 +89,7 @@ class SpeedSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: l10n.increase,
                 onPressed: speed < speedMax
                     ? () => onChanged(speed + speedStep)
                     : null,

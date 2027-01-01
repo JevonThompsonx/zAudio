@@ -157,6 +157,7 @@ class _PlayerActionsEditViewState extends ConsumerState<PlayerActionsEditView> {
                       return _draggable(
                         action,
                         IconButton(
+                          tooltip: action.label,
                           onPressed: isPlaceholder
                               ? null
                               : () => _moveToInactive(action),
@@ -196,6 +197,7 @@ class _PlayerActionsEditViewState extends ConsumerState<PlayerActionsEditView> {
                   (a) => _draggable(
                     a,
                     IconButton(
+                      tooltip: a.label,
                       onPressed: () => _moveToActive(a, _active.length),
                       icon: Icon(a.icon),
                     ),

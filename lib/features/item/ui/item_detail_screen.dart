@@ -168,6 +168,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             top: MediaQuery.paddingOf(context).top,
             start: 4,
             child: IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () {
                 if (context.canPop()) {
                   context.pop();

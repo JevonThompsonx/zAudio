@@ -71,6 +71,7 @@ class _AdvancedOptionsState extends ConsumerState<AdvancedOptions> {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.customHeaders),
             trailing: IconButton(
+              tooltip: l10n.add,
               icon: const Icon(Icons.add),
               onPressed: () {
                 setState(() {
@@ -104,6 +105,7 @@ class _AdvancedOptionsState extends ConsumerState<AdvancedOptions> {
                         enabledBorder: .none,
                         focusedBorder: .none,
                         suffixIcon: IconButton(
+                          tooltip: l10n.delete,
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () {
                             FocusManager.instance.primaryFocus?.unfocus();

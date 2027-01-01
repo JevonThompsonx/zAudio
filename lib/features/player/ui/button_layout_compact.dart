@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zaudio/app/init.dart';
 import 'package:zaudio/features/player/logic/audio_providers.dart';
 import 'package:zaudio/features/player/ui/seek_button.dart';
 
@@ -11,6 +12,7 @@ class ButtonLayoutCompact extends StatelessWidget {
       mainAxisAlignment: .spaceAround,
       children: [
         IconButton(
+          tooltip: l10n.previous,
           icon: const Icon(Icons.skip_previous, size: 36),
           padding: .zero,
           constraints: const .tightFor(width: 56, height: 56),
@@ -19,6 +21,7 @@ class ButtonLayoutCompact extends StatelessWidget {
         const AppSeekButton(isForward: false),
         const AppSeekButton(isForward: true),
         IconButton(
+          tooltip: l10n.next,
           icon: const Icon(Icons.skip_next, size: 36),
           padding: .zero,
           constraints: const .tightFor(width: 56, height: 56),

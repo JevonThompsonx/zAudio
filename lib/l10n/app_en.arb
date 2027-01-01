@@ -912,5 +912,10 @@
   "recapNoSummary": "No model could sum it up:",
   "recapHeard": "What was said",
   "writtenOnPhone": "Written by a model on this phone. It can be wrong.",
-  "writtenOnServer": "Written by a model on your server. It can be wrong."
+  "writtenOnServer": "Written by a model on your server. It can be wrong.",
+  "add": "Add",
+  "previous": "Previous",
+  "next": "Next",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

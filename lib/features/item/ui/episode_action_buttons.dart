@@ -54,6 +54,7 @@ class EpisodeActionButtons extends ConsumerWidget {
           },
         ),
         IconButton(
+          tooltip: l10n.moreInfo,
           icon: const Icon(Icons.info_outline),
           onPressed: () {
             AppBottomSheet.show(

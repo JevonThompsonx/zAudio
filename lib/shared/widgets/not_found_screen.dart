@@ -26,6 +26,7 @@ class _NotFoundScreenState extends State<NotFoundScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () {
             if (context.canPop()) {
               context.pop();

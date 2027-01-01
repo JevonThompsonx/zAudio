@@ -28,6 +28,11 @@ class _BookSliderState extends ConsumerState<BookSlider>
       vsync: this,
       duration: const Duration(seconds: 2),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _syncWave();
   }
 
@@ -39,7 +44,9 @@ class _BookSliderState extends ConsumerState<BookSlider>
 
   void _syncWave() {
     final active =
-        ref.read(useWavySliderProvider) && ref.read(isPlayingProvider);
+        ref.read(useWavySliderProvider) &&
+        ref.read(isPlayingProvider) &&
+        !MediaQuery.disableAnimationsOf(context);
     if (active) {
       if (!_wave.isAnimating) _wave.repeat();
     } else {

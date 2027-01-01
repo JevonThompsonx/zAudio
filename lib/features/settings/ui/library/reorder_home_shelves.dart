@@ -125,6 +125,7 @@ class _ReorderHomeShelvesState extends ConsumerState<_ReorderHomeShelves> {
                         mainAxisSize: .min,
                         children: [
                           IconButton(
+                            tooltip: l10n.remove,
                             onPressed: () => _disable(identity),
                             icon: const Icon(Icons.remove_circle),
                           ),

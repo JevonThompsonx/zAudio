@@ -119,6 +119,7 @@ class _ReorderNavTabsState extends ConsumerState<ReorderNavTabs> {
                     mainAxisSize: .min,
                     children: [
                       IconButton(
+                        tooltip: l10n.remove,
                         onPressed: () => _disable(target),
                         icon: const Icon(Icons.remove_circle),
                       ),
@@ -159,6 +160,7 @@ class _ReorderNavTabsState extends ConsumerState<ReorderNavTabs> {
                   mainAxisSize: .min,
                   children: [
                     IconButton(
+                      tooltip: l10n.add,
                       icon: const Icon(Icons.add_circle),
                       onPressed: () => _enable(t),
                     ),

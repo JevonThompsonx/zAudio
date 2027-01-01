@@ -170,6 +170,7 @@ class _HistoryRow extends ConsumerWidget {
             ),
           ),
           IconButton(
+            tooltip: l10n.delete,
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
               final confirmed = await AppDialog.show<bool>(

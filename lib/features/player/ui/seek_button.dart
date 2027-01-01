@@ -19,6 +19,7 @@ class AppSeekButton extends ConsumerWidget {
     final skipDuration = isForward ? skipForward : skipBackward;
 
     return Semantics(
+      button: true,
       label: isForward ? l10n.skipForward : l10n.skipBack,
       child: Material(
         color: Colors.transparent,
@@ -78,41 +79,47 @@ class AppSeekButtonBig extends ConsumerWidget {
     final isNone = !ref.watch(playerThemeActiveProvider);
     final scheme = Theme.of(context).colorScheme;
 
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: .circular(kRadius)),
-      clipBehavior: .antiAlias,
-      child: InkWell(
-        onTap: () {
-          if (isForward) {
-            audioHandler.fastForward();
-          } else {
-            audioHandler.rewind();
-          }
-        },
-        child: Stack(
-          alignment: .center,
-          children: [
-            Transform.flip(
-              flipX: isForward,
-              child: Icon(
-                Icons.replay,
-                size: 40,
-                color: isNone ? scheme.onSurface : scheme.onPrimaryContainer,
-              ),
-            ),
-            Padding(
-              padding: const .only(top: 4),
-              child: Text(
-                _getDurationLabel(skipDuration),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: .bold,
+    return Semantics(
+      button: true,
+      label: isForward ? l10n.skipForward : l10n.skipBack,
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: .circular(kRadius)),
+        clipBehavior: .antiAlias,
+        child: InkWell(
+          onTap: () {
+            if (isForward) {
+              audioHandler.fastForward();
+            } else {
+              audioHandler.rewind();
+            }
+          },
+          child: Stack(
+            alignment: .center,
+            children: [
+              Transform.flip(
+                flipX: isForward,
+                child: Icon(
+                  Icons.replay,
+                  size: 40,
                   color: isNone ? scheme.onSurface : scheme.onPrimaryContainer,
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const .only(top: 4),
+                child: Text(
+                  _getDurationLabel(skipDuration),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: .bold,
+                    color: isNone
+                        ? scheme.onSurface
+                        : scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

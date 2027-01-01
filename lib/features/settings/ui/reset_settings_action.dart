@@ -11,6 +11,7 @@ class ResetSettingsAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
+      tooltip: l10n.reset,
       icon: const Icon(Icons.refresh),
       onPressed: () async {
         await AppDialog.show(

@@ -60,8 +60,18 @@ class _RandomWaveformState extends State<RandomWaveform>
           _controller.forward(from: 0);
         }
       });
+  }
 
-    _controller.forward();
+  /// Flutter runs an animation twenty times as fast when Android is asked to
+  /// remove animations. One that repeats would flicker, so it stands still.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.forward();
+    }
   }
 
   void _initializeHeights() {
@@ -86,7 +96,9 @@ class _RandomWaveformState extends State<RandomWaveform>
         _controller.duration = widget.speed;
       }
 
-      _controller.forward(from: 0);
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _controller.forward(from: 0);
+      }
     } else if (widget.speed != oldWidget.speed) {
       _controller.duration = widget.speed;
     }
@@ -189,8 +201,17 @@ class _SineWaveformState extends State<SineWaveform>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.speed * 10)
-      ..repeat();
+    _controller = AnimationController(vsync: this, duration: widget.speed * 10);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

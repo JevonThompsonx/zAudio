@@ -87,10 +87,12 @@ class MiniPlayer extends ConsumerWidget {
               ),
               if (showSeekButtons)
                 IconButton(
+                  tooltip: l10n.skipBack,
                   icon: const Icon(Icons.replay, size: 20),
                   onPressed: audioHandler.rewind,
                 ),
               IconButton(
+                tooltip: isPlaying ? l10n.pause : l10n.play,
                 icon: Icon(
                   isPlaying ? Icons.pause : Icons.play_arrow,
                   size: 30,
@@ -99,6 +101,7 @@ class MiniPlayer extends ConsumerWidget {
               ),
               if (showSeekButtons)
                 IconButton(
+                  tooltip: l10n.skipForward,
                   onPressed: audioHandler.fastForward,
                   icon: Transform.flip(
                     flipX: true,

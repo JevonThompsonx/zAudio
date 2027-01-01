@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/providers/settings_provider.dart';
+import 'package:zaudio/shared/helpers/own_text_scaler.dart';
 import 'package:zaudio/shared/widgets/app_bottom_sheet.dart';
 import 'package:zaudio/shared/widgets/app_slider.dart';
 
@@ -82,8 +83,12 @@ class _FontScaleSheetState extends ConsumerState<_FontScaleSheet> {
         Padding(
           padding: const .symmetric(horizontal: 24),
           child: MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: .linear(_scale / 20)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: OwnTextScaler.on(
+                MediaQueryData.fromView(View.of(context)).textScaler,
+                .linear(_scale / 20),
+              ),
+            ),
             child: Text(
               l10n.sampleText,
               style: theme.textTheme.bodyMedium?.copyWith(

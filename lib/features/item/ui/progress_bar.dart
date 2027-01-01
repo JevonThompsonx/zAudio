@@ -73,7 +73,8 @@ class _AnimatedProgress extends StatelessWidget {
         final barWidth = (width * value).clamp(0.0, width);
         final animatedPercent = (value * 100).toStringAsFixed(1);
 
-        const textWidth = 48.0;
+        final textScaler = MediaQuery.textScalerOf(context);
+        final textWidth = textScaler.scale(48);
         const padding = 8.0;
         final isInsideBar = value > 0.7;
         final clampedLeft = isInsideBar
@@ -90,7 +91,7 @@ class _AnimatedProgress extends StatelessWidget {
           alignment: .centerStart,
           children: [
             Container(
-              height: 20,
+              height: textScaler.scale(20),
               width: barWidth,
               decoration: BoxDecoration(
                 color: isLocal
