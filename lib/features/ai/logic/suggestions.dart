@@ -27,8 +27,14 @@ List<Pick> whatNext(List<BookInfo> books, {int limit = 20}) {
   void add(BookInfo book, PickReason reason, String detail) =>
       picks.putIfAbsent(book.id, () => Pick(book, reason, detail));
 
+  final bySeries = <String, List<BookInfo>>{};
+  for (final book in books) {
+    if (book.series case final series? when book.sequence != null) {
+      bySeries.putIfAbsent(series, () => []).add(book);
+    }
+  }
   for (final series in {for (final b in finished) ?b.series}) {
-    final parts = books.where((b) => b.series == series && b.sequence != null);
+    final parts = bySeries[series] ?? const [];
     // In the middle of the series already: finishing that comes first.
     if (parts.any((b) => b.state == .inProgress)) continue;
     final last = parts
