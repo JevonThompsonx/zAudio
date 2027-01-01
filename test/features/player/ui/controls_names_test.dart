@@ -58,7 +58,7 @@ void main() {
       (false, AppPlaybackStatus.ready, 'Play'),
       (true, AppPlaybackStatus.ready, 'Pause'),
       (false, AppPlaybackStatus.completed, 'Replay'),
-      (false, AppPlaybackStatus.error, 'Retry'),
+      (false, AppPlaybackStatus.error, 'Error, Play'),
       (false, AppPlaybackStatus.buffering, 'Loading'),
     ]) {
       testWidgets('the $name play button says $label', (tester) async {

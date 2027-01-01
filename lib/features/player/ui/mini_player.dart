@@ -92,7 +92,11 @@ class MiniPlayer extends ConsumerWidget {
                   onPressed: audioHandler.rewind,
                 ),
               IconButton(
-                tooltip: isPlaying ? l10n.pause : l10n.play,
+                tooltip: isLoading
+                    ? l10n.loading
+                    : isPlaying
+                    ? l10n.pause
+                    : l10n.play,
                 icon: Icon(
                   isPlaying ? Icons.pause : Icons.play_arrow,
                   size: 30,

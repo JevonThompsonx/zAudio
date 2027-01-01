@@ -18,7 +18,7 @@ Widget _named(
   label: switch (status) {
     .buffering => l10n.loading,
     .completed => l10n.replay,
-    .error => l10n.retry,
+    .error => '${l10n.error}, ${l10n.play}',
     _ => isPlaying ? l10n.pause : l10n.play,
   },
   child: child,
