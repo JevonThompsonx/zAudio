@@ -16,6 +16,54 @@ const _filler = {
   'story', 'that', 'the', 'to', 'want', 'what', 'with', 'yet', 'you',
 };
 
+/// A word to look for at the start of words.
+class _Word {
+  new(String word)
+    // "dragons" finds "dragon", and "war" does not find "toward".
+    : _stem = word.length > 3 && word.endsWith('s') && !word.endsWith('ss')
+          ? word.substring(0, word.length - 1)
+          : word;
+
+  final String _stem;
+  late final _start = RegExp(
+    r'(^|[^\p{L}\p{N}])' + RegExp.escape(_stem),
+    unicode: true,
+  );
+
+  /// Most texts do not have the letters at all, which is quick to see.
+  bool isIn(String text) => text.contains(_stem) && _start.hasMatch(text);
+}
+
+/// The texts of a book as they are searched, each made once when needed.
+class _BookText {
+  new(this._book);
+
+  final BookInfo _book;
+
+  static String _plain(String text) {
+    final low = text.toLowerCase();
+    return low.contains("'") || low.contains('’')
+        ? low.replaceAll(_apostrophes, '')
+        : low;
+  }
+
+  late final _title = _plain(_book.title);
+  late final _author = _plain(_book.author);
+  late final _series = _plain(_book.series ?? '');
+  late final _narrator = _plain(_book.narrator);
+  late final _description = _plain(_book.description);
+  late final _genres = [for (final genre in _book.genres) _plain(genre)];
+
+  bool inTitle(_Word word) => word.isIn(_title);
+
+  int weight(_Word word) {
+    if (inTitle(word)) return 4;
+    if (word.isIn(_author) || word.isIn(_series)) return 3;
+    if (word.isIn(_narrator)) return 2;
+    return word.isIn(_description) || _genres.any(word.isIn) ? 1 : 0;
+  }
+}
+
 /// What a sentence asks for. Code does the filtering; a model may only help to
 /// read the sentence.
 class SmartQuery {
@@ -48,7 +96,13 @@ class SmartQuery {
     maxHours: maxHours,
   );
 
-  bool matches(BookInfo book) {
+  bool matches(BookInfo book) =>
+      _fits(book) && _weigh(_BookText(book), _wanted) > 0;
+
+  List<_Word> get _wanted => [for (final word in words) _Word(word)];
+
+  /// Everything except the words.
+  bool _fits(BookInfo book) {
     final hours = book.duration.inMinutes / 60;
     if (state != null && book.state != state) return false;
     if (notFinished && book.state == .finished) return false;
@@ -60,37 +114,34 @@ class SmartQuery {
         )) {
       return false;
     }
-    return words.every((w) => _weight(book, w) > 0);
+    return true;
   }
 
   /// The books that fit, those that have the words in their title first.
   List<BookInfo> search(List<BookInfo> books) {
-    final weights = {
-      for (final book in books)
-        if (matches(book))
-          book: words.fold(0, (sum, word) => sum + _weight(book, word)),
-    };
+    final wanted = _wanted;
+    final weights = <BookInfo, int>{};
+    for (final book in books) {
+      if (!_fits(book)) continue;
+      final weight = _weigh(_BookText(book), wanted);
+      if (weight > 0) weights[book] = weight;
+    }
     return weights.keys.toList()..sort((a, b) {
       final better = weights[b]!.compareTo(weights[a]!);
       return better != 0 ? better : a.title.compareTo(b.title);
     });
   }
 
-  static int _weight(BookInfo book, String word) {
-    // "dragons" finds "dragon", and "war" does not find "toward".
-    final stem = word.length > 3 && word.endsWith('s') && !word.endsWith('ss')
-        ? word.substring(0, word.length - 1)
-        : word;
-    final start = RegExp(
-      r'(^|[^\p{L}\p{N}])' + RegExp.escape(stem),
-      unicode: true,
-    );
-    bool has(String text) =>
-        start.hasMatch(text.toLowerCase().replaceAll(_apostrophes, ''));
-    if (has(book.title)) return 4;
-    if (has(book.author) || has(book.series ?? '')) return 3;
-    if (has(book.narrator)) return 2;
-    return has(book.description) || book.genres.any(has) ? 1 : 0;
+  /// The weights of all words together, or 0 when one is missing. Without words
+  /// every book fits.
+  static int _weigh(_BookText book, List<_Word> words) {
+    var sum = words.isEmpty ? 1 : 0;
+    for (final word in words) {
+      final weight = book.weight(word);
+      if (weight == 0) return 0;
+      sum += weight;
+    }
+    return sum;
   }
 
   static SmartQuery parse(String input, List<String> genres) {
@@ -157,9 +208,11 @@ class SmartQuery {
   static List<BookInfo> titled(String input, List<BookInfo> books) {
     final words = _words(input.toLowerCase().replaceAll(_apostrophes, ''));
     if (words.length < 2) return const [];
+    final wanted = [for (final word in words) _Word(word)];
     return [
       for (final book in books)
-        if (words.every((w) => _weight(book, w) == 4)) book,
+        if (_BookText(book) case final text when wanted.every(text.inTitle))
+          book,
     ];
   }
 
