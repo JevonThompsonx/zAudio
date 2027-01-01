@@ -131,10 +131,10 @@ class SafStorageService extends StorageService {
 }
 
 class SafStreamSinkAdapter implements StreamSink<List<int>> {
-  new(this.folderPath) : _saf = SafStream();
+  new(this.folderPath, {SafStream? saf}) : _saf = saf ?? SafStream();
 
   final String folderPath;
-  late final SafStream _saf;
+  final SafStream _saf;
   late final SafWriteStreamInfo _info;
 
   Future<void> init(
@@ -150,12 +150,29 @@ class SafStreamSinkAdapter implements StreamSink<List<int>> {
     );
   }
 
-  @override
-  void add(List<int> data) =>
-      _saf.writeChunk(_info.session, Uint8List.fromList(data));
+  Future<void> _written = Future.value();
+  (Object, StackTrace)? _failure;
 
   @override
-  Future<void> close() async => await _saf.endWriteStream(_info.session);
+  void add(List<int> data) {
+    final write = _saf.writeChunk(_info.session, Uint8List.fromList(data));
+    _written = Future.wait([
+      _written,
+      write.catchError((Object e, StackTrace st) {
+        _failure ??= (e, st);
+      }),
+    ]);
+  }
+
+  /// Throws when a piece could not be written, for example on a full card.
+  @override
+  Future<void> close() async {
+    await _written;
+    await _saf.endWriteStream(_info.session);
+    if (_failure case (final error, final stack)) {
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
 
   @override
   void addError(Object error, [StackTrace? stackTrace]) =>

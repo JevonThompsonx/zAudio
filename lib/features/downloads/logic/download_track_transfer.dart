@@ -92,7 +92,11 @@ class TrackTransfer {
         await sink.close();
         return TrackTransferResult(.completed, received);
       } catch (e, st) {
-        await sink.close();
+        try {
+          await sink.close();
+        } catch (_) {
+          // The file is known to be broken: [e] came first.
+        }
 
         if (cancelToken.isCancelled) {
           return TrackTransferResult(.paused, received);
