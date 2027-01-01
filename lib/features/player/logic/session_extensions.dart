@@ -5,7 +5,7 @@ import 'package:zaudio/app/config/constants.dart';
 import 'package:zaudio/app/init.dart';
 import 'package:zaudio/app/models/chapter.dart';
 import 'package:zaudio/app/repositories/item_repository.dart';
-import 'package:zaudio/features/android_auto/logic/android_auto_extensions.dart';
+import 'package:zaudio/features/android_auto/logic/cover_links.dart';
 import 'package:zaudio/features/player/models/app_audio_source.dart';
 import 'package:zaudio/shared/helpers/abs_model_extensions.dart';
 import 'package:zaudio/shared/helpers/audio_mime_helper.dart';

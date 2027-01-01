@@ -2,6 +2,7 @@ package com.jsquared.zaudio
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -115,7 +116,11 @@ class CoversContentProvider : ContentProvider() {
     }
 
     private fun decodeSource(uri: Uri): String? {
-        val encoded = uri.lastPathSegment ?: return null
+        // Every app can ask, and the source may be any file of zAudio or any
+        // address in the home network.
+        val (encoded, signature) = uri.pathSegments.takeIf { it.size == 2 } ?: return null
+        val folder = context?.getDir("flutter", Context.MODE_PRIVATE) ?: return null
+        if (!CoverLinks(folder).isOurs(encoded, signature)) return null
         return try {
             String(
                 Base64.decode(

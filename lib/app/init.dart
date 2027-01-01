@@ -14,6 +14,7 @@ import 'package:zaudio/app/security/custom_http_overrides.dart';
 import 'package:zaudio/features/android_auto/logic/android_auto_browser.dart';
 import 'package:zaudio/features/android_auto/logic/android_auto_playback.dart';
 import 'package:zaudio/features/android_auto/logic/android_auto_providers.dart';
+import 'package:zaudio/features/android_auto/logic/cover_links.dart';
 import 'package:zaudio/features/downloads/logic/downloads_notification_service.dart';
 import 'package:zaudio/features/player/logic/audio_handler.dart';
 import 'package:zaudio/features/player/logic/audio_providers.dart';
@@ -69,6 +70,7 @@ Future<ProviderContainer> setupProviders() async {
   );
 
   LogService.init(container);
+  await setupCoverLinks();
   audioHandler = await setupAudioService(container);
 
   return container;
