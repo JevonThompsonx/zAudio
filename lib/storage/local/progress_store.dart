@@ -87,13 +87,15 @@ class ProgressStore {
     }
   }
 
+  /// Every change is one event, and the list of the server changes every entry
+  /// at each start, so changes that come at once are passed on as one map.
   Stream<Map<String, MediaProgress>> watch() async* {
     final map = await getAll();
     yield* _box
         .watch()
-        .map((e) {
+        .where((e) {
           final mapKey = _splitKey(e.key, userId);
-          if (mapKey == null) return null;
+          if (mapKey == null) return false;
 
           final item = e.deleted ? null : _decode(e.value, e.key);
           if (item != null) {
@@ -101,9 +103,10 @@ class ProgressStore {
           } else {
             map.remove(mapKey);
           }
-          return Map<String, MediaProgress>.from(map);
+          return true;
         })
-        .whereType<Map<String, MediaProgress>>()
+        .debounceTime(Duration.zero)
+        .map((_) => Map<String, MediaProgress>.from(map))
         .startWith(Map<String, MediaProgress>.from(map));
   }
 }
