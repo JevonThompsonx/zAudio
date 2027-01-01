@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## [v0.2.2] - 2027-01-01
+
+### Security
+
+- other apps on the phone can no longer read private files of zAudio through its
+  cover images; please update
+- a download cannot be written outside its own folder
+- a description loads no pictures from the web and opens only web and mail links
+- a sign-in code is no longer written in the log
+
+### Changed
+
+- asking the library and "what next" answer at once in a large library
+- the progress of a large library loads in about half the time
+- the text size of the phone counts, on top of the one in the app, up to 200 %
+- "remove animations" of the phone stops waves, pulses and running text
+
+### Fixed
+
+- a short loss of the connection no longer signs you out
+- listening time is neither lost nor counted twice when the server is away
+- a download to a full memory card fails and no longer looks finished
+- buttons have names for a screen reader, and a queue item can be removed
+  without a swipe
+
 ## [v0.2.1] - 2026-12-31
 
 ### Fixed

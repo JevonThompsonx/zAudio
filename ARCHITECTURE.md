@@ -53,7 +53,7 @@ session without a sync, and sends the audio to the AI server.
 ## Release
 
 - Public feed: <https://github.com/JevonThompsonx/zaudio-android-releases>.
-  The newest is v0.2.1, `zaudio-v0.2.1.apk`.
+  The newest is v0.2.2, `zaudio-v0.2.2.apk`.
 - The signing key is kept outside the repository and is never copied into it.
   Its path is not recorded here.
 - Certificate SHA-256: cc05d9547b301db965151a945e2c478952a394b80f065a53b0a34498696879e9
@@ -64,6 +64,14 @@ session without a sync, and sends the audio to the AI server.
 - With `-PrequireTagVersion=true` the Gradle build fails unless `VERSION_NAME`
   and `VERSION_CODE` are set. `tools/smoke/` starts a release APK on an
   emulator and fails when it does not stay open.
+
+## Covers for other apps
+
+Android Auto and the media notification read covers through
+`CoversContentProvider`, which other apps can call. Each link carries an
+HMAC-SHA256 signature made with a key that only the app has, in
+`cover_links.key` in its private folder. `cover_links.dart` signs and
+`CoverLinks.kt` checks. A link without a right signature is refused.
 
 ## Known limits
 
@@ -81,4 +89,4 @@ tested against stubs only. The model on the phone compiles, and its download,
 hash and idle code is tested on a computer; it has not run on a phone. The
 Gemma 4 E2B and Qwen 3.5 0.8B Hugging Face pages state Apache 2.0 on
 2026-12-31. The published v0.2.0 APK matches the pinned certificate above.
-The release keep rules and an emulator start are NOT VERIFIED.
+0.2.2 was started, signed in and played in an Android 16 emulator on 2027-01-01.

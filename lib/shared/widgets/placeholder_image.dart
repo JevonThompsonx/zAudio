@@ -30,10 +30,8 @@ class PlaceholderImage extends StatelessWidget {
               textAlign: .center,
               maxLines: 3,
               overflow: .ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.primary.withValues(alpha: 0.8),
-                fontWeight: .bold,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.primary, fontWeight: .bold),
             ),
         ],
       ),

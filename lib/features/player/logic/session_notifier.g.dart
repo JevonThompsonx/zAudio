@@ -41,7 +41,7 @@ final class SessionNotifierProvider
   }
 }
 
-String _$sessionNotifierHash() => r'2fb633e9019903d7661bb333a4a77efbdb56314b';
+String _$sessionNotifierHash() => r'24998f16b9d88ea86cdd0a19f7754dca5168bf60';
 
 abstract class _$SessionNotifier extends $Notifier<PlaybackSession?> {
   PlaybackSession? build();

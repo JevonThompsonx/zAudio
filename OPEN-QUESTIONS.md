@@ -5,9 +5,9 @@
 - Q-004 Does an upload retried after a receive timeout add a second book on
   Audiobookshelf? `LibraryApi.upload` sends no idempotency marker. NOT VERIFIED;
   test on a throwaway server.
-- Q-005 Does the release APK keep the LiteRT-LM classes through R8? The keep
-  rule is in `android/app/src/main/keepRules/zaudio.keep`. NOT VERIFIED; check
-  one release build with `unzip`/`dexdump`.
+
+Answered 2027-01-01: the release APK keeps the LiteRT-LM classes through R8 (Q-005);
+117 of them are in the 0.2.2 APK under their own names.
 
 Answered 2026-12-31: signed APKs are in `zaudio-android-releases` (Q-001), with a
 new key kept outside the repository (Q-002). The `litert-community` Gemma 4 E2B
