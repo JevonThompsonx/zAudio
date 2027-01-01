@@ -159,6 +159,23 @@ void main() {
     });
   });
 
+  test('a session saved again during the cleanup stays', () async {
+    final gate = Completer<void>();
+    api.gates = [gate];
+    final old = heard(fakeLocalBookSession);
+    final running = cleanup(old);
+    await pumpEventQueue();
+    final newer = old.copyWith(
+      timeListening: const Duration(minutes: 11),
+      updatedAt: DateTime.now().add(const Duration(seconds: 1)),
+    );
+    store.sessions[old.id] = newer;
+    gate.complete();
+    await running;
+
+    expect(store.sessions[old.id], newer);
+  });
+
   group('a stream', () {
     test('keeps its place when the server forgot the session', () async {
       notifier().state = fakeBookSession;

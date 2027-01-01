@@ -55,7 +55,11 @@ class SessionsCleanup {
           await _syncStream(session);
         }
 
-        await store.delete(session.id);
+        // The player may have saved more of it since it was sent.
+        final newer = store.getAll().any(
+          (s) => s.id == session.id && s.updatedAt.isAfter(session.updatedAt),
+        );
+        if (!newer) await store.delete(session.id);
       } on AppError catch (e) {
         final old = session.updatedAt.isBefore(
           DateTime.now().subtract(_keepFor),
