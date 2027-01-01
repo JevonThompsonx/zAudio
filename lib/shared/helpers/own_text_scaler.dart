@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
 
 /// The text size chosen in the app, on top of the one chosen for the phone.
 class OwnTextScaler extends TextScaler {
-  const new(this.phone, this.own);
+  new(this.phone, this.own) : textScaleFactor = own.scale(phone.scale(14)) / 14;
 
   final TextScaler phone;
   final TextScaler own;
@@ -15,8 +15,9 @@ class OwnTextScaler extends TextScaler {
   double scale(double fontSize) => own.scale(phone.scale(fontSize));
 
   @override
-  // Every TextScaler still has to have it.
-  double get textScaleFactor => scale(14) / 14;
+  // Flutter compares this number to see that the size changed. The phone's
+  // scaler answers with the size of now, so it is kept from the start.
+  final double textScaleFactor;
 
   @override
   bool operator ==(Object other) =>

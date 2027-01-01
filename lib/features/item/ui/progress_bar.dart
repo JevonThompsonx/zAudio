@@ -74,7 +74,8 @@ class _AnimatedProgress extends StatelessWidget {
         final animatedPercent = (value * 100).toStringAsFixed(1);
 
         final textScaler = MediaQuery.textScalerOf(context);
-        final textWidth = textScaler.scale(48);
+        // A phone makes large sizes grow less, so ask for the size of the text.
+        final textWidth = textScaler.scale(12) * 4;
         const padding = 8.0;
         final isInsideBar = value > 0.7;
         final clampedLeft = isInsideBar

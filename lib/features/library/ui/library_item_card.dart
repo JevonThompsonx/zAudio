@@ -275,6 +275,7 @@ class PlayButtonBadge extends ConsumerWidget {
               )
             : Icon(
                 isPlaying ? Icons.pause : Icons.play_arrow,
+                semanticLabel: isPlaying ? l10n.pause : l10n.play,
                 size: 16,
                 color: scheme.onPrimaryFixed,
               ),

@@ -1,5 +1,5 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/shared/helpers/own_text_scaler.dart';
 
 void main() {
@@ -21,5 +21,29 @@ void main() {
     TextScaler make() =>
         OwnTextScaler.on(const TextScaler.linear(1.3), const .linear(1.2));
     expect(make(), make());
+  });
+
+  testWidgets('a new size on the phone counts at once', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: OwnTextScaler.on(
+              MediaQuery.textScalerOf(context),
+              TextScaler.noScaling,
+            ),
+          ),
+          child: child!,
+        ),
+        home: const Center(child: Text('hello')),
+      ),
+    );
+    final before = tester.getSize(find.text('hello'));
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pump();
+
+    expect(tester.getSize(find.text('hello')), before * 2);
   });
 }

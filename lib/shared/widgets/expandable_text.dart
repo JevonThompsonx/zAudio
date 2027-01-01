@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zaudio/app/config/constants.dart';
+import 'package:zaudio/app/init.dart';
 import 'package:zaudio/shared/widgets/html_text.dart';
 
 class ExpandableHtml extends StatefulWidget {
@@ -71,6 +72,7 @@ class _ExpandableHtmlState extends State<ExpandableHtml> {
                 isExpanded
                     ? Icons.keyboard_arrow_up
                     : Icons.keyboard_arrow_down,
+                semanticLabel: isExpanded ? l10n.collapse : l10n.description,
               ),
             ],
           ),

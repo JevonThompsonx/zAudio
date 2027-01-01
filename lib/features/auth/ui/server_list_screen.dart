@@ -96,8 +96,8 @@ class ServerListScreen extends ConsumerWidget {
                             ),
                             data: (servers) {
                               if (servers.isEmpty) {
-                                return SizedBox(
-                                  height: 220,
+                                return Padding(
+                                  padding: const .symmetric(vertical: 24),
                                   child: EmptyState(
                                     subtitle: l10n.serverRequired,
                                     action: AppTextButton(
