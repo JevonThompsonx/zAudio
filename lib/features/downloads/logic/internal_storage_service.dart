@@ -6,6 +6,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:zaudio/app/logs/log_service.dart';
 import 'package:zaudio/features/downloads/logic/storage_service.dart';
 
+/// The server names the folders and files. Throws when [path] is the app's own
+/// folder or leads out of it.
+String _inside(String path) {
+  final clean = p.normalize(path);
+  if (p.isAbsolute(clean) || clean == '.' || p.split(clean).first == '..') {
+    throw FormatException('Not a folder for a download', path);
+  }
+  return clean;
+}
+
 class InternalStorageService extends StorageService {
   new(super.location);
 
@@ -20,8 +30,9 @@ class InternalStorageService extends StorageService {
     final dir = Directory(
       p.join(
         base.path,
-        relativePath,
-        relativeTrack == '.' ? null : relativeTrack,
+        _inside(
+          p.join(relativePath, relativeTrack == '.' ? null : relativeTrack),
+        ),
       ),
     );
     if (createFolder) {
@@ -35,8 +46,8 @@ class InternalStorageService extends StorageService {
     required String relativePath,
     required String trackPath,
   }) async {
-    final dirPath = await _rootFolder(relativePath: relativePath);
-    final path = p.join(dirPath, trackPath);
+    final base = await getApplicationDocumentsDirectory();
+    final path = p.join(base.path, _inside(p.join(relativePath, trackPath)));
     final file = File(path);
     if (!await file.exists()) return null;
     return (path: path, length: await file.length());
