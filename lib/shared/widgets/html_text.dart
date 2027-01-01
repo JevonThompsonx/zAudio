@@ -9,6 +9,8 @@ class _NoWebImages extends WidgetFactory {
   ImageProvider? imageProviderFromNetwork(String url) => null;
 }
 
+const _schemes = {'http', 'https', 'mailto'};
+
 class HtmlText extends StatelessWidget {
   final String data;
   final TextStyle? style;
@@ -25,7 +27,8 @@ class HtmlText extends StatelessWidget {
         textStyle: style,
         onTapUrl: (url) async {
           final link = Uri.tryParse(url);
-          if (link != null) {
+          // The text comes from a server, so it may not open just any app.
+          if (link != null && _schemes.contains(link.scheme)) {
             return launchUrl(link);
           }
           return false;
