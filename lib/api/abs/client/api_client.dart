@@ -58,9 +58,9 @@ class ApiClient {
     _refreshFuture ??= refreshAccessToken();
 
     try {
-      final success = await _refreshFuture;
+      final renewed = await _refreshFuture!;
 
-      if (success == false || success == null) {
+      if (!renewed) {
         await onTokensFailure?.call();
         throw const ApiException(
           'Your session has expired. Please login again.',
@@ -80,17 +80,23 @@ class ApiClient {
     // A form can only be read once.
     final data = options.data;
     if (data is FormData) options.data = data.clone();
-    return _dio.fetch(options);
+    return _plainDio().fetch(options);
   }
 
+  /// Without the [AuthInterceptor]. That one handles one error at a time and is
+  /// busy with the 401 that led here, so a second error would wait for ever.
+  Dio _plainDio() => Dio(_dio.options)
+    ..httpClientAdapter = _dio.httpClientAdapter
+    ..interceptors.addAll([...?interceptors]);
+
+  /// False when the server refuses to renew the sign-in. Throws when it could
+  /// not be asked: that says nothing about the sign-in, so the user stays.
   Future<bool> refreshAccessToken() async {
     final refreshToken = await getRefreshToken?.call();
     if (refreshToken == null) return false;
 
     try {
-      final refreshDio = Dio(
-        BaseOptions(baseUrl: baseUrl.toString(), headers: _dio.options.headers),
-      )..interceptors.addAll([...?interceptors]);
+      final refreshDio = _plainDio();
 
       final res = await refreshDio.post(
         ApiRoutes.authRefresh,
@@ -106,10 +112,13 @@ class ApiClient {
         await onTokensUpdated?.call(access, refresh);
         return true;
       }
-      return false;
-    } catch (e, st) {
+      // For example the page of a hotel network.
+      throw const ApiException('The answer to the token refresh is unknown');
+    } on DioException catch (e, st) {
       log('Token Refresh Failed: $e', name: 'ApiClient', stackTrace: st);
-      return false;
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) return false;
+      rethrow;
     }
   }
 

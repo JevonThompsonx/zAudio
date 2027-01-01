@@ -32,6 +32,9 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
       try {
         final response = await api.handleUnauthorized(err.requestOptions);
         return handler.resolve(response);
+      } on DioException catch (e) {
+        // What went wrong now, for the request that was asked for.
+        return handler.next(e.copyWith(requestOptions: err.requestOptions));
       } catch (e) {
         return handler.next(err);
       }
