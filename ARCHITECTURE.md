@@ -80,7 +80,7 @@ user token.
 
 - minSdk 33 (Android 13), arm64 only (`ndk { abiFilters += "arm64-v8a" }`).
 - Public feed: `https://github.com/JevonThompsonx/zaudio-android-releases`.
-- Pinned certificate SHA-256: `cc05d9547b301db965151a945e2c478952a394b80f065a53b0a34498696879e9`
+- Certificate SHA-256: cc05d9547b301db965151a945e2c478952a394b80f065a53b0a34498696879e9
   (used by `tools/check-release.sh`).
 - Check a build: `tools/check-release.sh <apk> <version>`.
 - Emulator smoke: `tools/smoke/`.

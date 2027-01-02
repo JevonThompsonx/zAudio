@@ -138,6 +138,11 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    constraints {
+        implementation("androidx.fragment:fragment:1.8.9") {
+            because("a library brings an old version that breaks permission answers")
+        }
+    }
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
