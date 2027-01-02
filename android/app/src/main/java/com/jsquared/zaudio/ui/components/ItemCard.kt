@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.components
 
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,8 @@ fun MediaGridCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(shape)
+                // Round corners at the bottom would cut the first letter of the author.
+                .clip(shape.copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp)))
                 .clickable(onClick = onClick, role = Role.Button)
                 .semantics { contentDescription = "$title. $subtitle" },
     ) {
@@ -305,7 +307,8 @@ fun SeriesStackedCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(shape)
+                // Round corners at the bottom would cut the first letter of the author.
+                .clip(shape.copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp)))
                 .clickable(onClick = onClick, role = Role.Button)
                 .semantics { contentDescription = "$name, $bookCount books" },
     ) {

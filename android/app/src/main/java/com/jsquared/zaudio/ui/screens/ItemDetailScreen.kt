@@ -363,6 +363,7 @@ fun ItemDetailScreen(
     var failedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var descriptionCut by remember { mutableStateOf(false) }
     var descriptionExpanded by remember { mutableStateOf(false) }
     var question by remember { mutableStateOf<ItemQuestion?>(null) }
     var describing by remember { mutableStateOf<AbsPodcastEpisode?>(null) }
@@ -603,8 +604,9 @@ fun ItemDetailScreen(
                                             style = MaterialTheme.typography.bodyMedium,
                                             maxLines = if (descriptionExpanded) Int.MAX_VALUE else 6,
                                             overflow = TextOverflow.Ellipsis,
+                                            onTextLayout = { if (!descriptionExpanded) descriptionCut = it.hasVisualOverflow },
                                         )
-                                        QuietButton(
+                                        if (descriptionCut || descriptionExpanded) QuietButton(
                                             label = if (descriptionExpanded) "Show less" else "Show more",
                                             onClick = { descriptionExpanded = !descriptionExpanded },
                                             modifier = Modifier.align(Alignment.End),

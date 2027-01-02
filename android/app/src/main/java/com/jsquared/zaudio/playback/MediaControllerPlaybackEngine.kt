@@ -42,7 +42,7 @@ class MediaControllerPlaybackEngine(
         ) = publishFromController()
 
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-            _state.update { it.copy(errorMessage = error.message ?: "Playback failed") }
+            _state.update { it.copy(errorMessage = playbackErrorText(error.errorCode)) }
         }
 
         override fun onAudioSessionIdChanged(audioSessionId: Int) = publishFromController()

@@ -1,6 +1,7 @@
 package com.jsquared.zaudio.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
@@ -30,6 +31,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 @UnstableApi
+internal fun playbackDataSourceFactory(context: Context): DefaultDataSource.Factory =
+    DefaultDataSource.Factory(
+        context,
+        OkHttpDataSource.Factory { request -> PlaybackHttp.client().newCall(request) },
+    )
+
+@UnstableApi
 class PlaybackService : MediaLibraryService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var player: ExoPlayer? = null
@@ -37,9 +45,11 @@ class PlaybackService : MediaLibraryService() {
     private var mediaSession: MediaLibraryService.MediaLibrarySession? = null
     private var coverLoader: PlaybackCoverLoader? = null
 
+    /** Opens server addresses with the account's client, and downloaded files from the phone. */
+    private val dataSourceFactory: DefaultDataSource.Factory by lazy { playbackDataSourceFactory(this) }
+
     private val mediaSourceFactory: DefaultMediaSourceFactory by lazy {
-        DefaultMediaSourceFactory(this)
-            .setDataSourceFactory(OkHttpDataSource.Factory { request -> PlaybackHttp.client().newCall(request) })
+        DefaultMediaSourceFactory(this).setDataSourceFactory(dataSourceFactory)
     }
 
     override fun onCreate() {
@@ -60,13 +70,9 @@ class PlaybackService : MediaLibraryService() {
         val wrapped = ConfigurableSkipPlayer(exo) { bridge?.playbackSettings() }
         player = exo
         skipPlayer = wrapped
-        val artworkFactory = DefaultDataSource.Factory(
-            this,
-            OkHttpDataSource.Factory { request -> PlaybackHttp.client().newCall(request) },
-        )
         val bitmapLoader = DataSourceBitmapLoader(
             DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(),
-            artworkFactory,
+            dataSourceFactory,
         )
         mediaSession = MediaLibraryService.MediaLibrarySession.Builder(this, wrapped, SessionCallback())
             .setId("zaudio-${UUID.randomUUID()}")

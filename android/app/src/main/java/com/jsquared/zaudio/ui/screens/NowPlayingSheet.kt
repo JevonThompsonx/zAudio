@@ -213,8 +213,9 @@ fun NowPlayingSheet(
                         shape = MaterialTheme.shapes.large,
                         iconSize = 96.dp,
                         modifier = Modifier
+                            // Small enough that the play button and the tools fit on most phones.
+                            .widthIn(max = 260.dp)
                             .fillMaxWidth()
-                            .widthIn(max = 360.dp)
                             .aspectRatio(1f)
                             .shadow(elevation = 24.dp, shape = MaterialTheme.shapes.large),
                     )
@@ -272,7 +273,7 @@ fun NowPlayingSheet(
                     if (currentChapter != null) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Chapter ${ui.currentChapterIndex + 1}: ${currentChapter.title}",
+                            text = chapterLine(ui.currentChapterIndex, currentChapter.title),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center,
@@ -1037,4 +1038,10 @@ private fun directCalls(container: AppContainer): AbsDirectCalls = AbsDirectCall
 private fun formatSpeed(speed: Float): String {
     val text = String.format(java.util.Locale.US, "%.2f", speed)
     return text.removeSuffix("0")
+}
+
+/** "Chapter 3: The Storm", or only the title when it already is a number, such as "Chapter 3". */
+internal fun chapterLine(index: Int, title: String): String {
+    val number = "Chapter ${index + 1}"
+    return if (title.isBlank() || title.startsWith("chapter", ignoreCase = true)) title.ifBlank { number } else "$number: $title"
 }
