@@ -1,22 +1,16 @@
 package com.jsquared.zaudio.data.api
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.Response
 import java.io.IOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Server calls that [AbsApiClient] does not offer: bookmarks with fractional seconds and the
@@ -112,7 +106,7 @@ class AbsDirectCalls(
     }
 
     private suspend fun send(request: Request): Pair<Int, ByteArray> = try {
-        execute(request).use { it.code to (it.body?.bytes() ?: ByteArray(0)) }
+        http.newCall(request).await().use { it.code to (it.body?.bytes() ?: ByteArray(0)) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: IOException) {
@@ -131,28 +125,6 @@ class AbsDirectCalls(
 
     private fun <T> jsonBody(serializer: KSerializer<T>, value: T): RequestBody {
         return AbsJson.encodeToString(serializer, value).toRequestBody(JSON_TYPE)
-    }
-
-    private suspend fun execute(request: Request): Response {
-        return suspendCancellableCoroutine { waiting ->
-            val call = http.newCall(request)
-            waiting.invokeOnCancellation { call.cancel() }
-            call.enqueue(
-                object : Callback {
-                    override fun onFailure(call: Call, e: IOException) {
-                        if (waiting.isActive) waiting.resumeWithException(e)
-                    }
-
-                    override fun onResponse(call: Call, response: Response) {
-                        if (waiting.isActive) {
-                            waiting.resume(response) { _, res, _ -> res.close() }
-                        } else {
-                            response.close()
-                        }
-                    }
-                },
-            )
-        }
     }
 
     companion object {

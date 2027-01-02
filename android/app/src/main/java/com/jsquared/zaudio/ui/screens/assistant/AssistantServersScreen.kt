@@ -1,5 +1,7 @@
 package com.jsquared.zaudio.ui.screens.assistant
 
+import androidx.compose.ui.text.input.KeyboardType
+import com.jsquared.zaudio.ui.components.exactText
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import com.jsquared.zaudio.assistant.ZMedia
@@ -340,6 +342,7 @@ private fun ServerForm(
             value = form.key,
             onValueChange = onKey,
             label = if (saved) "Key (empty keeps the saved one)" else "Key",
+            keyboardOptions = exactText(KeyboardType.Password),
             visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 IconButton(onClick = onToggleKey) {

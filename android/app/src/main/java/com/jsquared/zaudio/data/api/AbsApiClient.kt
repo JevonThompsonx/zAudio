@@ -6,7 +6,10 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import okio.buffer
@@ -123,20 +126,7 @@ class AbsApiClient(
         return text.toRequestBody(JSON_MEDIA_TYPE)
     }
 
-    private suspend fun execute(request: Request): Response {
-        return suspendCancellableCoroutine { cont ->
-            val call = client.newCall(request)
-            cont.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    if (cont.isActive) cont.resumeWithException(e)
-                }
-                override fun onResponse(call: Call, response: Response) {
-                    if (cont.isActive) cont.resume(response)
-                }
-            })
-        }
-    }
+    private suspend fun execute(request: Request): Response = client.newCall(request).await()
 
     private fun requestBuilder(
         method: String,
@@ -223,7 +213,8 @@ class AbsApiClient(
         val text = httpRaw(method, path, query, body, extraHeaders, allowUnauthorizedRecovery)
         if (T::class == String::class) return text as T
         return try {
-            AbsJson.decodeFromString<T>(text)
+            // A large library is some megabytes of text. Reading it on the main thread stops the screen.
+            withContext(Dispatchers.Default) { AbsJson.decodeFromString<T>(text) }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1184,14 +1175,24 @@ private class ProgressRequestBody(
     }
 }
 
-private suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
+/**
+ * Runs the call and reads the whole answer on the network thread. The screens call this from the main
+ * thread, where Android forbids reading from a socket: small answers slip through, larger ones fail.
+ */
+internal suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
     cont.invokeOnCancellation { cancel() }
     enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
             if (cont.isActive) cont.resumeWithException(e)
         }
         override fun onResponse(call: Call, response: Response) {
-            if (cont.isActive) cont.resume(response)
+            val whole = try {
+                response.use { it.newBuilder().body(it.body.bytes().toResponseBody(it.body.contentType())).build() }
+            } catch (e: IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+                return
+            }
+            if (cont.isActive) cont.resume(whole)
         }
     })
 }

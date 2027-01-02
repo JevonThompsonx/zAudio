@@ -1,7 +1,7 @@
 package com.jsquared.zaudio.assistant
 
+import com.jsquared.zaudio.data.api.await
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -10,8 +10,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -22,8 +20,6 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** A server of the owner's: where it is and the key for it. */
 import kotlinx.serialization.Serializable
@@ -61,26 +57,7 @@ fun newServiceHttpClient(): OkHttpClient = OkHttpClient.Builder()
     .retryOnConnectionFailure(false)
     .build()
 
-internal suspend fun executeCall(client: OkHttpClient, request: Request): Response =
-    suspendCancellableCoroutine { waiting ->
-        val call = client.newCall(request)
-        waiting.invokeOnCancellation { call.cancel() }
-        call.enqueue(
-            object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    if (waiting.isActive) waiting.resumeWithException(e)
-                }
-
-                override fun onResponse(call: Call, response: Response) {
-                    if (waiting.isActive) {
-                        waiting.resume(response) { _, received, _ -> received.close() }
-                    } else {
-                        response.close()
-                    }
-                }
-            },
-        )
-    }
+internal suspend fun executeCall(client: OkHttpClient, request: Request): Response = client.newCall(request).await()
 
 private fun networkWords(error: IOException): String =
     if (error is SocketTimeoutException) SERVER_TOO_SLOW else SERVER_UNREACHABLE

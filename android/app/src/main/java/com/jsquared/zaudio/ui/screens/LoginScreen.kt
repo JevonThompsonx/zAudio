@@ -2,6 +2,10 @@ package com.jsquared.zaudio.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.text.input.KeyboardType
+import com.jsquared.zaudio.ui.components.exactText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -292,6 +296,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .widthIn(max = 560.dp)
                     .fillMaxSize()
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -309,7 +314,7 @@ fun LoginScreen(
                     )
                 }
 
-                Panel {
+                Panel(spacing = 10.dp) {
                     Text(
                         text = "1. Server address",
                         style = MaterialTheme.typography.titleMedium,
@@ -318,7 +323,9 @@ fun LoginScreen(
                     AppTextField(
                         value = serverUrl,
                         onValueChange = { serverUrl = it },
-                        label = "Server address, for example http://192.168.1.20:13378",
+                        label = "For example http://192.168.1.20:13378",
+                        keyboardOptions = exactText(KeyboardType.Uri),
+                        onDone = { if (normalizedUrl.isNotBlank() && !busy) checkAddress() },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (insecureAddressWarning(normalizedUrl)) {
@@ -341,13 +348,16 @@ fun LoginScreen(
                 }
 
                 if (serverChecked) {
-                    Panel {
+                    Panel(spacing = 10.dp) {
                         Text(
                             text = "2. Sign in",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        PrimaryTabRow(selectedTabIndex = methods.indexOf(activeMode).coerceAtLeast(0)) {
+                        PrimaryTabRow(
+                            selectedTabIndex = methods.indexOf(activeMode).coerceAtLeast(0),
+                            containerColor = Color.Transparent,
+                        ) {
                             methods.forEach { option ->
                                 Tab(
                                     selected = option == activeMode,
@@ -366,12 +376,15 @@ fun LoginScreen(
                                     value = username,
                                     onValueChange = { username = it },
                                     label = "Username",
+                                    keyboardOptions = exactText(KeyboardType.Text),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 AppTextField(
                                     value = password,
                                     onValueChange = { password = it },
                                     label = "Password",
+                                    keyboardOptions = exactText(KeyboardType.Password),
+                                    onDone = { if (credentialsReady && !busy) signIn() },
                                     modifier = Modifier.fillMaxWidth(),
                                     visualTransformation = secretTransformation(showSecret),
                                     trailingIcon = { SecretToggle(showSecret) { showSecret = !showSecret } },
@@ -382,6 +395,8 @@ fun LoginScreen(
                                 value = apiToken,
                                 onValueChange = { apiToken = it },
                                 label = "API token",
+                                keyboardOptions = exactText(KeyboardType.Password),
+                                onDone = { if (credentialsReady && !busy) signIn() },
                                 modifier = Modifier.fillMaxWidth(),
                                 visualTransformation = secretTransformation(showSecret),
                                 trailingIcon = { SecretToggle(showSecret) { showSecret = !showSecret } },
@@ -394,22 +409,9 @@ fun LoginScreen(
                             )
                         }
 
-                        AppTextField(
-                            value = friendlyName,
-                            onValueChange = { friendlyName = it },
-                            label = "Name for this server (optional)",
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        AppTextField(
-                            value = localUrl,
-                            onValueChange = { localUrl = it },
-                            label = "Address on home Wi-Fi (optional)",
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-
                         GroupedRow(
                             title = "Advanced",
-                            subtitle = "Trust a self-signed certificate and extra request headers",
+                            subtitle = "Name, home address, self-signed certificate, request headers",
                             onClick = { advancedOpen = !advancedOpen },
                             trailing = {
                                 Icon(
@@ -419,6 +421,19 @@ fun LoginScreen(
                             },
                         )
                         if (advancedOpen) {
+                            AppTextField(
+                                value = friendlyName,
+                                onValueChange = { friendlyName = it },
+                                label = "Name for this server (optional)",
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            AppTextField(
+                                value = localUrl,
+                                onValueChange = { localUrl = it },
+                                keyboardOptions = exactText(KeyboardType.Uri),
+                                label = "Address on home Wi-Fi (optional)",
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -463,6 +478,7 @@ fun LoginScreen(
                                     value = row.value,
                                     onValueChange = { headerRows[index] = row.copy(value = it) },
                                     label = "Header value",
+                                    keyboardOptions = exactText(KeyboardType.Password),
                                     modifier = Modifier.fillMaxWidth(),
                                     visualTransformation = secretTransformation(showSecret),
                                     trailingIcon = {
@@ -603,6 +619,8 @@ fun SignInAgainFields(
                     value = password,
                     onValueChange = { password = it },
                     label = "Password for ${account.username}",
+                    keyboardOptions = exactText(KeyboardType.Password),
+                    onDone = { if (!busy && password.isNotEmpty()) signIn() },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = secretTransformation(showSecret),
                     trailingIcon = { SecretToggle(showSecret) { showSecret = !showSecret } },
@@ -612,6 +630,8 @@ fun SignInAgainFields(
                 value = token,
                 onValueChange = { token = it },
                 label = "API token",
+                keyboardOptions = exactText(KeyboardType.Password),
+                onDone = { if (!busy && token.isNotBlank()) signIn() },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = secretTransformation(showSecret),
                 trailingIcon = { SecretToggle(showSecret) { showSecret = !showSecret } },

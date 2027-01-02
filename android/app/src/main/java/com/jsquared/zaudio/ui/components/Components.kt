@@ -1,5 +1,10 @@
 package com.jsquared.zaudio.ui.components
 
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +59,7 @@ fun Panel(
     modifier: Modifier = Modifier,
     tone: PanelTone = PanelTone.CARD,
     onClick: (() -> Unit)? = null,
+    spacing: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val uiStyle = LocalAppUiStyle.current
@@ -106,7 +112,7 @@ fun Panel(
         shadowElevation = shadowElevation,
         border = border,
     ) {
-        Column(modifier = Modifier.padding(16.dp), content = content)
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
     }
 }
 
@@ -248,6 +254,8 @@ fun AppTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation =
         androidx.compose.ui.text.input.VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onDone: (() -> Unit)? = null,
 ) {
     val uiStyle = LocalAppUiStyle.current
     val glass = LocalLiquidGlassPalette.current
@@ -275,10 +283,16 @@ fun AppTextField(
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         visualTransformation = visualTransformation,
+        keyboardOptions = if (onDone != null) keyboardOptions.copy(imeAction = ImeAction.Done) else keyboardOptions,
+        keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
         shape = shape,
         colors = colors,
     )
 }
+
+/** For names, addresses and secrets: the keyboard must not correct, suggest or remember them. */
+fun exactText(type: KeyboardType): KeyboardOptions =
+    KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = type)
 
 @Composable
 fun EmptyState(

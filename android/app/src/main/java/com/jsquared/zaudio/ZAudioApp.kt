@@ -60,6 +60,8 @@ import com.jsquared.zaudio.ui.screens.CollectionsScreen
 import com.jsquared.zaudio.ui.screens.DownloadsScreen
 import com.jsquared.zaudio.ui.screens.HomeScreen
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import com.jsquared.zaudio.ui.components.ErrorBanner
 import com.jsquared.zaudio.ui.screens.AccountsScreen
 import com.jsquared.zaudio.ui.screens.UploadScreen
@@ -216,7 +218,7 @@ private fun SignedInShell(
                 }
             },
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
                 val route = backStack.last()
                 Column {
                     // Not a wall: downloaded books still play while the server wants a new sign-in.
