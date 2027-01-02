@@ -38,3 +38,7 @@ key.properties
 app.*.symbols
 app.*.map.json
 dist/
+
+# Agent tools
+.commandcode/
+.commandcode

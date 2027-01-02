@@ -1,0 +1,111 @@
+{
+ "filterdata": {
+  "authors": [
+   {
+    "id": "22f00764-43c8-472d-b625-e1758ea5d3cd",
+    "name": "Tobias Renn"
+   },
+   {
+    "id": "d91df6d4-92e8-4bd5-9252-5d1f6e3b3789",
+    "name": "Petra Lindqvist"
+   },
+   {
+    "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+    "name": "Mara Ellison"
+   },
+   {
+    "id": "00252657-5b60-4fa2-a425-04e59137d1d3",
+    "name": "Jonas Ashby"
+   },
+   {
+    "id": "e6106f34-18c7-4f63-babf-9e67d504f74e",
+    "name": "Ines Okafor"
+   }
+  ],
+  "genres": [
+   "Mystery",
+   "History",
+   "Fantasy",
+   "Romance",
+   "Science Fiction"
+  ],
+  "tags": [
+   "seeded"
+  ],
+  "series": [
+   {
+    "id": "f169bfa6-d04f-4f1b-9595-e54e38a20187",
+    "name": "Inspector Quill"
+   },
+   {
+    "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+    "name": "Tidewalkers"
+   }
+  ],
+  "narrators": [
+   "Sol Vance",
+   "Ada Brook"
+  ],
+  "languages": [
+   "English"
+  ],
+  "publishers": [
+   "Testing Press"
+  ],
+  "publishedDecades": [
+   "2010",
+   "2000",
+   "1990",
+   "2020"
+  ],
+  "bookCount": 0,
+  "authorCount": 0,
+  "seriesCount": 0,
+  "podcastCount": 0,
+  "numIssues": 0,
+  "loadedAt": 1798869719372
+ },
+ "issues": 0,
+ "numUserPlaylists": 1,
+ "library": {
+  "id": "cc274316-fcd9-48ec-93e1-54bd16232073",
+  "name": "Audiobooks",
+  "folders": [
+   {
+    "id": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "fullPath": "/audiobooks",
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "addedAt": 1798869719261
+   }
+  ],
+  "displayOrder": 1,
+  "icon": "database",
+  "mediaType": "book",
+  "provider": "audible",
+  "settings": {
+   "coverAspectRatio": 1,
+   "disableWatcher": false,
+   "autoScanCronExpression": null,
+   "skipMatchingMediaWithAsin": false,
+   "skipMatchingMediaWithIsbn": false,
+   "audiobooksOnly": false,
+   "epubsAllowScriptedContent": false,
+   "hideSingleBookSeries": false,
+   "onlyShowLaterBooksInContinueSeries": false,
+   "metadataPrecedence": [
+    "folderStructure",
+    "audioMetatags",
+    "nfoFile",
+    "txtFiles",
+    "opfFile",
+    "absMetadata"
+   ],
+   "markAsFinishedPercentComplete": null,
+   "markAsFinishedTimeRemaining": 10
+  },
+  "lastScan": 1798869725108,
+  "lastScanVersion": "3.0.1",
+  "createdAt": 1798869719253,
+  "lastUpdate": 1798869725108
+ }
+}

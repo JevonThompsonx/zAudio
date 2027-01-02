@@ -1,0 +1,967 @@
+[
+ {
+  "id": "continue-listening",
+  "label": "Continue Listening",
+  "labelStringKey": "LabelContinueListening",
+  "type": "book",
+  "entities": [
+   {
+    "id": "453ea25f-ba98-471c-a629-070ea075cfeb",
+    "ino": "6175672",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Ines Okafor/Orbit of Ash",
+    "relPath": "Ines Okafor/Orbit of Ash",
+    "isFile": false,
+    "mtimeMs": 1798869710149,
+    "ctimeMs": 1798869710149,
+    "birthtimeMs": 1798869709277,
+    "addedAt": 1798869723582,
+    "updatedAt": 1798869723582,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "1340eaa9-b84f-44ea-936f-7e3b4235b297",
+     "metadata": {
+      "title": "Orbit of Ash",
+      "titleIgnorePrefix": "Orbit of Ash",
+      "subtitle": "A made-up book",
+      "authorName": "Ines Okafor",
+      "authorNameLF": "Okafor, Ines",
+      "narratorName": "Sol Vance",
+      "seriesName": "",
+      "genres": [
+       "Science Fiction"
+      ],
+      "publishedYear": "1996",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Orbit of Ash is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Ines Okafor/Orbit of Ash/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 200.37,
+     "size": 1202694
+    },
+    "numFiles": 3,
+    "size": 1209372
+   },
+   {
+    "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+    "ino": "6175640",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+    "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+    "isFile": false,
+    "mtimeMs": 1798869706489,
+    "ctimeMs": 1798869706489,
+    "birthtimeMs": 1798869704673,
+    "addedAt": 1798869724920,
+    "updatedAt": 1798869724920,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "41530546-a56a-4191-98f5-176b46e443e1",
+     "metadata": {
+      "title": "The Lantern Coast",
+      "titleIgnorePrefix": "Lantern Coast, The",
+      "subtitle": "A made-up book",
+      "authorName": "Mara Ellison",
+      "authorNameLF": "Ellison, Mara",
+      "narratorName": "Sol Vance",
+      "seriesName": "Tidewalkers #1",
+      "genres": [],
+      "publishedYear": "1990",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 3,
+     "numAudioFiles": 3,
+     "numChapters": 6,
+     "duration": 361.11,
+     "size": 2167848
+    },
+    "numFiles": 5,
+    "size": 2174961
+   }
+  ],
+  "total": 2
+ },
+ {
+  "id": "continue-series",
+  "label": "Continue Series",
+  "labelStringKey": "LabelContinueSeries",
+  "type": "book",
+  "entities": [
+   {
+    "id": "c05e2431-4862-4c9f-b7da-5d73819b7686",
+    "ino": "6175668",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness",
+    "relPath": "Tobias Renn/Inspector Quill/The Quiet Witness",
+    "isFile": false,
+    "mtimeMs": 1798869709277,
+    "ctimeMs": 1798869709277,
+    "birthtimeMs": 1798869709061,
+    "addedAt": 1798869724602,
+    "updatedAt": 1798869724602,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "f409060c-6164-4512-b84b-09c7f003b0cb",
+     "metadata": {
+      "title": "The Quiet Witness",
+      "titleIgnorePrefix": "Quiet Witness, The",
+      "subtitle": null,
+      "authorName": "Tobias Renn",
+      "authorNameLF": "Renn, Tobias",
+      "narratorName": "Sol Vance, Ada Brook",
+      "seriesName": "",
+      "genres": [
+       "Mystery"
+      ],
+      "publishedYear": "1995",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Quiet Witness is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false,
+      "series": {
+       "id": "f169bfa6-d04f-4f1b-9595-e54e38a20187",
+       "name": "Inspector Quill",
+       "sequence": "2"
+      }
+     },
+     "coverPath": null,
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 45.37,
+     "size": 272631
+    },
+    "numFiles": 2,
+    "size": 273310
+   }
+  ],
+  "total": 1
+ },
+ {
+  "id": "recently-added",
+  "label": "Recently Added",
+  "labelStringKey": "LabelRecentlyAdded",
+  "type": "book",
+  "entities": [
+   {
+    "id": "4afe22b2-7ac4-42d5-901a-6509cbf5c568",
+    "ino": "6175651",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell",
+    "relPath": "Mara Ellison/Tidewalkers/The Drowned Bell",
+    "isFile": false,
+    "mtimeMs": 1798869707933,
+    "ctimeMs": 1798869707933,
+    "birthtimeMs": 1798869707649,
+    "addedAt": 1798869725065,
+    "updatedAt": 1798869725065,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "07d61ebe-2017-4947-8714-130fecd8d546",
+     "metadata": {
+      "title": "The Drowned Bell",
+      "titleIgnorePrefix": "Drowned Bell, The",
+      "subtitle": "A made-up book",
+      "authorName": "Mara Ellison",
+      "authorNameLF": "Ellison, Mara",
+      "narratorName": "Sol Vance",
+      "seriesName": "Tidewalkers #2.5",
+      "genres": [
+       "Fantasy"
+      ],
+      "publishedYear": "1992",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Drowned Bell is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 60.370045,
+     "size": 362753
+    },
+    "numFiles": 3,
+    "size": 369699
+   },
+   {
+    "id": "10f3d3f1-c263-46dc-98d6-2cf27d83b061",
+    "ino": "6175655",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour",
+    "relPath": "Mara Ellison/Tidewalkers/The Glass Harbour",
+    "isFile": false,
+    "mtimeMs": 1798869708317,
+    "ctimeMs": 1798869708317,
+    "birthtimeMs": 1798869707937,
+    "addedAt": 1798869724995,
+    "updatedAt": 1798869724995,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "a099da1a-6eec-4712-abb4-f17d084a251f",
+     "metadata": {
+      "title": "The Glass Harbour",
+      "titleIgnorePrefix": "Glass Harbour, The",
+      "subtitle": null,
+      "authorName": "Mara Ellison",
+      "authorNameLF": "Ellison, Mara",
+      "narratorName": "Sol Vance, Ada Brook",
+      "seriesName": "Tidewalkers #10",
+      "genres": [
+       "Fantasy"
+      ],
+      "publishedYear": "1993",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Glass Harbour is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 90.37,
+     "size": 542685
+    },
+    "numFiles": 3,
+    "size": 549595
+   },
+   {
+    "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+    "ino": "6175640",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+    "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+    "isFile": false,
+    "mtimeMs": 1798869706489,
+    "ctimeMs": 1798869706489,
+    "birthtimeMs": 1798869704673,
+    "addedAt": 1798869724920,
+    "updatedAt": 1798869724920,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "41530546-a56a-4191-98f5-176b46e443e1",
+     "metadata": {
+      "title": "The Lantern Coast",
+      "titleIgnorePrefix": "Lantern Coast, The",
+      "subtitle": "A made-up book",
+      "authorName": "Mara Ellison",
+      "authorNameLF": "Ellison, Mara",
+      "narratorName": "Sol Vance",
+      "seriesName": "Tidewalkers #1",
+      "genres": [],
+      "publishedYear": "1990",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 3,
+     "numAudioFiles": 3,
+     "numChapters": 6,
+     "duration": 361.11,
+     "size": 2167848
+    },
+    "numFiles": 5,
+    "size": 2174961
+   }
+  ],
+  "total": 69
+ },
+ {
+  "id": "recent-series",
+  "label": "Recent Series",
+  "labelStringKey": "LabelRecentSeries",
+  "type": "series",
+  "entities": [
+   {
+    "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+    "name": "Tidewalkers",
+    "nameIgnorePrefix": "Tidewalkers",
+    "description": null,
+    "addedAt": 1798869724814,
+    "updatedAt": 1798869724814,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "books": [
+     {
+      "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+      "ino": "6175640",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+      "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+      "isFile": false,
+      "mtimeMs": 1798869706489,
+      "ctimeMs": 1798869706489,
+      "birthtimeMs": 1798869704673,
+      "addedAt": 1798869724920,
+      "updatedAt": 1798869724920,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "41530546-a56a-4191-98f5-176b46e443e1",
+       "metadata": {
+        "title": "The Lantern Coast",
+        "titleIgnorePrefix": "Lantern Coast, The",
+        "subtitle": "A made-up book",
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance",
+        "seriesName": "",
+        "genres": [],
+        "publishedYear": "1990",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 3,
+       "numAudioFiles": 3,
+       "numChapters": 6,
+       "duration": 361.11,
+       "size": 2167848
+      },
+      "numFiles": 5,
+      "size": 2174961
+     },
+     {
+      "id": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+      "ino": "6175647",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown",
+      "relPath": "Mara Ellison/Tidewalkers/The Salt Crown",
+      "isFile": false,
+      "mtimeMs": 1798869707645,
+      "ctimeMs": 1798869707645,
+      "birthtimeMs": 1798869706493,
+      "addedAt": 1798869724824,
+      "updatedAt": 1798869724824,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "9b83d940-9dec-43b2-a310-ae873c5a4071",
+       "metadata": {
+        "title": "The Salt Crown",
+        "titleIgnorePrefix": "Salt Crown, The",
+        "subtitle": null,
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance, Ada Brook",
+        "seriesName": "",
+        "genres": [
+         "Fantasy"
+        ],
+        "publishedYear": "1991",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>The Salt Crown is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 1,
+       "numAudioFiles": 1,
+       "numChapters": 3,
+       "duration": 300.37,
+       "size": 1802675
+      },
+      "numFiles": 3,
+      "size": 1809417
+     },
+     {
+      "id": "4afe22b2-7ac4-42d5-901a-6509cbf5c568",
+      "ino": "6175651",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell",
+      "relPath": "Mara Ellison/Tidewalkers/The Drowned Bell",
+      "isFile": false,
+      "mtimeMs": 1798869707933,
+      "ctimeMs": 1798869707933,
+      "birthtimeMs": 1798869707649,
+      "addedAt": 1798869725065,
+      "updatedAt": 1798869725065,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "07d61ebe-2017-4947-8714-130fecd8d546",
+       "metadata": {
+        "title": "The Drowned Bell",
+        "titleIgnorePrefix": "Drowned Bell, The",
+        "subtitle": "A made-up book",
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance",
+        "seriesName": "",
+        "genres": [
+         "Fantasy"
+        ],
+        "publishedYear": "1992",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>The Drowned Bell is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/cover.jpg",
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 1,
+       "numAudioFiles": 1,
+       "numChapters": 3,
+       "duration": 60.370045,
+       "size": 362753
+      },
+      "numFiles": 3,
+      "size": 369699
+     },
+     {
+      "id": "10f3d3f1-c263-46dc-98d6-2cf27d83b061",
+      "ino": "6175655",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour",
+      "relPath": "Mara Ellison/Tidewalkers/The Glass Harbour",
+      "isFile": false,
+      "mtimeMs": 1798869708317,
+      "ctimeMs": 1798869708317,
+      "birthtimeMs": 1798869707937,
+      "addedAt": 1798869724995,
+      "updatedAt": 1798869724995,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "a099da1a-6eec-4712-abb4-f17d084a251f",
+       "metadata": {
+        "title": "The Glass Harbour",
+        "titleIgnorePrefix": "Glass Harbour, The",
+        "subtitle": null,
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance, Ada Brook",
+        "seriesName": "",
+        "genres": [
+         "Fantasy"
+        ],
+        "publishedYear": "1993",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>The Glass Harbour is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/cover.jpg",
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 1,
+       "numAudioFiles": 1,
+       "numChapters": 3,
+       "duration": 90.37,
+       "size": 542685
+      },
+      "numFiles": 3,
+      "size": 549595
+     }
+    ]
+   },
+   {
+    "id": "f169bfa6-d04f-4f1b-9595-e54e38a20187",
+    "name": "Inspector Quill",
+    "nameIgnorePrefix": "Inspector Quill",
+    "description": null,
+    "addedAt": 1798869724589,
+    "updatedAt": 1798869724589,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "books": [
+     {
+      "id": "584b2231-d3f0-4b40-84a4-1e0556519949",
+      "ino": "6175663",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Tobias Renn/Inspector Quill/Murder at Fenwick Hall",
+      "relPath": "Tobias Renn/Inspector Quill/Murder at Fenwick Hall",
+      "isFile": false,
+      "mtimeMs": 1798869709057,
+      "ctimeMs": 1798869709057,
+      "birthtimeMs": 1798869708321,
+      "addedAt": 1798869724744,
+      "updatedAt": 1798869724744,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "c64a4a85-7371-458b-880a-0a56e04438a2",
+       "metadata": {
+        "title": "Murder at Fenwick Hall",
+        "titleIgnorePrefix": "Murder at Fenwick Hall",
+        "subtitle": "A made-up book",
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance",
+        "seriesName": "",
+        "genres": [
+         "Mystery"
+        ],
+        "publishedYear": "1994",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>Murder at Fenwick Hall is a <b>made-up</b> book.</p><p>It has 2 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": "/audiobooks/Tobias Renn/Inspector Quill/Murder at Fenwick Hall/cover.jpg",
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 2,
+       "numAudioFiles": 2,
+       "numChapters": 4,
+       "duration": 180.74,
+       "size": 1085370
+      },
+      "numFiles": 4,
+      "size": 1091572
+     },
+     {
+      "id": "c05e2431-4862-4c9f-b7da-5d73819b7686",
+      "ino": "6175668",
+      "oldLibraryItemId": null,
+      "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+      "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+      "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness",
+      "relPath": "Tobias Renn/Inspector Quill/The Quiet Witness",
+      "isFile": false,
+      "mtimeMs": 1798869709277,
+      "ctimeMs": 1798869709277,
+      "birthtimeMs": 1798869709061,
+      "addedAt": 1798869724602,
+      "updatedAt": 1798869724602,
+      "isMissing": false,
+      "isInvalid": false,
+      "mediaType": "book",
+      "media": {
+       "id": "f409060c-6164-4512-b84b-09c7f003b0cb",
+       "metadata": {
+        "title": "The Quiet Witness",
+        "titleIgnorePrefix": "Quiet Witness, The",
+        "subtitle": null,
+        "authorName": "",
+        "authorNameLF": "",
+        "narratorName": "Sol Vance, Ada Brook",
+        "seriesName": "",
+        "genres": [
+         "Mystery"
+        ],
+        "publishedYear": "1995",
+        "publishedDate": null,
+        "publisher": "Testing Press",
+        "description": "<p>The Quiet Witness is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+        "isbn": null,
+        "asin": null,
+        "language": "English",
+        "explicit": false,
+        "abridged": false
+       },
+       "coverPath": null,
+       "tags": [
+        "seeded"
+       ],
+       "numTracks": 1,
+       "numAudioFiles": 1,
+       "numChapters": 3,
+       "duration": 45.37,
+       "size": 272631
+      },
+      "numFiles": 2,
+      "size": 273310
+     }
+    ]
+   }
+  ],
+  "total": 2
+ },
+ {
+  "id": "discover",
+  "label": "Discover",
+  "labelStringKey": "LabelDiscover",
+  "type": "book",
+  "entities": [
+   {
+    "id": "4d79d3e9-e676-4dd6-8780-75f11291d4e6",
+    "ino": "6175831",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Ines Okafor/Filler Volume 42",
+    "relPath": "Ines Okafor/Filler Volume 42",
+    "isFile": false,
+    "mtimeMs": 1798869713353,
+    "ctimeMs": 1798869713353,
+    "birthtimeMs": 1798869713257,
+    "addedAt": 1798869723903,
+    "updatedAt": 1798869723903,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "9b6f0e9b-3da8-43d1-ad64-8d27fa0ed68c",
+     "metadata": {
+      "title": "Filler Volume 42",
+      "titleIgnorePrefix": "Filler Volume 42",
+      "subtitle": "A made-up book",
+      "authorName": "Ines Okafor",
+      "authorNameLF": "Okafor, Ines",
+      "narratorName": "Sol Vance",
+      "seriesName": "",
+      "genres": [
+       "Science Fiction"
+      ],
+      "publishedYear": "2005",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Filler Volume 42 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Ines Okafor/Filler Volume 42/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 4.37,
+     "size": 26714
+    },
+    "numFiles": 3,
+    "size": 33638
+   },
+   {
+    "id": "c7951c72-4005-414c-9db0-1b4fcfd37dfe",
+    "ino": "6175726",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Ines Okafor/Filler Volume 12",
+    "relPath": "Ines Okafor/Filler Volume 12",
+    "isFile": false,
+    "mtimeMs": 1798869711289,
+    "ctimeMs": 1798869711289,
+    "birthtimeMs": 1798869711193,
+    "addedAt": 1798869724386,
+    "updatedAt": 1798869724386,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "739b698b-ad81-4dd6-8641-7d2a86b69694",
+     "metadata": {
+      "title": "Filler Volume 12",
+      "titleIgnorePrefix": "Filler Volume 12",
+      "subtitle": "A made-up book",
+      "authorName": "Ines Okafor",
+      "authorNameLF": "Okafor, Ines",
+      "narratorName": "Sol Vance",
+      "seriesName": "",
+      "genres": [
+       "Science Fiction"
+      ],
+      "publishedYear": "2010",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Filler Volume 12 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Ines Okafor/Filler Volume 12/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 4.37,
+     "size": 26714
+    },
+    "numFiles": 3,
+    "size": 33638
+   },
+   {
+    "id": "b471a5f0-bd37-4514-a758-7e92d3584990",
+    "ino": "6175743",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Ines Okafor/Filler Volume 17",
+    "relPath": "Ines Okafor/Filler Volume 17",
+    "isFile": false,
+    "mtimeMs": 1798869711605,
+    "ctimeMs": 1798869711605,
+    "birthtimeMs": 1798869711553,
+    "addedAt": 1798869724305,
+    "updatedAt": 1798869724305,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "98043580-3b26-4fdc-98a9-f8b0b1a1c922",
+     "metadata": {
+      "title": "Filler Volume 17",
+      "titleIgnorePrefix": "Filler Volume 17",
+      "subtitle": null,
+      "authorName": "Ines Okafor",
+      "authorNameLF": "Okafor, Ines",
+      "narratorName": "Sol Vance, Ada Brook",
+      "seriesName": "",
+      "genres": [
+       "Science Fiction"
+      ],
+      "publishedYear": "2015",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Filler Volume 17 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": null,
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 4.37,
+     "size": 26714
+    },
+    "numFiles": 2,
+    "size": 27378
+   }
+  ],
+  "total": 62
+ },
+ {
+  "id": "listen-again",
+  "label": "Listen Again",
+  "labelStringKey": "LabelListenAgain",
+  "type": "book",
+  "entities": [
+   {
+    "id": "584b2231-d3f0-4b40-84a4-1e0556519949",
+    "ino": "6175663",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Tobias Renn/Inspector Quill/Murder at Fenwick Hall",
+    "relPath": "Tobias Renn/Inspector Quill/Murder at Fenwick Hall",
+    "isFile": false,
+    "mtimeMs": 1798869709057,
+    "ctimeMs": 1798869709057,
+    "birthtimeMs": 1798869708321,
+    "addedAt": 1798869724744,
+    "updatedAt": 1798869724744,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "c64a4a85-7371-458b-880a-0a56e04438a2",
+     "metadata": {
+      "title": "Murder at Fenwick Hall",
+      "titleIgnorePrefix": "Murder at Fenwick Hall",
+      "subtitle": "A made-up book",
+      "authorName": "Tobias Renn",
+      "authorNameLF": "Renn, Tobias",
+      "narratorName": "Sol Vance",
+      "seriesName": "Inspector Quill #1",
+      "genres": [
+       "Mystery"
+      ],
+      "publishedYear": "1994",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Murder at Fenwick Hall is a <b>made-up</b> book.</p><p>It has 2 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false
+     },
+     "coverPath": "/audiobooks/Tobias Renn/Inspector Quill/Murder at Fenwick Hall/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 2,
+     "numAudioFiles": 2,
+     "numChapters": 4,
+     "duration": 180.74,
+     "size": 1085370
+    },
+    "numFiles": 4,
+    "size": 1091572
+   }
+  ],
+  "total": 1
+ },
+ {
+  "id": "newest-authors",
+  "label": "Newest Authors",
+  "labelStringKey": "LabelNewestAuthors",
+  "type": "authors",
+  "entities": [
+   {
+    "id": "e6106f34-18c7-4f63-babf-9e67d504f74e",
+    "asin": null,
+    "name": "Ines Okafor",
+    "description": null,
+    "imagePath": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "addedAt": 1798869723592,
+    "updatedAt": 1798869723592,
+    "numBooks": 13
+   },
+   {
+    "id": "00252657-5b60-4fa2-a425-04e59137d1d3",
+    "asin": null,
+    "name": "Jonas Ashby",
+    "description": null,
+    "imagePath": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "addedAt": 1798869722549,
+    "updatedAt": 1798869722549,
+    "numBooks": 13
+   },
+   {
+    "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+    "asin": null,
+    "name": "Mara Ellison",
+    "description": null,
+    "imagePath": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "addedAt": 1798869721682,
+    "updatedAt": 1798869721682,
+    "numBooks": 16
+   }
+  ],
+  "total": 5
+ }
+]

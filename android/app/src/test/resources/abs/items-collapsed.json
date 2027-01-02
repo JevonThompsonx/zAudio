@@ -1,0 +1,226 @@
+{
+ "results": [
+  {
+   "id": "73836663-2ce8-4856-bd7d-b06f31beb092",
+   "ino": "6175684",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Jonas Ashby/A Very Long Title That Keeps Going So That Every Row And Card Has To Cut It Somewhere Sensible",
+   "relPath": "Jonas Ashby/A Very Long Title That Keeps Going So That Every Row And Card Has To Cut It Somewhere Sensible",
+   "isFile": false,
+   "mtimeMs": 1798869710469,
+   "ctimeMs": 1798869710469,
+   "birthtimeMs": 1798869710345,
+   "addedAt": 1798869723487,
+   "updatedAt": 1798869723487,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "2ce4b805-ce85-43df-ad75-5178fdf530d5",
+    "metadata": {
+     "title": "A Very Long Title That Keeps Going So That Every Row And Card Has To Cut It Somewhere Sensible",
+     "titleIgnorePrefix": "Very Long Title That Keeps Going So That Every Row And Card Has To Cut It Somewhere Sensible, A",
+     "subtitle": "A made-up book",
+     "authorName": "Jonas Ashby",
+     "authorNameLF": "Ashby, Jonas",
+     "narratorName": "Sol Vance",
+     "seriesName": "",
+     "genres": [
+      "Romance"
+     ],
+     "publishedYear": "1998",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>A Very Long Title That Keeps Going So That Every Row And Card Has To Cut It Somewhere Sensible is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": null,
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 30.37,
+    "size": 182665
+   },
+   "numFiles": 2,
+   "size": 183477
+  },
+  {
+   "id": "ad876dd1-54f2-4659-a2a1-fd7f5f4c4118",
+   "ino": "6175687",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Tobias Renn/Filler Volume 01",
+   "relPath": "Tobias Renn/Filler Volume 01",
+   "isFile": false,
+   "mtimeMs": 1798869710521,
+   "ctimeMs": 1798869710521,
+   "birthtimeMs": 1798869710469,
+   "addedAt": 1798869720580,
+   "updatedAt": 1798869720580,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "466dcebd-cabe-4669-a2e8-dfcda898116f",
+    "metadata": {
+     "title": "Filler Volume 01",
+     "titleIgnorePrefix": "Filler Volume 01",
+     "subtitle": null,
+     "authorName": "Tobias Renn",
+     "authorNameLF": "Renn, Tobias",
+     "narratorName": "Sol Vance, Ada Brook",
+     "seriesName": "",
+     "genres": [
+      "Mystery"
+     ],
+     "publishedYear": "1999",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>Filler Volume 01 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": null,
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 4.37,
+    "size": 26714
+   },
+   "numFiles": 2,
+   "size": 27370
+  },
+  {
+   "id": "0170a181-e4ea-46cd-9ec2-c828a21fdfd8",
+   "ino": "6175690",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Ines Okafor/Filler Volume 02",
+   "relPath": "Ines Okafor/Filler Volume 02",
+   "isFile": false,
+   "mtimeMs": 1798869710577,
+   "ctimeMs": 1798869710577,
+   "birthtimeMs": 1798869710521,
+   "addedAt": 1798869724511,
+   "updatedAt": 1798869724511,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "df8eded1-441a-43b0-aeaf-ea94b969ac91",
+    "metadata": {
+     "title": "Filler Volume 02",
+     "titleIgnorePrefix": "Filler Volume 02",
+     "subtitle": "A made-up book",
+     "authorName": "Ines Okafor",
+     "authorNameLF": "Okafor, Ines",
+     "narratorName": "Sol Vance",
+     "seriesName": "",
+     "genres": [
+      "Science Fiction"
+     ],
+     "publishedYear": "2000",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>Filler Volume 02 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": null,
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 4.37,
+    "size": 26714
+   },
+   "numFiles": 2,
+   "size": 27377
+  },
+  {
+   "id": "c156f530-c3f3-456d-8543-ea338760406d",
+   "ino": "6175693",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Petra Lindqvist/Filler Volume 03",
+   "relPath": "Petra Lindqvist/Filler Volume 03",
+   "isFile": false,
+   "mtimeMs": 1798869710673,
+   "ctimeMs": 1798869710673,
+   "birthtimeMs": 1798869710577,
+   "addedAt": 1798869721608,
+   "updatedAt": 1798869721608,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "f6a6639f-ed93-4d02-819b-2aae7332f3c9",
+    "metadata": {
+     "title": "Filler Volume 03",
+     "titleIgnorePrefix": "Filler Volume 03",
+     "subtitle": null,
+     "authorName": "Petra Lindqvist",
+     "authorNameLF": "Lindqvist, Petra",
+     "narratorName": "Sol Vance, Ada Brook",
+     "seriesName": "",
+     "genres": [
+      "History"
+     ],
+     "publishedYear": "2001",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>Filler Volume 03 is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false
+    },
+    "coverPath": "/audiobooks/Petra Lindqvist/Filler Volume 03/cover.jpg",
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 4.37,
+    "size": 26714
+   },
+   "numFiles": 3,
+   "size": 33445
+  }
+ ],
+ "total": 65,
+ "limit": 4,
+ "page": 0,
+ "sortBy": "media.metadata.title",
+ "sortDesc": false,
+ "mediaType": "book",
+ "minified": true,
+ "collapseseries": true,
+ "include": "",
+ "offset": 0
+}

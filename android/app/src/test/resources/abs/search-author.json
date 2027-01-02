@@ -1,0 +1,20 @@
+{
+ "book": [],
+ "narrators": [],
+ "tags": [],
+ "genres": [],
+ "series": [],
+ "authors": [
+  {
+   "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+   "asin": null,
+   "name": "Mara Ellison",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869721682,
+   "updatedAt": 1798869721682,
+   "numBooks": 16
+  }
+ ]
+}

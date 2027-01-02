@@ -1,0 +1,245 @@
+{
+ "results": [
+  {
+   "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+   "ino": "6175640",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+   "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+   "isFile": false,
+   "mtimeMs": 1798869706489,
+   "ctimeMs": 1798869706489,
+   "birthtimeMs": 1798869704673,
+   "addedAt": 1798869724920,
+   "updatedAt": 1798869724920,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "41530546-a56a-4191-98f5-176b46e443e1",
+    "metadata": {
+     "title": "The Lantern Coast",
+     "titleIgnorePrefix": "Lantern Coast, The",
+     "subtitle": "A made-up book",
+     "authorName": "Mara Ellison",
+     "authorNameLF": "Ellison, Mara",
+     "narratorName": "Sol Vance",
+     "seriesName": "Tidewalkers #1",
+     "genres": [],
+     "publishedYear": "1990",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false,
+     "series": {
+      "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+      "name": "Tidewalkers",
+      "sequence": "1"
+     }
+    },
+    "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 3,
+    "numAudioFiles": 3,
+    "numChapters": 6,
+    "duration": 361.11,
+    "size": 2167848
+   },
+   "numFiles": 5,
+   "size": 2174961
+  },
+  {
+   "id": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+   "ino": "6175647",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown",
+   "relPath": "Mara Ellison/Tidewalkers/The Salt Crown",
+   "isFile": false,
+   "mtimeMs": 1798869707645,
+   "ctimeMs": 1798869707645,
+   "birthtimeMs": 1798869706493,
+   "addedAt": 1798869724824,
+   "updatedAt": 1798869724824,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "9b83d940-9dec-43b2-a310-ae873c5a4071",
+    "metadata": {
+     "title": "The Salt Crown",
+     "titleIgnorePrefix": "Salt Crown, The",
+     "subtitle": null,
+     "authorName": "Mara Ellison",
+     "authorNameLF": "Ellison, Mara",
+     "narratorName": "Sol Vance, Ada Brook",
+     "seriesName": "Tidewalkers #2",
+     "genres": [
+      "Fantasy"
+     ],
+     "publishedYear": "1991",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>The Salt Crown is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false,
+     "series": {
+      "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+      "name": "Tidewalkers",
+      "sequence": "2"
+     }
+    },
+    "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 300.37,
+    "size": 1802675
+   },
+   "numFiles": 3,
+   "size": 1809417
+  },
+  {
+   "id": "4afe22b2-7ac4-42d5-901a-6509cbf5c568",
+   "ino": "6175651",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell",
+   "relPath": "Mara Ellison/Tidewalkers/The Drowned Bell",
+   "isFile": false,
+   "mtimeMs": 1798869707933,
+   "ctimeMs": 1798869707933,
+   "birthtimeMs": 1798869707649,
+   "addedAt": 1798869725065,
+   "updatedAt": 1798869725065,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "07d61ebe-2017-4947-8714-130fecd8d546",
+    "metadata": {
+     "title": "The Drowned Bell",
+     "titleIgnorePrefix": "Drowned Bell, The",
+     "subtitle": "A made-up book",
+     "authorName": "Mara Ellison",
+     "authorNameLF": "Ellison, Mara",
+     "narratorName": "Sol Vance",
+     "seriesName": "Tidewalkers #2.5",
+     "genres": [
+      "Fantasy"
+     ],
+     "publishedYear": "1992",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>The Drowned Bell is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false,
+     "series": {
+      "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+      "name": "Tidewalkers",
+      "sequence": "2.5"
+     }
+    },
+    "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/cover.jpg",
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 60.370045,
+    "size": 362753
+   },
+   "numFiles": 3,
+   "size": 369699
+  },
+  {
+   "id": "10f3d3f1-c263-46dc-98d6-2cf27d83b061",
+   "ino": "6175655",
+   "oldLibraryItemId": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+   "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour",
+   "relPath": "Mara Ellison/Tidewalkers/The Glass Harbour",
+   "isFile": false,
+   "mtimeMs": 1798869708317,
+   "ctimeMs": 1798869708317,
+   "birthtimeMs": 1798869707937,
+   "addedAt": 1798869724995,
+   "updatedAt": 1798869724995,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "book",
+   "media": {
+    "id": "a099da1a-6eec-4712-abb4-f17d084a251f",
+    "metadata": {
+     "title": "The Glass Harbour",
+     "titleIgnorePrefix": "Glass Harbour, The",
+     "subtitle": null,
+     "authorName": "Mara Ellison",
+     "authorNameLF": "Ellison, Mara",
+     "narratorName": "Sol Vance, Ada Brook",
+     "seriesName": "Tidewalkers #10",
+     "genres": [
+      "Fantasy"
+     ],
+     "publishedYear": "1993",
+     "publishedDate": null,
+     "publisher": "Testing Press",
+     "description": "<p>The Glass Harbour is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+     "isbn": null,
+     "asin": null,
+     "language": "English",
+     "explicit": false,
+     "abridged": false,
+     "series": {
+      "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+      "name": "Tidewalkers",
+      "sequence": "10"
+     }
+    },
+    "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/cover.jpg",
+    "tags": [
+     "seeded"
+    ],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 3,
+    "duration": 90.37,
+    "size": 542685
+   },
+   "numFiles": 3,
+   "size": 549595
+  }
+ ],
+ "total": 4,
+ "limit": 0,
+ "page": 0,
+ "sortBy": "sequence",
+ "sortDesc": false,
+ "filterBy": "series.N2JlYjU4ZjAtZGM0MC00MWIzLTgxN2EtMWE2YmM4YzAxYmRi",
+ "mediaType": "book",
+ "minified": true,
+ "collapseseries": false,
+ "include": "",
+ "offset": 0
+}

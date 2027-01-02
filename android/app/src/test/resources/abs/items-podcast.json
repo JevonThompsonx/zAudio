@@ -1,0 +1,61 @@
+{
+ "results": [
+  {
+   "id": "26e17008-2e4e-482f-8de2-bf338db5ed05",
+   "ino": "6175896",
+   "oldLibraryItemId": null,
+   "libraryId": "f16cdf78-c17b-44b8-8aa2-96627fe139f2",
+   "folderId": "cd63cfca-df04-4445-ad92-c4024057cef0",
+   "path": "/podcasts/The Tidal Hour",
+   "relPath": "The Tidal Hour",
+   "isFile": false,
+   "mtimeMs": 1798869715553,
+   "ctimeMs": 1798869715553,
+   "birthtimeMs": 1798869714585,
+   "addedAt": 1798869719648,
+   "updatedAt": 1798869719648,
+   "isMissing": false,
+   "isInvalid": false,
+   "mediaType": "podcast",
+   "media": {
+    "id": "79814f19-979c-40e9-b9c6-c371403a1fd6",
+    "metadata": {
+     "title": "The Tidal Hour",
+     "author": "Radio Made Up",
+     "description": null,
+     "releaseDate": null,
+     "genres": [],
+     "feedUrl": null,
+     "imageUrl": null,
+     "itunesPageUrl": null,
+     "itunesId": null,
+     "itunesArtistId": null,
+     "explicit": false,
+     "language": null,
+     "type": "episodic",
+     "titleIgnorePrefix": "Tidal Hour, The"
+    },
+    "coverPath": "/podcasts/The Tidal Hour/cover.jpg",
+    "tags": [],
+    "numEpisodes": 5,
+    "autoDownloadEpisodes": false,
+    "autoDownloadSchedule": "0 * * * *",
+    "lastEpisodeCheck": null,
+    "maxEpisodesToKeep": 0,
+    "maxNewEpisodesToDownload": 3,
+    "size": 1205284
+   },
+   "numFiles": 6,
+   "size": 1205284
+  }
+ ],
+ "total": 1,
+ "limit": 4,
+ "page": 0,
+ "sortDesc": false,
+ "mediaType": "podcast",
+ "minified": true,
+ "collapseseries": false,
+ "include": "",
+ "offset": 0
+}

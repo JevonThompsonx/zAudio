@@ -1,0 +1,20 @@
+{
+ "id": "f169bfa6-d04f-4f1b-9595-e54e38a20187",
+ "name": "Inspector Quill",
+ "nameIgnorePrefix": "Inspector Quill",
+ "description": null,
+ "addedAt": 1798869724589,
+ "updatedAt": 1798869724589,
+ "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+ "progress": {
+  "libraryItemIds": [
+   "584b2231-d3f0-4b40-84a4-1e0556519949",
+   "c05e2431-4862-4c9f-b7da-5d73819b7686"
+  ],
+  "libraryItemIdsFinished": [
+   "584b2231-d3f0-4b40-84a4-1e0556519949"
+  ],
+  "isFinished": false
+ },
+ "rssFeed": null
+}

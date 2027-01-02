@@ -1,0 +1,128 @@
+{
+ "total": 2,
+ "numPages": 1,
+ "page": 0,
+ "itemsPerPage": 5,
+ "sessions": [
+  {
+   "id": "14920042-262b-4a6a-90e8-d3629b3300ad",
+   "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+   "libraryId": "f16cdf78-c17b-44b8-8aa2-96627fe139f2",
+   "libraryItemId": "26e17008-2e4e-482f-8de2-bf338db5ed05",
+   "bookId": null,
+   "episodeId": "2bef3629-175f-4ac2-b5f0-30b0779d7749",
+   "mediaType": "podcast",
+   "mediaMetadata": {
+    "title": "The Tidal Hour",
+    "author": "Radio Made Up",
+    "description": null,
+    "releaseDate": null,
+    "genres": [],
+    "feedUrl": null,
+    "imageUrl": null,
+    "itunesPageUrl": null,
+    "itunesId": null,
+    "itunesArtistId": null,
+    "explicit": false,
+    "language": null,
+    "type": "episodic"
+   },
+   "chapters": [],
+   "displayTitle": "Episode 1: tides",
+   "displayAuthor": "Radio Made Up",
+   "coverPath": "/podcasts/The Tidal Hour/cover.jpg",
+   "duration": 40,
+   "playMethod": 0,
+   "mediaPlayer": "exo",
+   "deviceInfo": {
+    "id": "f14c12fb-8b1e-4e01-8ec5-7a2007cb4084",
+    "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+    "deviceId": "capture",
+    "ipAddress": "127.0.0.1",
+    "clientVersion": "3.0.1",
+    "manufacturer": "",
+    "model": "",
+    "sdkVersion": "",
+    "clientName": "zAudio",
+    "deviceName": ""
+   },
+   "serverVersion": "3.0.1",
+   "date": "2027-01-02",
+   "dayOfWeek": "Saturday",
+   "timeListening": 13,
+   "startTime": 0,
+   "currentTime": 13.5,
+   "startedAt": 1798869845379,
+   "updatedAt": 1798869845411
+  },
+  {
+   "id": "f2d39a71-8b5d-472a-9c5f-60c2fe285c85",
+   "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "libraryItemId": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+   "bookId": "9b83d940-9dec-43b2-a310-ae873c5a4071",
+   "episodeId": null,
+   "mediaType": "book",
+   "mediaMetadata": {
+    "title": "The Salt Crown",
+    "subtitle": null,
+    "authors": [
+     {
+      "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+      "name": "Mara Ellison"
+     }
+    ],
+    "narrators": [
+     "Sol Vance",
+     "Ada Brook"
+    ],
+    "series": [
+     {
+      "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+      "name": "Tidewalkers",
+      "sequence": "2"
+     }
+    ],
+    "genres": [
+     "Fantasy"
+    ],
+    "publishedYear": "1991",
+    "publishedDate": null,
+    "publisher": "Testing Press",
+    "description": "<p>The Salt Crown is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+    "isbn": null,
+    "asin": null,
+    "language": "English",
+    "explicit": false,
+    "abridged": false
+   },
+   "chapters": [],
+   "displayTitle": "The Salt Crown",
+   "displayAuthor": "Mara Ellison",
+   "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+   "duration": 300.37,
+   "playMethod": 0,
+   "mediaPlayer": "exo",
+   "deviceInfo": {
+    "id": "f14c12fb-8b1e-4e01-8ec5-7a2007cb4084",
+    "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+    "deviceId": "capture",
+    "ipAddress": "127.0.0.1",
+    "clientVersion": "3.0.1",
+    "manufacturer": "",
+    "model": "",
+    "sdkVersion": "",
+    "clientName": "zAudio",
+    "deviceName": ""
+   },
+   "serverVersion": "3.0.1",
+   "date": "2027-01-02",
+   "dayOfWeek": "Saturday",
+   "timeListening": 13,
+   "startTime": 0,
+   "currentTime": 13.5,
+   "startedAt": 1798869845326,
+   "updatedAt": 1798869845352
+  }
+ ]
+}

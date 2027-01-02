@@ -1,0 +1,451 @@
+{
+ "id": "5227ab77-4849-4afb-84e6-ca1594009578",
+ "name": "Commute",
+ "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+ "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+ "description": null,
+ "lastUpdate": 1798869725784,
+ "createdAt": 1798869725784,
+ "items": [
+  {
+   "libraryItemId": "453ea25f-ba98-471c-a629-070ea075cfeb",
+   "libraryItem": {
+    "id": "453ea25f-ba98-471c-a629-070ea075cfeb",
+    "ino": "6175672",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Ines Okafor/Orbit of Ash",
+    "relPath": "Ines Okafor/Orbit of Ash",
+    "isFile": false,
+    "mtimeMs": 1798869710149,
+    "ctimeMs": 1798869710149,
+    "birthtimeMs": 1798869709277,
+    "addedAt": 1798869723582,
+    "updatedAt": 1798869723582,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "1340eaa9-b84f-44ea-936f-7e3b4235b297",
+     "metadata": {
+      "title": "Orbit of Ash",
+      "subtitle": "A made-up book",
+      "authors": [
+       {
+        "id": "e6106f34-18c7-4f63-babf-9e67d504f74e",
+        "name": "Ines Okafor"
+       }
+      ],
+      "narrators": [
+       "Sol Vance"
+      ],
+      "series": [],
+      "genres": [
+       "Science Fiction"
+      ],
+      "publishedYear": "1996",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>Orbit of Ash is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false,
+      "titleIgnorePrefix": "Orbit of Ash",
+      "authorName": "Ines Okafor",
+      "authorNameLF": "Okafor, Ines",
+      "narratorName": "Sol Vance",
+      "seriesName": "",
+      "descriptionPlain": "Orbit of Ash is a made-up book.It has 1 file(s) & exists for tests."
+     },
+     "coverPath": "/audiobooks/Ines Okafor/Orbit of Ash/cover.jpg",
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 200.37,
+     "size": 1202694,
+     "libraryItemId": "453ea25f-ba98-471c-a629-070ea075cfeb",
+     "audioFiles": [
+      {
+       "index": 1,
+       "ino": "6175673",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 1202694,
+        "mtimeMs": 1798869710101,
+        "ctimeMs": 1798869710101,
+        "birthtimeMs": 1798869709309
+       },
+       "addedAt": 1798869723581,
+       "updatedAt": 1798869723581,
+       "trackNumFromMeta": null,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": 1,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "exclude": false,
+       "error": null,
+       "format": "MP2/3 (MPEG audio layer 2/3)",
+       "duration": 200.37,
+       "bitRate": 48000,
+       "language": null,
+       "codec": "mp3",
+       "timeBase": "1/14112000",
+       "channels": 1,
+       "channelLayout": "mono",
+       "chapters": [],
+       "embeddedCoverArt": null,
+       "metaTags": {
+        "tagEncoder": "Lavf62.3.100"
+       },
+       "mimeType": "audio/mpeg"
+      }
+     ],
+     "chapters": [
+      {
+       "id": 0,
+       "start": 0,
+       "end": 66.79,
+       "title": "Chapter 1"
+      },
+      {
+       "id": 1,
+       "start": 66.79,
+       "end": 133.58,
+       "title": "Chapter 2"
+      },
+      {
+       "id": 2,
+       "start": 133.58,
+       "end": 200.37,
+       "title": "Chapter 3"
+      }
+     ],
+     "ebookFile": null,
+     "tracks": [
+      {
+       "index": 1,
+       "ino": "6175673",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 1202694,
+        "mtimeMs": 1798869710101,
+        "ctimeMs": 1798869710101,
+        "birthtimeMs": 1798869709309
+       },
+       "addedAt": 1798869723581,
+       "updatedAt": 1798869723581,
+       "trackNumFromMeta": null,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": 1,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "exclude": false,
+       "error": null,
+       "format": "MP2/3 (MPEG audio layer 2/3)",
+       "duration": 200.37,
+       "bitRate": 48000,
+       "language": null,
+       "codec": "mp3",
+       "timeBase": "1/14112000",
+       "channels": 1,
+       "channelLayout": "mono",
+       "chapters": [],
+       "embeddedCoverArt": null,
+       "metaTags": {
+        "tagEncoder": "Lavf62.3.100"
+       },
+       "mimeType": "audio/mpeg",
+       "title": "part 01.mp3",
+       "startOffset": 0,
+       "contentUrl": "/api/items/453ea25f-ba98-471c-a629-070ea075cfeb/file/6175673"
+      }
+     ]
+    },
+    "numFiles": 3,
+    "size": 1209372,
+    "lastScan": 1798869723582,
+    "scanVersion": "3.0.1",
+    "libraryFiles": [
+     {
+      "ino": "6175673",
+      "metadata": {
+       "filename": "part 01.mp3",
+       "ext": ".mp3",
+       "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+       "relPath": "part 01.mp3",
+       "size": 1202694,
+       "mtimeMs": 1798869710101,
+       "ctimeMs": 1798869710101,
+       "birthtimeMs": 1798869709309
+      },
+      "isSupplementary": null,
+      "addedAt": 1798869719403,
+      "updatedAt": 1798869719403,
+      "fileType": "audio"
+     },
+     {
+      "ino": "6175675",
+      "metadata": {
+       "filename": "cover.jpg",
+       "ext": ".jpg",
+       "path": "/audiobooks/Ines Okafor/Orbit of Ash/cover.jpg",
+       "relPath": "cover.jpg",
+       "size": 6071,
+       "mtimeMs": 1798869710149,
+       "ctimeMs": 1798869710149,
+       "birthtimeMs": 1798869710149
+      },
+      "isSupplementary": null,
+      "addedAt": 1798869719403,
+      "updatedAt": 1798869719403,
+      "fileType": "image"
+     },
+     {
+      "ino": "6175674",
+      "metadata": {
+       "filename": "metadata.json",
+       "ext": ".json",
+       "path": "/audiobooks/Ines Okafor/Orbit of Ash/metadata.json",
+       "relPath": "metadata.json",
+       "size": 607,
+       "mtimeMs": 1798869710105,
+       "ctimeMs": 1798869710105,
+       "birthtimeMs": 1798869710105
+      },
+      "isSupplementary": null,
+      "addedAt": 1798869719403,
+      "updatedAt": 1798869719403,
+      "fileType": "metadata"
+     }
+    ]
+   }
+  },
+  {
+   "libraryItemId": "c05e2431-4862-4c9f-b7da-5d73819b7686",
+   "libraryItem": {
+    "id": "c05e2431-4862-4c9f-b7da-5d73819b7686",
+    "ino": "6175668",
+    "oldLibraryItemId": null,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+    "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+    "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness",
+    "relPath": "Tobias Renn/Inspector Quill/The Quiet Witness",
+    "isFile": false,
+    "mtimeMs": 1798869709277,
+    "ctimeMs": 1798869709277,
+    "birthtimeMs": 1798869709061,
+    "addedAt": 1798869724602,
+    "updatedAt": 1798869724602,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+     "id": "f409060c-6164-4512-b84b-09c7f003b0cb",
+     "metadata": {
+      "title": "The Quiet Witness",
+      "subtitle": null,
+      "authors": [
+       {
+        "id": "22f00764-43c8-472d-b625-e1758ea5d3cd",
+        "name": "Tobias Renn"
+       }
+      ],
+      "narrators": [
+       "Sol Vance",
+       "Ada Brook"
+      ],
+      "series": [
+       {
+        "id": "f169bfa6-d04f-4f1b-9595-e54e38a20187",
+        "name": "Inspector Quill",
+        "sequence": "2"
+       }
+      ],
+      "genres": [
+       "Mystery"
+      ],
+      "publishedYear": "1995",
+      "publishedDate": null,
+      "publisher": "Testing Press",
+      "description": "<p>The Quiet Witness is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+      "isbn": null,
+      "asin": null,
+      "language": "English",
+      "explicit": false,
+      "abridged": false,
+      "titleIgnorePrefix": "Quiet Witness, The",
+      "authorName": "Tobias Renn",
+      "authorNameLF": "Renn, Tobias",
+      "narratorName": "Sol Vance, Ada Brook",
+      "seriesName": "Inspector Quill #2",
+      "descriptionPlain": "The Quiet Witness is a made-up book.It has 1 file(s) & exists for tests."
+     },
+     "coverPath": null,
+     "tags": [
+      "seeded"
+     ],
+     "numTracks": 1,
+     "numAudioFiles": 1,
+     "numChapters": 3,
+     "duration": 45.37,
+     "size": 272631,
+     "libraryItemId": "c05e2431-4862-4c9f-b7da-5d73819b7686",
+     "audioFiles": [
+      {
+       "index": 1,
+       "ino": "6175669",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 272631,
+        "mtimeMs": 1798869709273,
+        "ctimeMs": 1798869709273,
+        "birthtimeMs": 1798869709097
+       },
+       "addedAt": 1798869724588,
+       "updatedAt": 1798869724588,
+       "trackNumFromMeta": null,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": 1,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "exclude": false,
+       "error": null,
+       "format": "MP2/3 (MPEG audio layer 2/3)",
+       "duration": 45.37,
+       "bitRate": 48000,
+       "language": null,
+       "codec": "mp3",
+       "timeBase": "1/14112000",
+       "channels": 1,
+       "channelLayout": "mono",
+       "chapters": [],
+       "embeddedCoverArt": null,
+       "metaTags": {
+        "tagEncoder": "Lavf62.3.100"
+       },
+       "mimeType": "audio/mpeg"
+      }
+     ],
+     "chapters": [
+      {
+       "id": 0,
+       "start": 0,
+       "end": 15.123333333333333,
+       "title": "Chapter 1"
+      },
+      {
+       "id": 1,
+       "start": 15.123333333333333,
+       "end": 30.246666666666666,
+       "title": "Chapter 2"
+      },
+      {
+       "id": 2,
+       "start": 30.246666666666666,
+       "end": 45.37,
+       "title": "Chapter 3"
+      }
+     ],
+     "ebookFile": null,
+     "tracks": [
+      {
+       "index": 1,
+       "ino": "6175669",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 272631,
+        "mtimeMs": 1798869709273,
+        "ctimeMs": 1798869709273,
+        "birthtimeMs": 1798869709097
+       },
+       "addedAt": 1798869724588,
+       "updatedAt": 1798869724588,
+       "trackNumFromMeta": null,
+       "discNumFromMeta": null,
+       "trackNumFromFilename": 1,
+       "discNumFromFilename": null,
+       "manuallyVerified": false,
+       "exclude": false,
+       "error": null,
+       "format": "MP2/3 (MPEG audio layer 2/3)",
+       "duration": 45.37,
+       "bitRate": 48000,
+       "language": null,
+       "codec": "mp3",
+       "timeBase": "1/14112000",
+       "channels": 1,
+       "channelLayout": "mono",
+       "chapters": [],
+       "embeddedCoverArt": null,
+       "metaTags": {
+        "tagEncoder": "Lavf62.3.100"
+       },
+       "mimeType": "audio/mpeg",
+       "title": "part 01.mp3",
+       "startOffset": 0,
+       "contentUrl": "/api/items/c05e2431-4862-4c9f-b7da-5d73819b7686/file/6175669"
+      }
+     ]
+    },
+    "numFiles": 2,
+    "size": 273310,
+    "lastScan": 1798869724602,
+    "scanVersion": "3.0.1",
+    "libraryFiles": [
+     {
+      "ino": "6175669",
+      "metadata": {
+       "filename": "part 01.mp3",
+       "ext": ".mp3",
+       "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness/part 01.mp3",
+       "relPath": "part 01.mp3",
+       "size": 272631,
+       "mtimeMs": 1798869709273,
+       "ctimeMs": 1798869709273,
+       "birthtimeMs": 1798869709097
+      },
+      "isSupplementary": null,
+      "addedAt": 1798869719405,
+      "updatedAt": 1798869719405,
+      "fileType": "audio"
+     },
+     {
+      "ino": "6175670",
+      "metadata": {
+       "filename": "metadata.json",
+       "ext": ".json",
+       "path": "/audiobooks/Tobias Renn/Inspector Quill/The Quiet Witness/metadata.json",
+       "relPath": "metadata.json",
+       "size": 679,
+       "mtimeMs": 1798869709277,
+       "ctimeMs": 1798869709277,
+       "birthtimeMs": 1798869709277
+      },
+      "isSupplementary": null,
+      "addedAt": 1798869719405,
+      "updatedAt": 1798869719405,
+      "fileType": "metadata"
+     }
+    ]
+   }
+  }
+ ]
+}
