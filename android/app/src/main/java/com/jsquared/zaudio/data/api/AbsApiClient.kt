@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import okio.buffer
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
@@ -912,6 +913,43 @@ class AbsApiClient(
         return httpMultipart("POST", "/api/upload", multipart)
     }
 
+    /**
+     * Uploads a book with its title, optional author and series, and one or more files
+     * (audio and an optional cover image), as the old app did. Files go in order: "0", "1", ...
+     */
+    suspend fun uploadBook(
+        libraryId: String,
+        folderId: String,
+        title: String,
+        author: String?,
+        series: String?,
+        files: List<File>,
+        onProgress: ((sent: Long, total: Long) -> Unit)? = null,
+    ): JsonElement {
+        require(files.isNotEmpty()) { "No files were chosen." }
+        val multipart = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("library", libraryId)
+            .addFormDataPart("folder", folderId)
+            .addFormDataPart("title", title)
+            .apply {
+                if (!author.isNullOrBlank()) addFormDataPart("author", author)
+                if (!series.isNullOrBlank()) addFormDataPart("series", series)
+            }
+        files.forEachIndexed { index, file ->
+            val body = file.asRequestBody("application/octet-stream".toMediaType())
+            multipart.addFormDataPart("$index", file.name, body)
+        }
+        val built: RequestBody = multipart.build()
+        val wrapped: RequestBody = if (onProgress != null) ProgressRequestBody(built, onProgress) else built
+        return httpMultipart("POST", "/api/upload", wrapped)
+    }
+
+    /** Asks the server to look for new files in a library's folders. */
+    suspend fun scanLibrary(libraryId: String) {
+        httpEmpty("POST", "/api/libraries/${encodePath(libraryId)}/scan", body = "{}")
+    }
+
     // ------------------------------------------------------------------ Downloads / URLs
 
     fun downloadItemUrl(itemId: String): String = buildUrl("/api/items/${encodePath(itemId)}/download")
@@ -932,7 +970,7 @@ class AbsApiClient(
 
     private fun bearer(token: String): String = if (token.startsWith("Bearer ", true)) token else "Bearer $token"
 
-    private suspend fun httpMultipart(method: String, path: String, multipart: MultipartBody): JsonElement {
+    private suspend fun httpMultipart(method: String, path: String, multipart: RequestBody): JsonElement {
         val request = Request.Builder()
             .url(buildUrl(path))
             .method(method, multipart)
@@ -1131,10 +1169,18 @@ private class ProgressRequestBody(
     override fun contentLength(): Long = delegate.contentLength()
     override fun writeTo(sink: okio.BufferedSink) {
         val total = contentLength()
-        // Stream through the delegate and report final progress. Okio 3 seals BufferedSink,
-        // so counting mid-stream would require buffering; this keeps uploads streamed.
-        delegate.writeTo(sink)
-        if (total > 0L) onProgress(total, total)
+        var sent = 0L
+        // Count the bytes as they leave for the network, so progress moves during the upload.
+        val counting = object : okio.ForwardingSink(sink) {
+            override fun write(source: okio.Buffer, byteCount: Long) {
+                super.write(source, byteCount)
+                sent += byteCount
+                onProgress(sent, total)
+            }
+        }
+        val buffered = counting.buffer()
+        delegate.writeTo(buffered)
+        buffered.flush()
     }
 }
 

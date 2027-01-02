@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Shows the last book you played, with play, pause and back.</string>
+    <string name="widget_empty">Play a book in zAudio to see it here.</string>
+    <string name="widget_untitled">Untitled book</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_back">Back</string>
+    <string name="widget_cover">Book cover</string>
+</resources>

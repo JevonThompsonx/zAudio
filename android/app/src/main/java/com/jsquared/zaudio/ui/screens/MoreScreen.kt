@@ -17,11 +17,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -43,12 +47,47 @@ import com.jsquared.zaudio.ui.components.PanelTone
 import com.jsquared.zaudio.ui.components.SectionHeader
 import com.jsquared.zaudio.ui.navigation.Route
 
+/** One link on the More tab. */
+internal data class MoreRow(
+    val title: String,
+    val icon: ImageVector,
+    val route: Route,
+)
+
+/** The More tab's groups, in order. Upload is listed only for a person with the upload right. */
+internal fun moreSections(canUpload: Boolean): List<Pair<String, List<MoreRow>>> = listOf(
+    "Library" to listOf(
+        MoreRow("Authors", Icons.Filled.Person, Route.Authors),
+        MoreRow("Collections", Icons.Filled.Collections, Route.Collections),
+        MoreRow("Playlists", Icons.AutoMirrored.Filled.QueueMusic, Route.Playlists),
+        MoreRow("Latest episodes", Icons.Filled.NewReleases, Route.LatestEpisodes),
+    ),
+    "Assistant" to listOf(
+        MoreRow("Assistant", Icons.Filled.AutoAwesome, Route.Assistant),
+        MoreRow("AI and zMedia servers", Icons.Filled.Hub, Route.AssistantServers),
+    ),
+    "Activity" to listOf(
+        MoreRow("Listening statistics", Icons.Filled.BarChart, Route.Stats),
+    ),
+    "Account" to buildList {
+        add(MoreRow("Accounts", Icons.Filled.ManageAccounts, Route.Accounts))
+        if (canUpload) add(MoreRow("Upload a book", Icons.Filled.CloudUpload, Route.Upload))
+    },
+    "App" to listOf(
+        MoreRow("Settings", Icons.Filled.Settings, Route.Settings),
+        MoreRow("Diagnostics logs", Icons.Filled.BugReport, Route.Logs),
+        MoreRow("About", Icons.Filled.Info, Route.About),
+    ),
+)
+
 /**
- * The More tab: account summary and grouped links to secondary screens.
+ * The More tab: the active server and grouped links to the secondary screens.
  */
 @Composable
 fun MoreScreen(container: AppContainer, onNavigate: (Route) -> Unit) {
     val authState by container.authRepository.authState.collectAsStateWithLifecycle()
+    val user by container.user.collectAsStateWithLifecycle()
+    val canUpload = user != null && container.canUpload()
 
     Column(
         modifier = Modifier
@@ -65,52 +104,15 @@ fun MoreScreen(container: AppContainer, onNavigate: (Route) -> Unit) {
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         )
 
-        AccountSummary(authState = authState, onClick = { onNavigate(Route.Servers) })
+        AccountSummary(authState = authState, onClick = { onNavigate(Route.Accounts) })
 
-        SectionHeader(title = "Library")
-        NavGroup(
-            rows = listOf(
-                NavRow("Authors", Icons.Filled.Person, Route.Authors),
-                NavRow("Collections", Icons.Filled.Collections, Route.Collections),
-                NavRow("Playlists", Icons.AutoMirrored.Filled.QueueMusic, Route.Playlists),
-            ),
-            onNavigate = onNavigate,
-        )
-
-        SectionHeader(title = "Activity")
-        NavGroup(
-            rows = listOf(
-                NavRow("Listening Stats", Icons.Filled.BarChart, Route.Stats),
-            ),
-            onNavigate = onNavigate,
-        )
-
-        SectionHeader(title = "Account")
-        NavGroup(
-            rows = listOf(
-                NavRow("Servers & Accounts", Icons.Filled.Dns, Route.Servers),
-            ),
-            onNavigate = onNavigate,
-        )
-
-        SectionHeader(title = "App")
-        NavGroup(
-            rows = listOf(
-                NavRow("Settings", Icons.Filled.Settings, Route.Settings),
-                NavRow("Diagnostics Logs", Icons.Filled.BugReport, Route.Logs),
-                NavRow("About", Icons.Filled.Info, Route.About),
-            ),
-            onNavigate = onNavigate,
-        )
+        moreSections(canUpload).forEach { (heading, rows) ->
+            SectionHeader(title = heading)
+            NavGroup(rows = rows, onNavigate = onNavigate)
+        }
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
-
-private data class NavRow(
-    val title: String,
-    val icon: ImageVector,
-    val route: Route,
-)
 
 @Composable
 private fun AccountSummary(authState: AuthState, onClick: () -> Unit) {
@@ -155,7 +157,7 @@ private fun AccountSummary(authState: AuthState, onClick: () -> Unit) {
 }
 
 @Composable
-private fun NavGroup(rows: List<NavRow>, onNavigate: (Route) -> Unit) {
+private fun NavGroup(rows: List<MoreRow>, onNavigate: (Route) -> Unit) {
     Panel(tone = PanelTone.QUIET) {
         rows.forEachIndexed { index, row ->
             if (index > 0) {

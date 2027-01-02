@@ -124,7 +124,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                         onChange = { on -> update { it.copy(pureBlack = on) } },
                     )
                     SwitchRow(
-                        title = "Dynamic color",
+                        title = "Dynamic color (Material You)",
                         subtitle = "Use colors from your wallpaper",
                         checked = settings.dynamicColor,
                         onChange = { on -> update { it.copy(dynamicColor = on) } },
@@ -194,9 +194,13 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                     )
                     SwitchRow(
                         title = "Auto-delete finished",
-                        subtitle = "Remove downloads once you finish them",
+                        subtitle = "Remove a download when you have heard it to the end",
                         checked = settings.autoDeleteFinished,
                         onChange = { on -> update { it.copy(autoDeleteFinished = on) } },
+                    )
+                    GroupedRow(
+                        title = "Where downloads are kept",
+                        subtitle = "This app's own storage on this phone",
                     )
                 }
 

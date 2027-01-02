@@ -24,6 +24,8 @@ class DiagnosticsBuffer(private val maxLines: Int = 500) {
         private val SENSITIVE_KV =
             Regex("""(?i)\b(password|apiToken|refreshToken|accessToken)\s*[:=]\s*([^\s,;]+)""")
         private val OIDC_CODE = Regex("""(?i)([?&]code=)[^&\s]+""")
+        private val QUERY_SECRET = Regex("""(?i)([?&](?:token|key|api[_-]?key|secret)=)[^&\s#]+""")
+        private val URL_USER_INFO = Regex("""(?i)(://)[^/\s:@]+:[^/\s@]+@""")
 
         fun redact(input: String): String {
             var out = input
@@ -33,6 +35,9 @@ class DiagnosticsBuffer(private val maxLines: Int = 500) {
                 "${match.groupValues[1]}=<redacted>"
             }
             out = out.replace(OIDC_CODE, "$1<redacted>")
+            // Track and image links carry the sign-in token in the query string.
+            out = out.replace(QUERY_SECRET, "$1<redacted>")
+            out = out.replace(URL_USER_INFO, "$1<redacted>@")
             return out
         }
     }

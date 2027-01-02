@@ -325,6 +325,7 @@ fun ErrorBanner(
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
+    retryLabel: String = "Retry",
 ) {
     Panel(modifier = modifier, tone = PanelTone.STOP) {
         Row(verticalAlignment = Alignment.Top) {
@@ -349,7 +350,7 @@ fun ErrorBanner(
                 )
                 if (onRetry != null) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    QuietButton(label = "Retry", onClick = onRetry, icon = Icons.Filled.Refresh)
+                    QuietButton(label = retryLabel, onClick = onRetry, icon = Icons.Filled.Refresh)
                 }
             }
             if (onDismiss != null) {

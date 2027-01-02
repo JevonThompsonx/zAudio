@@ -27,6 +27,7 @@ import com.jsquared.zaudio.playback.AbsPlaybackBridge
 import com.jsquared.zaudio.playback.PlaybackService
 import com.jsquared.zaudio.playback.PlayerController
 import com.jsquared.zaudio.security.SecretStore
+import com.jsquared.zaudio.widget.WidgetUpdater
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import java.util.UUID
@@ -105,9 +106,11 @@ class AppContainer(context: Context) {
     init {
         AbsApiClient.deviceId = installId(appContext)
         authRepository.load()
+        WidgetUpdater(appContext, playerController.uiState, scope).start()
         PlaybackService.bridge = playbackBridge
         PlaybackService.browserDelegate = playbackBridge
         scope.launch {
+            var wasSignedIn = false
             authRepository.authState
                 .map { (it as? AuthState.SignedIn)?.account?.id }
                 .distinctUntilChanged()
@@ -115,7 +118,12 @@ class AppContainer(context: Context) {
                     _libraries.value = emptyList()
                     _user.value = null
                     downloadManager.onAccountChanged()
-                    if (account != null) refreshUser()
+                    if (account != null) {
+                        refreshUser()
+                    } else if (wasSignedIn) {
+                        WidgetUpdater.clear(appContext)
+                    }
+                    wasSignedIn = account != null
                 }
         }
     }

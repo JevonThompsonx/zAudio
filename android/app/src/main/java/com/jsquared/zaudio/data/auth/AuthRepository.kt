@@ -130,10 +130,11 @@ class AuthRepository(
         name: String? = null,
         localUrl: String? = null,
         trustAllCerts: Boolean = false,
+        customHeaders: Map<String, String> = emptyMap(),
     ): Result<ServerAccount> {
         return runCatching {
             val normalized = normalizeBaseUrl(baseUrl)
-            val client = AbsApiClient(baseUrl = normalized, trustAllCerts = trustAllCerts)
+            val client = AbsApiClient(baseUrl = normalized, authHeaders = customHeaders, trustAllCerts = trustAllCerts)
             val response = client.login(username, password)
             val user = response.user ?: throw ApiException(-2, "The server did not return a user after sign-in.")
             val access = user.accessToken ?: user.token
@@ -148,6 +149,7 @@ class AuthRepository(
                 accessToken = access,
                 refreshToken = user.refreshToken,
                 trustAllCerts = trustAllCerts,
+                customHeaders = customHeaders,
             )
             addAccount(account)
             account
@@ -160,10 +162,11 @@ class AuthRepository(
         name: String? = null,
         localUrl: String? = null,
         trustAllCerts: Boolean = false,
+        customHeaders: Map<String, String> = emptyMap(),
     ): Result<ServerAccount> {
         return runCatching {
             val normalized = normalizeBaseUrl(baseUrl)
-            val client = AbsApiClient(baseUrl = normalized, trustAllCerts = trustAllCerts)
+            val client = AbsApiClient(baseUrl = normalized, authHeaders = customHeaders, trustAllCerts = trustAllCerts)
             val response = client.authorizeWithApiToken(token)
             val user = response.user ?: throw ApiException(-2, "The server did not accept that API token.")
             val access = user.accessToken ?: user.token ?: token
@@ -178,6 +181,7 @@ class AuthRepository(
                 refreshToken = user.refreshToken,
                 apiToken = token,
                 trustAllCerts = trustAllCerts,
+                customHeaders = customHeaders,
             )
             addAccount(account)
             account

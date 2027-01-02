@@ -167,6 +167,14 @@ class PlayerController private constructor(
 
     fun pause() = pausePlayback()
 
+    /** Runs [action] once the saved book is restored. The widget uses it after the app was killed. */
+    fun afterRestore(action: PlayerController.() -> Unit) {
+        scope.launch {
+            restoreJob?.join()
+            action()
+        }
+    }
+
     fun stop() {
         scope.launch {
             closeCurrent(PlaybackEventReason.CLOSE)

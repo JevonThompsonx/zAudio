@@ -59,6 +59,11 @@ import com.jsquared.zaudio.ui.screens.CollectionDetailScreen
 import com.jsquared.zaudio.ui.screens.CollectionsScreen
 import com.jsquared.zaudio.ui.screens.DownloadsScreen
 import com.jsquared.zaudio.ui.screens.HomeScreen
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.jsquared.zaudio.ui.components.ErrorBanner
+import com.jsquared.zaudio.ui.screens.AccountsScreen
+import com.jsquared.zaudio.ui.screens.UploadScreen
+import com.jsquared.zaudio.ui.screens.needsSignIn
 import com.jsquared.zaudio.ui.screens.AddToListSheet
 import com.jsquared.zaudio.ui.screens.ItemDetailScreen
 import com.jsquared.zaudio.ui.screens.item.ItemEditScreen
@@ -213,8 +218,21 @@ private fun SignedInShell(
         ) { innerPadding ->
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 val route = backStack.last()
-                saveableStateHolder.SaveableStateProvider(route.key) {
-                    RouteContent(route, container, navigator, onOpenPlayer = { showNowPlaying = true })
+                Column {
+                    // Not a wall: downloaded books still play while the server wants a new sign-in.
+                    if (signedIn.account.needsSignIn() && route != Route.Accounts) {
+                        ErrorBanner(
+                            message = "Your session on ${signedIn.account.name} ended.",
+                            modifier = Modifier.statusBarsPadding().padding(12.dp),
+                            onRetry = { navigator.push(Route.Accounts) },
+                            retryLabel = "Sign in again",
+                        )
+                    }
+                    Box(Modifier.weight(1f)) {
+                        saveableStateHolder.SaveableStateProvider(route.key) {
+                            RouteContent(route, container, navigator, onOpenPlayer = { showNowPlaying = true })
+                        }
+                    }
                 }
             }
         }
@@ -319,7 +337,9 @@ private fun RouteContent(
         )
         Route.Assistant -> AssistantRoute(container, back, openItem) { navigator.push(Route.AssistantServers) }
         Route.AssistantServers -> AssistantServersScreen(container.assistantSettings, container.phoneModel, back)
-        Route.LatestEpisodes, Route.Accounts, Route.Upload, is Route.FilteredLibrary -> Unit // wired with its screen
+        Route.LatestEpisodes, is Route.FilteredLibrary -> Unit // wired with its screen
+        Route.Accounts -> AccountsScreen(container = container, onBack = back, onAddAccount = { navigator.push(Route.Servers) })
+        Route.Upload -> UploadScreen(container = container, onBack = back)
         Route.Stats -> StatsScreen(container = container, onBack = back)
         Route.Servers -> LoginScreen(container = container, onBack = back)
         Route.Settings -> SettingsScreen(container = container, onBack = back)
