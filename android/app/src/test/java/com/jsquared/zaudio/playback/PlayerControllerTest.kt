@@ -369,6 +369,64 @@ class PlayerControllerTest {
         }
     }
 
+    @Test
+    fun seekRecordsTheHistoryPlaceWeJumpedFrom() = runTest {
+        val bridge = FakeBridge(log).apply { infos.putAll(books("A")) }
+        val engine = FakeEngine(log)
+        val controller = controllerFor(bridge, engine)
+        runCurrent()
+        controller.playItem("A", null)
+        runCurrent()
+
+        controller.seekTo(15_000L)
+        runCurrent()
+        controller.seekTo(25_000L)
+        runCurrent()
+
+        val jumps = bridge.history.filter { it.kind == PlayerController.HISTORY_SEEK }.map { it.positionMs }
+        assertEquals(listOf(0L, 15_000L), jumps)
+    }
+
+    @Test
+    fun retryLoadsTheFailedBookAgainAtTheSamePlace() = runTest {
+        val bridge = FakeBridge(log).apply { infos.putAll(books("A")) }
+        val engine = FakeEngine(log)
+        val controller = controllerFor(bridge, engine)
+        runCurrent()
+        controller.playItem("A", null)
+        runCurrent()
+        controller.seekTo(15_000L)
+        runCurrent()
+        engine.update { it.copy(connected = true, mediaIndex = 1, positionMs = 5_000L, errorMessage = "Stream stopped") }
+        runCurrent()
+        assertEquals("Stream stopped", controller.uiState.value.errorMessage)
+        val preparesBefore = engine.prepared.size
+
+        controller.retry()
+        runCurrent()
+
+        assertEquals(preparesBefore + 1, engine.prepared.size)
+        val again = engine.prepared.last()
+        assertEquals("A", again.itemId)
+        // Book position 15 s is file 2 at 5 s in a three-file book.
+        assertEquals(1, again.startIndex)
+        assertEquals(5_000L, again.startPositionMs)
+        assertTrue(again.autoplay)
+        assertNull(controller.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun equalizerPresetChoiceIsKeptInTheController() = runTest {
+        val bridge = FakeBridge(log)
+        val controller = controllerFor(bridge, FakeEngine(log))
+        runCurrent()
+
+        controller.setEqualizerPreset(1)
+        runCurrent()
+
+        assertEquals(1, controller.equalizerState().value.presetIndex)
+    }
+
     private fun TestScope.controllerFor(
         bridge: FakeBridge,
         engine: FakeEngine,
@@ -494,6 +552,7 @@ class PlayerControllerTest {
         val gates = mutableMapOf<String, CompletableDeferred<Unit>>()
         val prepares = CopyOnWriteArrayList<String>()
         val events = CopyOnWriteArrayList<PlaybackEvent>()
+        val history = CopyOnWriteArrayList<PlaybackHistoryEvent>()
         val snapshots = CopyOnWriteArrayList<PlaybackSnapshot>()
 
         @Volatile
@@ -527,7 +586,9 @@ class PlayerControllerTest {
 
         override suspend fun loadSnapshot(): PlaybackSnapshot? = snapshot
 
-        override suspend fun recordHistoryEvent(event: PlaybackHistoryEvent) = Unit
+        override suspend fun recordHistoryEvent(event: PlaybackHistoryEvent) {
+            history += event
+        }
 
         override suspend fun saveEqualizer(state: EqualizerState) = Unit
 

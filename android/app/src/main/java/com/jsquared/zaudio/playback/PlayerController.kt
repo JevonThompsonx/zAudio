@@ -191,6 +191,8 @@ class PlayerController private constructor(
             _uiState.update { it.copy(positionMs = positionMs.coerceAtLeast(0L)) }
             return
         }
+        // The history keeps the place we jump from, so that the person can jump back.
+        val fromMs = _uiState.value.positionMs
         val target = timeline.seek(positionMs)
         engine.seekTo(target.mediaIndex, target.positionInTrackMs)
         if (listenTracker.isRunning) listenTracker.resume(clock())
@@ -201,7 +203,7 @@ class PlayerController private constructor(
             )
         }
         sleepTimerController.updatePosition(target.globalPositionMs)
-        recordHistory(HISTORY_SEEK, target.globalPositionMs)
+        recordHistory(HISTORY_SEEK, fromMs)
         scope.launch {
             syncNow(PlaybackEventReason.SEEK, target.globalPositionMs)
             persistSnapshot()
@@ -271,6 +273,16 @@ class PlayerController private constructor(
 
     fun setEqualizerEnabled(enabled: Boolean) {
         equalizerController.setEnabled(enabled)
+        persistEqualizer()
+    }
+
+    fun setEqualizerBand(band: Int, levelMb: Float) {
+        equalizerController.setBandLevel(band, levelMb)
+        persistEqualizer()
+    }
+
+    fun setEqualizerPreset(index: Int) {
+        equalizerController.setPreset(index)
         persistEqualizer()
     }
 
@@ -346,6 +358,22 @@ class PlayerController private constructor(
     fun clearError() {
         dismissedEngineError = engine.state.value.errorMessage
         _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    /**
+     * Tries the failed playback again. Loads the item when nothing is loaded; otherwise loads the
+     * loaded book again at the place where it stopped.
+     */
+    fun retry() {
+        val state = _uiState.value
+        val itemId = state.itemId ?: return
+        _uiState.update { it.copy(errorMessage = null) }
+        val info = startInfo
+        if (info == null) {
+            playItem(itemId, state.episodeId, pendingSeekMs)
+        } else {
+            beginPlayback(info, state.positionMs)
+        }
     }
 
     fun release() {

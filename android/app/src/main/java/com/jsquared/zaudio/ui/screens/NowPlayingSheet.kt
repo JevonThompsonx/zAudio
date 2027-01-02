@@ -23,16 +23,20 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -44,6 +48,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -64,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +77,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +85,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
+import com.jsquared.zaudio.assistant.RecapRunner
+import com.jsquared.zaudio.assistant.canRecap
+import com.jsquared.zaudio.data.api.AbsDirectCalls
+import com.jsquared.zaudio.data.api.ServerBookmark
+import com.jsquared.zaudio.data.store.PlaybackHistoryRecord
+import com.jsquared.zaudio.playback.PlaybackHttp
 import com.jsquared.zaudio.playback.ChapterInfo
 import com.jsquared.zaudio.playback.formatDurationMs
 import com.jsquared.zaudio.playback.speedAdjustedRemainingMs
@@ -89,7 +102,23 @@ import com.jsquared.zaudio.ui.components.PanelTone
 import com.jsquared.zaudio.ui.theme.AppUiStyle
 import com.jsquared.zaudio.ui.theme.LocalAppUiStyle
 import com.jsquared.zaudio.ui.theme.LocalLiquidGlassPalette
+import com.jsquared.zaudio.ui.screens.player.BookmarkBook
+import com.jsquared.zaudio.ui.screens.player.BookmarksSheet
+import com.jsquared.zaudio.ui.screens.player.EqualizerSheet
+import com.jsquared.zaudio.ui.screens.player.HistorySheet
+import com.jsquared.zaudio.ui.screens.player.RecapDialog
+import com.jsquared.zaudio.ui.screens.player.SeekScope
+import com.jsquared.zaudio.ui.screens.player.SeekSpan
+import com.jsquared.zaudio.ui.screens.player.elapsedIn
+import com.jsquared.zaudio.ui.screens.player.jumpsFor
+import com.jsquared.zaudio.ui.screens.player.positionAtFraction
+import com.jsquared.zaudio.ui.screens.player.remainingIn
+import com.jsquared.zaudio.ui.screens.player.seekSpan
+import com.jsquared.zaudio.ui.screens.player.spanFraction
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val SPEED_PRESETS = listOf(0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f)
 private const val SPEED_MIN = 0.5f
@@ -97,13 +126,18 @@ private const val SPEED_MAX = 3.0f
 private const val SPEED_STEPS = 49 // 0.05 increments between 0.5x and 3.0x
 private val SLEEP_OPTIONS_MINUTES = listOf(15, 30, 45, 60)
 
-private enum class PlayerPanel { NONE, SPEED, SLEEP, CHAPTERS, QUEUE }
+private enum class PlayerPanel { NONE, SPEED, SLEEP, CHAPTERS, QUEUE, EQUALIZER, BOOKMARKS, HISTORY }
 
 /**
  * Full-screen player. Shown over the app; [onDismiss] hides it without stopping playback.
  */
 @Composable
-fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
+fun NowPlayingSheet(
+    container: AppContainer,
+    onDismiss: () -> Unit,
+    /** Set when the AI server or the phone can make a recap. Without it, no recap button is shown. */
+    recapRunner: RecapRunner? = null,
+) {
     val player = container.playerController
     val ui by player.uiState.collectAsStateWithLifecycle()
     val settings by container.settingsStore.settings.collectAsStateWithLifecycle()
@@ -113,7 +147,14 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
 
     var panel by remember { mutableStateOf(PlayerPanel.NONE) }
-    var showBookmark by remember { mutableStateOf(false) }
+    var chapterSlider by rememberSaveable { mutableStateOf(false) }
+    var recapAt by rememberSaveable { mutableStateOf<Long?>(null) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var jumps by remember { mutableStateOf<List<PlaybackHistoryRecord>?>(null) }
+    var historyError by remember { mutableStateOf<String?>(null) }
+    val itemId = ui.itemId
+    val bookBook = remember(itemId) { itemId?.let { BookmarkBook(it, directCalls(container)) } }
+    val equalizer by player.equalizerState().collectAsStateWithLifecycle()
 
     val background =
         if (uiStyle == AppUiStyle.LIQUID_GLASS) glass.backdropBase else MaterialTheme.colorScheme.surface
@@ -200,6 +241,12 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
                         }
                     }
 
+                    ui.errorMessage?.let { message ->
+                        Spacer(modifier = Modifier.height(12.dp))
+                        // footgun-ok: endless-retry - one tap on Retry, no loop
+                        PlaybackError(message = message, onRetry = { player.retry() })
+                    }
+
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
                         text = ui.title,
@@ -236,12 +283,27 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
+                    val inChapter = chapterSlider && ui.currentChapterIndex in ui.chapters.indices
+                    val span = seekSpan(
+                        scope = if (inChapter) SeekScope.CHAPTER else SeekScope.BOOK,
+                        durationMs = ui.durationMs,
+                        chapters = ui.chapters,
+                        chapterIndex = ui.currentChapterIndex,
+                    )
                     SeekBlock(
                         positionMs = ui.positionMs,
-                        durationMs = ui.durationMs,
+                        span = span,
                         speed = ui.speed,
                         onSeek = { positionMs -> player.seekTo(positionMs) },
                     )
+                    if (ui.chapters.isNotEmpty()) {
+                        TextButton(
+                            onClick = { chapterSlider = !chapterSlider },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        ) {
+                            Text(if (inChapter) "Slider: this chapter" else "Slider: whole book")
+                        }
+                    }
 
                     if (ui.chapters.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
@@ -305,47 +367,98 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(24.dp))
                     Panel(tone = PanelTone.QUIET) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                        ) {
-                            ActionButton(
-                                icon = Icons.Filled.Speed,
-                                label = "Speed",
-                                description = "Playback speed, currently ${formatSpeed(ui.speed)} times",
-                                onClick = { panel = PlayerPanel.SPEED },
-                                modifier = Modifier.weight(1f),
-                            )
-                            ActionButton(
-                                icon = Icons.Filled.Bedtime,
-                                label = "Sleep",
-                                description = "Sleep timer",
-                                onClick = { panel = PlayerPanel.SLEEP },
-                                modifier = Modifier.weight(1f),
-                            )
-                            ActionButton(
-                                icon = Icons.AutoMirrored.Filled.List,
-                                label = "Chapters",
-                                description = "Chapters",
-                                enabled = ui.chapters.isNotEmpty(),
-                                onClick = { panel = PlayerPanel.CHAPTERS },
-                                modifier = Modifier.weight(1f),
-                            )
-                            ActionButton(
-                                icon = Icons.Filled.BookmarkAdd,
-                                label = "Bookmark",
-                                description = "Add bookmark at current position",
-                                enabled = ui.itemId != null,
-                                onClick = { showBookmark = true },
-                                modifier = Modifier.weight(1f),
-                            )
-                            ActionButton(
-                                icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                label = "Queue",
-                                description = "Queue",
-                                onClick = { panel = PlayerPanel.QUEUE },
-                                modifier = Modifier.weight(1f),
-                            )
+                        Column {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                            ) {
+                                ActionButton(
+                                    icon = Icons.Filled.Speed,
+                                    label = "Speed",
+                                    description = "Playback speed, currently ${formatSpeed(ui.speed)} times",
+                                    onClick = { panel = PlayerPanel.SPEED },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ActionButton(
+                                    icon = Icons.Filled.Bedtime,
+                                    label = "Sleep",
+                                    description = "Sleep timer",
+                                    onClick = { panel = PlayerPanel.SLEEP },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ActionButton(
+                                    icon = Icons.AutoMirrored.Filled.List,
+                                    label = "Chapters",
+                                    description = "Chapters",
+                                    enabled = ui.chapters.isNotEmpty(),
+                                    onClick = { panel = PlayerPanel.CHAPTERS },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ActionButton(
+                                    icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                    label = "Queue",
+                                    description = "Queue",
+                                    onClick = { panel = PlayerPanel.QUEUE },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                            ) {
+                                ActionButton(
+                                    icon = Icons.Filled.BookmarkAdd,
+                                    label = "Bookmarks",
+                                    description = "Bookmarks",
+                                    enabled = bookBook != null,
+                                    onClick = {
+                                        panel = PlayerPanel.BOOKMARKS
+                                        bookBook?.let { book -> scope.launch { book.refresh() } }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ActionButton(
+                                    icon = Icons.Filled.Equalizer,
+                                    label = "Equalizer",
+                                    description = "Equalizer",
+                                    onClick = { panel = PlayerPanel.EQUALIZER },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ActionButton(
+                                    icon = Icons.Filled.History,
+                                    label = "History",
+                                    description = "History: places you jumped from",
+                                    enabled = itemId != null,
+                                    onClick = {
+                                        jumps = null
+                                        historyError = null
+                                        panel = PlayerPanel.HISTORY
+                                        scope.launch {
+                                            try {
+                                                jumps = withContext(Dispatchers.IO) {
+                                                    jumpsFor(container.cacheStore.getPlaybackEvents(), itemId ?: "", null)
+                                                }
+                                            } catch (error: CancellationException) {
+                                                throw error
+                                            } catch (error: Exception) {
+                                                historyError = "Could not read the history: ${error.message ?: "unknown error"}"
+                                                jumps = emptyList()
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (recapRunner != null && canRecap(recapRunner.reader)) {
+                                    ActionButton(
+                                        icon = Icons.Filled.AutoAwesome,
+                                        label = "Recap",
+                                        description = "What just happened?",
+                                        enabled = itemId != null,
+                                        onClick = { recapAt = ui.positionMs },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -403,30 +516,82 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
                 onPlay = { index -> player.playQueueIndex(index) },
                 onRemove = { index -> player.removeFromQueue(index) },
                 onMove = { from, to -> player.moveQueueEntry(from, to) },
-                onClear = { player.clearQueue() },
+                onClear = { confirmClear = true },
             )
+        }
+        PlayerPanel.EQUALIZER -> ModalBottomSheet(onDismissRequest = { panel = PlayerPanel.NONE }) {
+            EqualizerSheet(
+                state = equalizer,
+                audioSessionId = ui.audioSessionId,
+                onEnabledChange = { enabled -> player.setEqualizerEnabled(enabled) },
+                onPreset = { index -> player.setEqualizerPreset(index) },
+                onBand = { band, levelMb -> player.setEqualizerBand(band, levelMb) },
+            )
+        }
+        PlayerPanel.BOOKMARKS -> ModalBottomSheet(onDismissRequest = { panel = PlayerPanel.NONE }) {
+            bookBook?.let { book ->
+                BookmarksPanel(
+                    book = book,
+                    chapterTitle = currentChapter?.title,
+                    positionMs = ui.positionMs,
+                    onSeek = { mark ->
+                        player.seekTo((mark.timeSec * 1000).toLong())
+                        panel = PlayerPanel.NONE
+                    },
+                )
+            }
+        }
+        PlayerPanel.HISTORY -> ModalBottomSheet(onDismissRequest = { panel = PlayerPanel.NONE }) {
+            HistorySheet(
+                jumps = jumps,
+                onGoBack = { positionMs ->
+                    player.seekTo(positionMs)
+                    panel = PlayerPanel.NONE
+                },
+            )
+            historyError?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+            }
         }
     }
 
-    if (showBookmark) {
-        BookmarkDialog(
-            positionMs = ui.positionMs,
-            onDismiss = { showBookmark = false },
-            onSave = { name ->
-                val itemId = ui.itemId
-                val timeSec = ui.positionMs / 1000L
-                if (itemId != null) {
-                    scope.launch {
-                        try {
-                            container.apiClient().createBookmark(itemId, timeSec, name)
-                            showBookmark = false
-                            snackbar.showSnackbar("Bookmark added")
-                        } catch (error: Exception) {
-                            snackbar.showSnackbar(error.message ?: "Could not add bookmark")
-                        }
-                    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Clear the queue?") },
+            text = { Text("The queue is emptied. The book that plays now stops.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmClear = false
+                        player.clearQueue()
+                    },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
+                    Text("Clear")
                 }
             },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
+    val recapPosition = recapAt
+    if (recapRunner != null && recapPosition != null && itemId != null) {
+        RecapDialog(
+            runner = recapRunner,
+            itemId = itemId,
+            episodeId = ui.episodeId,
+            positionMs = recapPosition,
+            onDismiss = { recapAt = null },
         )
     }
 }
@@ -434,24 +599,22 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
 @Composable
 private fun SeekBlock(
     positionMs: Long,
-    durationMs: Long,
+    span: SeekSpan,
     speed: Float,
     onSeek: (Long) -> Unit,
 ) {
     var scrubFraction by remember { mutableStateOf<Float?>(null) }
-    val displayed = scrubFraction?.let { (it * durationMs).toLong() } ?: positionMs
-    val fraction = if (durationMs > 0L) (displayed.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    val remaining = speedAdjustedRemainingMs(displayed, durationMs, speed)
+    val displayed = scrubFraction?.let { positionAtFraction(span, it) } ?: positionMs
     val numeric = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
 
     Slider(
-        value = fraction,
+        value = spanFraction(span, displayed),
         onValueChange = { scrubFraction = it },
         onValueChangeFinished = {
-            scrubFraction?.let { onSeek((it * durationMs).toLong()) }
+            scrubFraction?.let { onSeek(positionAtFraction(span, it)) }
             scrubFraction = null
         },
-        enabled = durationMs > 0L,
+        enabled = span.known,
         modifier = Modifier.fillMaxWidth(),
     )
     Row(
@@ -459,12 +622,12 @@ private fun SeekBlock(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = formatDurationMs(displayed),
+            text = formatDurationMs(elapsedIn(span, displayed)),
             style = numeric,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = if (durationMs > 0L) "-${formatDurationMs(remaining)}" else "--:--",
+            text = if (span.known) "-${formatDurationMs(remainingIn(span, displayed, speed))}" else "--:--",
             style = numeric,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -689,8 +852,9 @@ private fun ChaptersSheet(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-            itemsIndexed(chapters) { index, chapter ->
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceAtLeast(0))
+        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+            itemsIndexed(chapters, key = { index, chapter -> "$index-${chapter.id}" }) { index, chapter ->
                 val active = index == currentIndex
                 ListItem(
                     headlineContent = {
@@ -705,6 +869,7 @@ private fun ChaptersSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                        .semantics { selected = active }
                         .clickable(role = Role.Button) { onJump(index) },
                 )
             }
@@ -811,45 +976,62 @@ private fun QueueSheet(
 }
 
 @Composable
-private fun BookmarkDialog(
+private fun BookmarksPanel(
+    book: BookmarkBook,
+    chapterTitle: String?,
     positionMs: Long,
-    onDismiss: () -> Unit,
-    onSave: (String) -> Unit,
+    onSeek: (ServerBookmark) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    val position = formatDurationMs(positionMs)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Add bookmark") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "At $position",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "Bookmark name",
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSave(name.trim().ifBlank { "Bookmark at $position" }) },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-            ) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
-                Text("Cancel")
-            }
-        },
+    val state by book.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    BookmarksSheet(
+        state = state,
+        chapterTitle = chapterTitle,
+        positionMs = positionMs,
+        onAdd = { name -> scope.launch { book.add(name, positionMs / 1000.0) } },
+        onSeek = onSeek,
+        onRename = { mark, name -> scope.launch { book.rename(mark, name) } },
+        onRemove = { mark -> scope.launch { book.remove(mark) } },
+        onReload = { scope.launch { book.refresh() } },
     )
 }
+
+@Composable
+private fun PlaybackError(message: String, onRetry: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Playback problem",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(
+                onClick = onRetry,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text("Retry")
+            }
+        }
+    }
+}
+
+/** The server calls for bookmarks, made with the account that is signed in now. */
+private fun directCalls(container: AppContainer): AbsDirectCalls = AbsDirectCalls(
+    baseUrl = { container.authRepository.activeBaseUrl() },
+    headers = { container.authRepository.authHeaders() },
+    http = PlaybackHttp.client(),
+)
 
 private fun formatSpeed(speed: Float): String {
     val text = String.format(java.util.Locale.US, "%.2f", speed)
