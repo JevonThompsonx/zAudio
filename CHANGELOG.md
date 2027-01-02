@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [v0.3.1] - 2027-01-02
+
+### Fixed
+
+- sign-in no longer fails when Audiobookshelf returns fractional seconds in
+  media progress, item durations, chapter positions, or playback sessions
+
 ## [v0.2.2] - 2027-01-01
 
 ### Security

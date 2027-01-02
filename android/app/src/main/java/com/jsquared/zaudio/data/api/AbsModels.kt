@@ -1,8 +1,17 @@
 package com.jsquared.zaudio.data.api
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 
 // ---------------------------------------------------------------------------
 // Auth / session payloads
@@ -91,7 +100,7 @@ data class AbsLibraryItem(
     val path: String? = null,
     val relPath: String? = null,
     val isFile: Boolean? = null,
-    val size: Int? = null,
+    val size: Long? = null,
     val numEpisodesIncomplete: Int? = null,
     val sequence: String? = null,
     val seriesSequence: String? = null,
@@ -133,6 +142,7 @@ data class AbsMedia(
     val publishedYear: String? = null,
     val language: String? = null,
     val isPodcast: Boolean? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val numEpisodes: Int? = null,
     val episodes: List<AbsPodcastEpisode> = emptyList(),
@@ -170,14 +180,17 @@ data class AbsPodcastEpisode(
     val pubDate: String? = null,
     val audioTrack: AbsAudioTrack? = null,
     val chapters: List<AbsChapter> = emptyList(),
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
-    val size: Int? = null,
+    val size: Long? = null,
 )
 
 @Serializable
 data class AbsChapter(
     val id: Int? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val start: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val end: Long? = null,
     val title: String? = null,
 )
@@ -185,7 +198,9 @@ data class AbsChapter(
 @Serializable
 data class AbsAudioTrack(
     val index: Int? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val startOffset: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val title: String? = null,
     val contentUrl: String? = null,
@@ -214,8 +229,10 @@ data class AbsMediaProgress(
     val id: String? = null,
     val libraryItemId: String? = null,
     val episodeId: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val progress: Double? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
     val isFinished: Boolean? = null,
     val hideFromContinueListening: Boolean? = null,
@@ -225,6 +242,7 @@ data class AbsMediaProgress(
 data class AbsBookmark(
     val libraryItemId: String? = null,
     val title: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val time: Long? = null,
     val createdAt: Long? = null,
 )
@@ -321,6 +339,7 @@ data class AbsSearchBookResult(
     val genres: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
     val language: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val matchConfidence: Double? = null,
 )
@@ -363,9 +382,13 @@ data class AbsPlaybackSession(
     val mediaType: String? = null,
     val displayTitle: String? = null,
     val displayAuthor: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val timeListening: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val startTime: Long? = null,
     val startedAt: Long? = null,
     val updatedAt: Long? = null,
@@ -375,7 +398,9 @@ data class AbsPlaybackSession(
 @Serializable
 data class AbsPlaybackAudioTrack(
     val index: Int? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val startOffset: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val title: String? = null,
     val contentUrl: String? = null,
@@ -383,8 +408,11 @@ data class AbsPlaybackAudioTrack(
 
 @Serializable
 data class SyncSessionRequest(
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val timeListened: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
 )
 
@@ -393,19 +421,24 @@ data class LocalSessionSyncRequest(
     val id: String? = null,
     val libraryItemId: String? = null,
     val episodeId: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val timeListened: Long? = null,
 )
 
 @Serializable
 data class ProgressPatchRequest(
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     val isFinished: Boolean? = null,
 )
 
 @Serializable
 data class BookmarkRequest(
+    @Serializable(with = LenientSecondsSerializer::class)
     val time: Long? = null,
     val title: String? = null,
 )
@@ -419,14 +452,18 @@ data class AbsListeningSession(
     val id: String? = null,
     val libraryItemId: String? = null,
     val episodeId: String? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val currentTime: Long? = null,
+    @Serializable(with = LenientSecondsSerializer::class)
     val timeListening: Long? = null,
     val startedAt: Long? = null,
 )
 
 @Serializable
 data class AbsListeningStats(
+    @Serializable(with = LenientSecondsSerializer::class)
     val totalTime: Long? = null,
 )
 
@@ -441,6 +478,31 @@ data class ListeningSessionsResponse(
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Reads whole-second fields that Audiobookshelf may return as fractional seconds. */
+object LenientSecondsSerializer : KSerializer<Long> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("LenientSeconds", PrimitiveKind.LONG)
+
+    override fun deserialize(decoder: Decoder): Long {
+        if (decoder !is JsonDecoder) return decoder.decodeLong()
+        val element = decoder.decodeJsonElement()
+        val primitive =
+            element as? JsonPrimitive
+                ?: throw SerializationException("Expected a numeric seconds value, got $element")
+        val raw = primitive.content
+        return raw.toLongOrNull()
+            ?: raw.toDoubleOrNull()?.toLong()
+            ?: throw SerializationException("Invalid seconds value: $raw")
+    }
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Long,
+    ) {
+        encoder.encodeLong(value)
+    }
+}
 
 /** Normalizes a server address: trims, adds a scheme when missing, strips trailing slashes. */
 fun normalizeBaseUrl(raw: String): String {
