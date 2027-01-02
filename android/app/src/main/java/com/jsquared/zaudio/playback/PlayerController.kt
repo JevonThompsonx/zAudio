@@ -295,6 +295,14 @@ class PlayerController private constructor(
         loadQueueEntry(entry)
     }
 
+    /** Makes [entries] the whole queue and starts the first one. */
+    fun playAll(entries: List<QueueEntry>) {
+        val first = entries.firstOrNull() ?: return
+        queueModel.restore(entries.distinctBy { it.itemId to it.episodeId }, 0)
+        publishQueue()
+        loadQueueEntry(first)
+    }
+
     fun addToQueue(entry: QueueEntry) {
         queueModel.add(entry)
         publishQueue()

@@ -53,6 +53,22 @@ class PlayerControllerTest {
     }
 
     @Test
+    fun playAllMakesTheListTheQueueAndStartsTheFirst() = runTest {
+        val bridge = FakeBridge(log).apply { infos.putAll(books("A", "B", "C", "D")) }
+        val controller = controllerFor(bridge, FakeEngine(log))
+        runCurrent()
+        controller.playItem("A", null)
+        runCurrent()
+
+        controller.playAll(listOf(entry("C"), entry("B"), entry("D")))
+        runCurrent()
+
+        assertEquals(listOf("C", "B", "D"), controller.uiState.value.queue.map { it.itemId })
+        assertEquals(0, controller.uiState.value.queueIndex)
+        assertEquals("C", controller.uiState.value.itemId)
+    }
+
+    @Test
     fun playAfterRestoreKeepsQueuePositionAndSpeed() = runTest {
         val bridge = FakeBridge(log).apply {
             infos.putAll(books("A", "B"))

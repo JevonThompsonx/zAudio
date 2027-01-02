@@ -32,7 +32,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -120,7 +122,14 @@ private fun SignedInShell(
     playerState: PlayerUiState,
 ) {
     val accountId = signedIn.account.id
-    val backStack = remember { mutableStateListOf<Route>(Route.Home) }
+    val settings by container.settingsStore.settings.collectAsStateWithLifecycle()
+    val backStack = rememberSaveable(
+        accountId,
+        saver = Saver<SnapshotStateList<Route>, String>(
+            save = { Route.save(it) },
+            restore = { Route.restore(it).toMutableStateList() },
+        ),
+    ) { mutableStateListOf(Route.Home) }
     val navigator = remember(backStack) { AppNavigator(backStack) }
     val saveableStateHolder = rememberSaveableStateHolder()
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
@@ -176,6 +185,7 @@ private fun SignedInShell(
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             authHeaders = authHeaders,
+                            skipBackSeconds = settings.skipBackSeconds,
                             isPlaying = playerState.isPlaying,
                             isBuffering = playerState.isBuffering,
                             progress = playerProgress(playerState),
@@ -252,6 +262,7 @@ private fun RouteContent(
             authorName = route.name,
             onBack = back,
             onOpenItem = openItem,
+            onOpenSeries = openSeries,
         )
         is Route.SeriesDetail -> SeriesDetailScreen(
             container = container,
