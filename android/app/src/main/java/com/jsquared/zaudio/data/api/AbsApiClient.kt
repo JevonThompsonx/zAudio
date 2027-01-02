@@ -384,6 +384,13 @@ class AbsApiClient(
         return decode(text)
     }
 
+    /** Saved progress of one item or episode. The server answers 404 when there is none. */
+    suspend fun getProgress(itemId: String, episodeId: String?): AbsMediaProgress {
+        val path = if (episodeId == null) "/api/me/progress/$itemId" else "/api/me/progress/$itemId/$episodeId"
+        val text = http("GET", path)
+        return decode(text)
+    }
+
     suspend fun updateProgress(
         itemId: String,
         episodeId: String?,

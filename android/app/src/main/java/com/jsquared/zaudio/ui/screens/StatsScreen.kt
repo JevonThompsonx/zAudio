@@ -79,7 +79,7 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
         } catch (failure: Exception) {
             error = failure.message ?: "Could not load listening stats"
         }
-        unsynced = container.cacheStore.getUnsyncedSessions()
+        unsynced = container.unsyncedSessions()
         loading = false
     }
 
@@ -189,7 +189,7 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
                                     } catch (failure: Exception) {
                                         syncMessage = failure.message ?: "Sync failed."
                                     }
-                                    unsynced = container.cacheStore.getUnsyncedSessions()
+                                    unsynced = container.unsyncedSessions()
                                     syncing = false
                                 }
                             },

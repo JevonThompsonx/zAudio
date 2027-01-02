@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -397,10 +398,12 @@ fun NowPlayingSheet(container: AppContainer, onDismiss: () -> Unit) {
         }
         PlayerPanel.QUEUE -> ModalBottomSheet(onDismissRequest = { panel = PlayerPanel.NONE }) {
             QueueSheet(
-                tracks = ui.queue,
+                entries = ui.queue,
                 currentIndex = ui.queueIndex,
                 onPlay = { index -> player.playQueueIndex(index) },
                 onRemove = { index -> player.removeFromQueue(index) },
+                onMove = { from, to -> player.moveQueueEntry(from, to) },
+                onClear = { player.clearQueue() },
             )
         }
     }
@@ -711,19 +714,29 @@ private fun ChaptersSheet(
 
 @Composable
 private fun QueueSheet(
-    tracks: List<com.jsquared.zaudio.playback.QueueTrack>,
+    entries: List<com.jsquared.zaudio.playback.QueueEntry>,
     currentIndex: Int,
     onPlay: (Int) -> Unit,
     onRemove: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onClear: () -> Unit,
 ) {
     Column(modifier = Modifier.padding(bottom = 24.dp)) {
-        Text(
-            text = "Queue",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        if (tracks.isEmpty()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Queue",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onClear, enabled = entries.isNotEmpty()) {
+                Text("Clear")
+            }
+        }
+        if (entries.isEmpty()) {
             Text(
                 text = "The queue is empty.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -732,26 +745,58 @@ private fun QueueSheet(
             )
         } else {
             LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-                itemsIndexed(tracks) { index, track ->
+                itemsIndexed(entries, key = { index, entry -> "$index-${entry.itemId}-${entry.episodeId}" }) { index, entry ->
                     val active = index == currentIndex
                     ListItem(
                         headlineContent = {
                             Text(
-                                text = track.title,
+                                text = entry.title,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
                         supportingContent = {
-                            Text(if (active) "Now playing" else formatDurationMs(track.durationMs))
+                            Text(
+                                text = listOfNotNull(
+                                    entry.author.takeIf { it.isNotBlank() },
+                                    if (active) "Now playing" else entry.durationMs.takeIf { it > 0L }?.let(::formatDurationMs),
+                                ).joinToString(" · "),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         },
                         trailingContent = {
-                            IconButton(onClick = { onRemove(index) }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = "Remove ${track.title} from queue",
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { onMove(index, index - 1) },
+                                    enabled = index > 0,
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.KeyboardArrowUp,
+                                        contentDescription = "Move ${entry.title} up",
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onMove(index, index + 1) },
+                                    enabled = index < entries.lastIndex,
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = "Move ${entry.title} down",
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onRemove(index) },
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = "Remove ${entry.title} from queue",
+                                    )
+                                }
                             }
                         },
                         modifier = Modifier

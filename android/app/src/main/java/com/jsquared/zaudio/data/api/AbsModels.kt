@@ -236,6 +236,8 @@ data class AbsMediaProgress(
     val currentTime: Long? = null,
     val isFinished: Boolean? = null,
     val hideFromContinueListening: Boolean? = null,
+    val lastUpdate: Long? = null,
+    val finishedAt: Long? = null,
 )
 
 @Serializable
@@ -382,6 +384,7 @@ data class AbsPlaybackSession(
     val mediaType: String? = null,
     val displayTitle: String? = null,
     val displayAuthor: String? = null,
+    val chapters: List<AbsChapter> = emptyList(),
     @Serializable(with = LenientSecondsSerializer::class)
     val duration: Long? = null,
     @Serializable(with = LenientSecondsSerializer::class)

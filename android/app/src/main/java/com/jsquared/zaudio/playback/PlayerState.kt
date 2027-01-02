@@ -1,8 +1,8 @@
 package com.jsquared.zaudio.playback
 
-/**
- * A chapter of an item or episode: the chapter covers [startMs]..[endMs).
- */
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ChapterInfo(
     val id: Int,
     val title: String,
@@ -10,11 +10,7 @@ data class ChapterInfo(
     val endMs: Long,
 )
 
-/**
- * One playable track of a queue entry. `startOffsetMs` is the offset of the
- * track inside the global timeline of the item; tracks of a multi-track
- * audiobook are concatenated on top of each other.
- */
+@Serializable
 data class QueueTrack(
     val itemId: String,
     val episodeId: String? = null,
@@ -29,10 +25,20 @@ data class QueueTrack(
     val mimeType: String? = null,
 )
 
-/**
- * Everything the data layer needs to prepare a playback: the queue tracks,
- * the chapter list and the initial position.
- */
+/** The URI the player reads: a downloaded file when there is one, otherwise the stream. */
+fun QueueTrack.playbackUri(): String = localPath?.let { java.io.File(it).toURI().toString() } ?: streamUrl
+
+@Serializable
+data class QueueEntry(
+    val itemId: String,
+    val episodeId: String? = null,
+    val title: String,
+    val author: String,
+    val coverUrl: String? = null,
+    val durationMs: Long = 0L,
+)
+
+@Serializable
 data class PlaybackStartInfo(
     val sessionId: String?,
     val itemId: String,
@@ -45,11 +51,26 @@ data class PlaybackStartInfo(
     val initialPositionMs: Long,
     val durationMs: Long,
     val isOffline: Boolean,
+    val coverBytes: ByteArray? = null,
 )
 
-/**
- * State of the sleep timer.
- */
+@Serializable
+data class PlaybackSnapshot(
+    val entry: QueueEntry,
+    val sessionId: String? = null,
+    val tracks: List<QueueTrack> = emptyList(),
+    val chapters: List<ChapterInfo> = emptyList(),
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val speed: Float = 1.0f,
+    val isOffline: Boolean = false,
+    val queue: List<QueueEntry> = emptyList(),
+    val queueIndex: Int = 0,
+    val savedAtMs: Long = 0L,
+    /** Server account the snapshot belongs to. Null in files written before accounts were stored. */
+    val accountId: String? = null,
+)
+
 data class SleepTimerState(
     val active: Boolean = false,
     val endOfChapter: Boolean = false,
@@ -58,12 +79,10 @@ data class SleepTimerState(
     val fadeOutEnabled: Boolean = true,
 )
 
-/**
- * Snapshot of the player UI state, published by [PlayerController].
- */
 data class PlayerUiState(
     val isConnected: Boolean = false,
     val isPlaying: Boolean = false,
+    val playWhenReady: Boolean = false,
     val isBuffering: Boolean = false,
     val itemId: String? = null,
     val episodeId: String? = null,
@@ -76,7 +95,7 @@ data class PlayerUiState(
     val speed: Float = 1.0f,
     val chapters: List<ChapterInfo> = emptyList(),
     val currentChapterIndex: Int = -1,
-    val queue: List<QueueTrack> = emptyList(),
+    val queue: List<QueueEntry> = emptyList(),
     val queueIndex: Int = 0,
     val isOffline: Boolean = false,
     val errorMessage: String? = null,
@@ -84,11 +103,109 @@ data class PlayerUiState(
     val sleepTimer: SleepTimerState = SleepTimerState(),
 )
 
-/**
- * Index of the chapter that contains [positionMs]. Returns -1 for an empty
- * chapter list or for a position before the first chapter. A position at or
- * past the end of the last chapter stays on the last chapter.
- */
+enum class PlaybackEventReason {
+    PLAY,
+    PAUSE,
+    SEEK,
+    PERIODIC,
+    CLOSE,
+    SWITCH,
+    END,
+    ERROR,
+}
+
+@Serializable
+data class PlaybackEvent(
+    val eventId: String,
+    val sessionId: String?,
+    val itemId: String,
+    val episodeId: String? = null,
+    val positionMs: Long,
+    val listenedMs: Long,
+    val durationMs: Long,
+    val reason: PlaybackEventReason,
+    val close: Boolean = false,
+    val markFinished: Boolean = false,
+    val occurredAtMs: Long,
+)
+
+data class PlaybackEventResult(
+    val sent: Boolean,
+    val sessionId: String?,
+    val errorMessage: String? = null,
+)
+
+@Serializable
+data class PlaybackHistoryEvent(
+    val id: String,
+    val itemId: String,
+    val episodeId: String? = null,
+    val kind: String,
+    val positionMs: Long,
+    val listenedMs: Long = 0L,
+    val atMs: Long,
+)
+
+data class PlaybackSettings(
+    val skipBackSeconds: Int = 10,
+    val skipForwardSeconds: Int = 30,
+    val defaultSpeed: Float = 1.0f,
+    val shakeToAdd: Boolean = false,
+    val sleepFadeOut: Boolean = true,
+)
+
+data class BrowseNode(
+    val mediaId: String,
+    val title: String,
+    val subtitle: String? = null,
+    val itemId: String? = null,
+    val episodeId: String? = null,
+    val coverUrl: String? = null,
+    val playable: Boolean = false,
+    val browsable: Boolean = false,
+    val groupTitle: String? = null,
+)
+
+interface PlaybackBridge {
+    suspend fun preparePlayback(itemId: String, episodeId: String?): Result<PlaybackStartInfo>
+
+    suspend fun reportPlaybackEvent(event: PlaybackEvent): PlaybackEventResult
+
+    suspend fun saveSnapshot(snapshot: PlaybackSnapshot)
+
+    suspend fun loadSnapshot(): PlaybackSnapshot?
+
+    suspend fun recordHistoryEvent(event: PlaybackHistoryEvent)
+
+    suspend fun saveEqualizer(state: EqualizerState)
+
+    suspend fun loadEqualizer(): EqualizerState?
+
+    suspend fun flushPendingEvents(): Int
+
+    fun playbackSettings(): PlaybackSettings
+}
+
+interface PlaybackBrowser {
+    suspend fun children(parentId: String, page: Int = 0, pageSize: Int = 80): List<BrowseNode>
+
+    suspend fun search(query: String): List<BrowseNode>
+
+    /** The node for a media id, or null when the server and the downloads do not know it. */
+    suspend fun describe(mediaId: String): BrowseNode?
+}
+
+object PlaybackSessionHeaders {
+    @Volatile
+    var headers: Map<String, String> = emptyMap()
+
+    @Volatile
+    var host: String? = null
+
+    @Volatile
+    var trustAllCertificates: Boolean = false
+}
+
 fun findChapterIndex(chapters: List<ChapterInfo>, positionMs: Long): Int {
     if (chapters.isEmpty()) return -1
     for ((index, chapter) in chapters.withIndex()) {
@@ -98,10 +215,6 @@ fun findChapterIndex(chapters: List<ChapterInfo>, positionMs: Long): Int {
     return -1
 }
 
-/**
- * Formats a duration in milliseconds as `mm:ss`, or `h:mm:ss` when the
- * duration has hours.
- */
 fun formatDurationMs(ms: Long): String {
     if (ms <= 0L) return "0:00"
     val totalSeconds = ms / 1000L
@@ -115,53 +228,9 @@ fun formatDurationMs(ms: Long): String {
     }
 }
 
-/**
- * Remaining milliseconds of a duration when it is played at [speed].
- * The remaining playback time is divided by the speed, so at 1.5x the
- * remaining wall-clock time is 2/3 of the remaining playback time.
- */
 fun speedAdjustedRemainingMs(positionMs: Long, durationMs: Long, speed: Float): Long {
     if (durationMs <= 0L || positionMs >= durationMs) return 0L
     val remaining = durationMs - positionMs
     val effectiveSpeed = if (speed > 0f) speed else 1f
     return (remaining / effectiveSpeed).toLong()
-}
-
-/**
- * Data access boundary to the data layer. The playback package never talks
- * to the data package directly; the data layer implements this interface.
- */
-interface PlaybackBridge {
-    suspend fun authHeaders(): Map<String, String>
-
-    suspend fun preparePlayback(itemId: String, episodeId: String?): Result<PlaybackStartInfo>
-
-    suspend fun syncSession(sessionId: String, currentTimeSec: Double, timeListenedSec: Double, durationSec: Double)
-
-    suspend fun closeSession(sessionId: String, currentTimeSec: Double, timeListenedSec: Double, durationSec: Double)
-
-    suspend fun recordLocalProgress(
-        itemId: String,
-        episodeId: String?,
-        currentTimeSec: Double,
-        timeListenedSec: Double,
-        durationSec: Double,
-        isFinished: Boolean,
-    )
-
-    fun defaultSkipBackSeconds(): Int
-
-    fun defaultSkipForwardSeconds(): Int
-
-    fun defaultSpeed(): Float
-}
-
-/**
- * Auth headers for media requests. Written by the data layer; read by the
- * PlaybackService OkHttp interceptor. Thread-safe: always read the current
- * value, never cache it.
- */
-object PlaybackSessionHeaders {
-    @Volatile
-    var headers: Map<String, String> = emptyMap()
 }
