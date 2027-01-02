@@ -476,6 +476,7 @@ class DownloadManagerTest {
             accountIdProvider = { "real-server" },
             libraryIdProvider = { libId },
             rootDirProvider = { File(context.filesDir, "downloads-real") },
+            networkAllowedProvider = { true },
         )
 
         runBlocking { manager.enqueueItemDownload(itemId) }

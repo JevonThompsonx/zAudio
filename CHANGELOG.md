@@ -27,6 +27,7 @@ had, on the new base.
   file, and keep chapters for listening without a connection
 - listening without a connection is kept and sent once when the server is back
 - a list keeps its place when you come back from a book
+- a phone held sideways shows the player in two halves, with the play button in view
 - the sign-in fields no longer correct what you type; Enter signs in
 
 ### Fixed

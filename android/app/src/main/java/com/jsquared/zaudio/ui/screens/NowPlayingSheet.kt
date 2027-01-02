@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -207,13 +208,7 @@ fun NowPlayingSheet(
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
+                    val about: @Composable ColumnScope.() -> Unit = {
                         Spacer(modifier = Modifier.height(8.dp))
                         val localCover = remember(ui.itemId) {
                             ui.itemId?.let { container.downloadManager.getLocalCoverPath(it) }
@@ -226,8 +221,8 @@ fun NowPlayingSheet(
                             shape = MaterialTheme.shapes.large,
                             iconSize = 96.dp,
                             modifier = Modifier
-                                // Small enough that the play button fits, also on a phone held sideways.
-                                .widthIn(max = if (sideways) 112.dp else 260.dp)
+                                // Small enough that the title or the play button under it fits.
+                                .widthIn(max = if (sideways) 140.dp else 260.dp)
                                 .fillMaxWidth()
                                 .aspectRatio(1f)
                                 .shadow(elevation = 24.dp, shape = MaterialTheme.shapes.large),
@@ -295,7 +290,8 @@ fun NowPlayingSheet(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-
+                    }
+                    val place: @Composable ColumnScope.() -> Unit = {
                         Spacer(modifier = Modifier.height(24.dp))
                         val inChapter = chapterSlider && ui.currentChapterIndex in ui.chapters.indices
                         val span = seekSpan(
@@ -353,7 +349,8 @@ fun NowPlayingSheet(
                                 }
                             }
                         }
-
+                    }
+                    val buttons: @Composable ColumnScope.() -> Unit = {
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -378,7 +375,8 @@ fun NowPlayingSheet(
                                 onClick = { player.skipForward() },
                             )
                         }
-
+                    }
+                    val tools: @Composable ColumnScope.() -> Unit = {
                         Spacer(modifier = Modifier.height(24.dp))
                         Panel(tone = PanelTone.QUIET) {
                             Column {
@@ -476,6 +474,38 @@ fun NowPlayingSheet(
                             }
                         }
                         Spacer(modifier = Modifier.height(24.dp))
+                    }
+                    if (sideways) {
+                        // Two halves, with the play button first: it must not need scrolling.
+                        Row(modifier = Modifier.weight(1f).padding(horizontal = 24.dp)) {
+                            Column(
+                                modifier = Modifier.weight(2f).verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                content = about,
+                            )
+                            Spacer(modifier = Modifier.size(24.dp))
+                            Column(
+                                modifier = Modifier.weight(3f).verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                buttons()
+                                place()
+                                tools()
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            about()
+                            place()
+                            buttons()
+                            tools()
+                        }
                     }
                 }
             }
