@@ -1,0 +1,796 @@
+{
+ "book": [],
+ "narrators": [],
+ "tags": [],
+ "genres": [],
+ "series": [
+  {
+   "series": {
+    "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+    "name": "Tidewalkers",
+    "nameIgnorePrefix": "Tidewalkers",
+    "description": null,
+    "addedAt": 1798869724814,
+    "updatedAt": 1798869724814,
+    "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073"
+   },
+   "books": [
+    {
+     "id": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+     "ino": "6175647",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown",
+     "relPath": "Mara Ellison/Tidewalkers/The Salt Crown",
+     "isFile": false,
+     "mtimeMs": 1798869707645,
+     "ctimeMs": 1798869707645,
+     "birthtimeMs": 1798869706493,
+     "addedAt": 1798869724824,
+     "updatedAt": 1798869724824,
+     "lastScan": 1798869724823,
+     "scanVersion": "3.0.1",
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "9b83d940-9dec-43b2-a310-ae873c5a4071",
+      "libraryItemId": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+      "metadata": {
+       "title": "The Salt Crown",
+       "subtitle": null,
+       "authors": [],
+       "narrators": [
+        "Sol Vance",
+        "Ada Brook"
+       ],
+       "series": [],
+       "genres": [
+        "Fantasy"
+       ],
+       "publishedYear": "1991",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>The Salt Crown is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175648",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 1802675,
+         "mtimeMs": 1798869707601,
+         "ctimeMs": 1798869707601,
+         "birthtimeMs": 1798869706525
+        },
+        "addedAt": 1798869724813,
+        "updatedAt": 1798869724813,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 300.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 100.12333333333333,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 100.12333333333333,
+        "end": 200.24666666666667,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 200.24666666666667,
+        "end": 300.37,
+        "title": "Chapter 3"
+       }
+      ],
+      "ebookFile": null
+     },
+     "libraryFiles": [
+      {
+       "ino": "6175648",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 1802675,
+        "mtimeMs": 1798869707601,
+        "ctimeMs": 1798869707601,
+        "birthtimeMs": 1798869706525
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175650",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6071,
+        "mtimeMs": 1798869707645,
+        "ctimeMs": 1798869707645,
+        "birthtimeMs": 1798869707645
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175649",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/metadata.json",
+        "relPath": "metadata.json",
+        "size": 671,
+        "mtimeMs": 1798869707605,
+        "ctimeMs": 1798869707605,
+        "birthtimeMs": 1798869707605
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "metadata"
+      }
+     ]
+    },
+    {
+     "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+     "ino": "6175640",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+     "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+     "isFile": false,
+     "mtimeMs": 1798869706489,
+     "ctimeMs": 1798869706489,
+     "birthtimeMs": 1798869704673,
+     "addedAt": 1798869724920,
+     "updatedAt": 1798869724920,
+     "lastScan": 1798869724920,
+     "scanVersion": "3.0.1",
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "41530546-a56a-4191-98f5-176b46e443e1",
+      "libraryItemId": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+      "metadata": {
+       "title": "The Lantern Coast",
+       "subtitle": "A made-up book",
+       "authors": [],
+       "narrators": [
+        "Sol Vance"
+       ],
+       "series": [],
+       "genres": [],
+       "publishedYear": "1990",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175641",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 722616,
+         "mtimeMs": 1798869705473,
+         "ctimeMs": 1798869705473,
+         "birthtimeMs": 1798869705029
+        },
+        "addedAt": 1798869724918,
+        "updatedAt": 1798869724918,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 120.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       },
+       {
+        "index": 2,
+        "ino": "6175642",
+        "metadata": {
+         "filename": "part 02.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 02.mp3",
+         "relPath": "part 02.mp3",
+         "size": 722616,
+         "mtimeMs": 1798869706001,
+         "ctimeMs": 1798869706001,
+         "birthtimeMs": 1798869705541
+        },
+        "addedAt": 1798869724919,
+        "updatedAt": 1798869724919,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 2,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 120.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       },
+       {
+        "index": 3,
+        "ino": "6175643",
+        "metadata": {
+         "filename": "part 03.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 03.mp3",
+         "relPath": "part 03.mp3",
+         "size": 722616,
+         "mtimeMs": 1798869706433,
+         "ctimeMs": 1798869706433,
+         "birthtimeMs": 1798869706041
+        },
+        "addedAt": 1798869724919,
+        "updatedAt": 1798869724919,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 3,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 120.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 60.185,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 60.185,
+        "end": 120.37,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 120.37,
+        "end": 180.55499999999998,
+        "title": "Chapter 3"
+       },
+       {
+        "id": 3,
+        "start": 180.55499999999998,
+        "end": 240.74,
+        "title": "Chapter 4"
+       },
+       {
+        "id": 4,
+        "start": 240.74,
+        "end": 300.925,
+        "title": "Chapter 5"
+       },
+       {
+        "id": 5,
+        "start": 300.925,
+        "end": 361.10999999999996,
+        "title": "Chapter 6"
+       }
+      ],
+      "ebookFile": null
+     },
+     "libraryFiles": [
+      {
+       "ino": "6175641",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 722616,
+        "mtimeMs": 1798869705473,
+        "ctimeMs": 1798869705473,
+        "birthtimeMs": 1798869705029
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175642",
+       "metadata": {
+        "filename": "part 02.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 02.mp3",
+        "relPath": "part 02.mp3",
+        "size": 722616,
+        "mtimeMs": 1798869706001,
+        "ctimeMs": 1798869706001,
+        "birthtimeMs": 1798869705541
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175643",
+       "metadata": {
+        "filename": "part 03.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 03.mp3",
+        "relPath": "part 03.mp3",
+        "size": 722616,
+        "mtimeMs": 1798869706433,
+        "ctimeMs": 1798869706433,
+        "birthtimeMs": 1798869706041
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175646",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6261,
+        "mtimeMs": 1798869706489,
+        "ctimeMs": 1798869706489,
+        "birthtimeMs": 1798869706489
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175644",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/metadata.json",
+        "relPath": "metadata.json",
+        "size": 852,
+        "mtimeMs": 1798869706437,
+        "ctimeMs": 1798869706437,
+        "birthtimeMs": 1798869706437
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "metadata"
+      }
+     ]
+    },
+    {
+     "id": "10f3d3f1-c263-46dc-98d6-2cf27d83b061",
+     "ino": "6175655",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour",
+     "relPath": "Mara Ellison/Tidewalkers/The Glass Harbour",
+     "isFile": false,
+     "mtimeMs": 1798869708317,
+     "ctimeMs": 1798869708317,
+     "birthtimeMs": 1798869707937,
+     "addedAt": 1798869724995,
+     "updatedAt": 1798869724995,
+     "lastScan": 1798869724995,
+     "scanVersion": "3.0.1",
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "a099da1a-6eec-4712-abb4-f17d084a251f",
+      "libraryItemId": "10f3d3f1-c263-46dc-98d6-2cf27d83b061",
+      "metadata": {
+       "title": "The Glass Harbour",
+       "subtitle": null,
+       "authors": [],
+       "narrators": [
+        "Sol Vance",
+        "Ada Brook"
+       ],
+       "series": [],
+       "genres": [
+        "Fantasy"
+       ],
+       "publishedYear": "1993",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>The Glass Harbour is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175656",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 542685,
+         "mtimeMs": 1798869708269,
+         "ctimeMs": 1798869708269,
+         "birthtimeMs": 1798869707969
+        },
+        "addedAt": 1798869724994,
+        "updatedAt": 1798869724994,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 90.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 30.123333333333335,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 30.123333333333335,
+        "end": 60.24666666666667,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 60.24666666666667,
+        "end": 90.37,
+        "title": "Chapter 3"
+       }
+      ],
+      "ebookFile": null
+     },
+     "libraryFiles": [
+      {
+       "ino": "6175656",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 542685,
+        "mtimeMs": 1798869708269,
+        "ctimeMs": 1798869708269,
+        "birthtimeMs": 1798869707969
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175659",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6235,
+        "mtimeMs": 1798869708317,
+        "ctimeMs": 1798869708317,
+        "birthtimeMs": 1798869708317
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175657",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Glass Harbour/metadata.json",
+        "relPath": "metadata.json",
+        "size": 675,
+        "mtimeMs": 1798869708273,
+        "ctimeMs": 1798869708273,
+        "birthtimeMs": 1798869708273
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "metadata"
+      }
+     ]
+    },
+    {
+     "id": "4afe22b2-7ac4-42d5-901a-6509cbf5c568",
+     "ino": "6175651",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell",
+     "relPath": "Mara Ellison/Tidewalkers/The Drowned Bell",
+     "isFile": false,
+     "mtimeMs": 1798869707933,
+     "ctimeMs": 1798869707933,
+     "birthtimeMs": 1798869707649,
+     "addedAt": 1798869725065,
+     "updatedAt": 1798869725065,
+     "lastScan": 1798869725064,
+     "scanVersion": "3.0.1",
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "07d61ebe-2017-4947-8714-130fecd8d546",
+      "libraryItemId": "4afe22b2-7ac4-42d5-901a-6509cbf5c568",
+      "metadata": {
+       "title": "The Drowned Bell",
+       "subtitle": "A made-up book",
+       "authors": [],
+       "narrators": [
+        "Sol Vance"
+       ],
+       "series": [],
+       "genres": [
+        "Fantasy"
+       ],
+       "publishedYear": "1992",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>The Drowned Bell is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false
+      },
+      "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175652",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 362753,
+         "mtimeMs": 1798869707889,
+         "ctimeMs": 1798869707889,
+         "birthtimeMs": 1798869707681
+        },
+        "addedAt": 1798869725064,
+        "updatedAt": 1798869725064,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 60.370045,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 20.12333333333333,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 20.12333333333333,
+        "end": 40.24666666666666,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 40.24666666666666,
+        "end": 60.37,
+        "title": "Chapter 3"
+       }
+      ],
+      "ebookFile": null
+     },
+     "libraryFiles": [
+      {
+       "ino": "6175652",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 362753,
+        "mtimeMs": 1798869707889,
+        "ctimeMs": 1798869707889,
+        "birthtimeMs": 1798869707681
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175654",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6275,
+        "mtimeMs": 1798869707933,
+        "ctimeMs": 1798869707933,
+        "birthtimeMs": 1798869707933
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175653",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Drowned Bell/metadata.json",
+        "relPath": "metadata.json",
+        "size": 671,
+        "mtimeMs": 1798869707893,
+        "ctimeMs": 1798869707893,
+        "birthtimeMs": 1798869707893
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719406,
+       "updatedAt": 1798869719406,
+       "fileType": "metadata"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "authors": []
+}

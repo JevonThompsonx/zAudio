@@ -1,0 +1,64 @@
+{
+ "authors": [
+  {
+   "id": "22f00764-43c8-472d-b625-e1758ea5d3cd",
+   "asin": null,
+   "name": "Tobias Renn",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869719670,
+   "updatedAt": 1798869719670,
+   "numBooks": 14,
+   "lastFirst": "Renn, Tobias"
+  },
+  {
+   "id": "d91df6d4-92e8-4bd5-9252-5d1f6e3b3789",
+   "asin": null,
+   "name": "Petra Lindqvist",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869720653,
+   "updatedAt": 1798869720653,
+   "numBooks": 13,
+   "lastFirst": "Lindqvist, Petra"
+  },
+  {
+   "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+   "asin": null,
+   "name": "Mara Ellison",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869721682,
+   "updatedAt": 1798869721682,
+   "numBooks": 16,
+   "lastFirst": "Ellison, Mara"
+  },
+  {
+   "id": "00252657-5b60-4fa2-a425-04e59137d1d3",
+   "asin": null,
+   "name": "Jonas Ashby",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869722549,
+   "updatedAt": 1798869722549,
+   "numBooks": 13,
+   "lastFirst": "Ashby, Jonas"
+  },
+  {
+   "id": "e6106f34-18c7-4f63-babf-9e67d504f74e",
+   "asin": null,
+   "name": "Ines Okafor",
+   "description": null,
+   "imagePath": null,
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "addedAt": 1798869723592,
+   "updatedAt": 1798869723592,
+   "numBooks": 13,
+   "lastFirst": "Okafor, Ines"
+  }
+ ]
+}

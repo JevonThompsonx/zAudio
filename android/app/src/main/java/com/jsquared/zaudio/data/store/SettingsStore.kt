@@ -29,6 +29,10 @@ data class AppSettings(
     val activeLibraryId: String? = null,
     val startupTab: String = "home",
     val gridView: Boolean = true,
+    val librarySort: String = "TITLE",
+    val librarySortDesc: Boolean? = null,
+    val libraryFilterGroup: String = "all",
+    val libraryFilterValue: String = "",
 )
 
 class SettingsStore(context: Context) {
@@ -63,6 +67,10 @@ class SettingsStore(context: Context) {
             activeLibraryId = prefs.getString(KEY_ACTIVE_LIBRARY_ID, null),
             startupTab = prefs.getString(KEY_STARTUP_TAB, "home") ?: "home",
             gridView = prefs.getBoolean(KEY_GRID_VIEW, true),
+            librarySort = prefs.getString(KEY_LIBRARY_SORT, "TITLE") ?: "TITLE",
+            librarySortDesc = if (prefs.contains(KEY_LIBRARY_SORT_DESC)) prefs.getBoolean(KEY_LIBRARY_SORT_DESC, false) else null,
+            libraryFilterGroup = prefs.getString(KEY_LIBRARY_FILTER_GROUP, "all") ?: "all",
+            libraryFilterValue = prefs.getString(KEY_LIBRARY_FILTER_VALUE, "") ?: "",
         )
     }
 
@@ -85,7 +93,14 @@ class SettingsStore(context: Context) {
             .putString(KEY_ACTIVE_LIBRARY_ID, s.activeLibraryId)
             .putString(KEY_STARTUP_TAB, s.startupTab)
             .putBoolean(KEY_GRID_VIEW, s.gridView)
+            .putString(KEY_LIBRARY_SORT, s.librarySort)
+            .putString(KEY_LIBRARY_FILTER_GROUP, s.libraryFilterGroup)
+            .putString(KEY_LIBRARY_FILTER_VALUE, s.libraryFilterValue)
             .apply()
+        // Store nullable desc separately so "default" can be represented.
+        prefs.edit().apply {
+            if (s.librarySortDesc == null) remove(KEY_LIBRARY_SORT_DESC) else putBoolean(KEY_LIBRARY_SORT_DESC, s.librarySortDesc)
+        }.apply()
     }
 
     private inline fun <reified T : Enum<T>> android.content.SharedPreferences.getEnum(
@@ -115,5 +130,9 @@ class SettingsStore(context: Context) {
         private const val KEY_ACTIVE_LIBRARY_ID = "active_library_id"
         private const val KEY_STARTUP_TAB = "startup_tab"
         private const val KEY_GRID_VIEW = "grid_view"
+        private const val KEY_LIBRARY_SORT = "library_sort"
+        private const val KEY_LIBRARY_SORT_DESC = "library_sort_desc"
+        private const val KEY_LIBRARY_FILTER_GROUP = "library_filter_group"
+        private const val KEY_LIBRARY_FILTER_VALUE = "library_filter_value"
     }
 }

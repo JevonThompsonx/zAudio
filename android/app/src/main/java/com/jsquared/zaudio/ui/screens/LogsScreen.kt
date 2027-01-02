@@ -1,6 +1,8 @@
 package com.jsquared.zaudio.ui.screens
 
 import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -16,6 +19,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -40,8 +44,12 @@ import com.jsquared.zaudio.AppContainer
 import com.jsquared.zaudio.platform.diagnostics.Diagnostics
 import kotlinx.coroutines.launch
 
+/** The text to copy or share. Null when there is nothing logged yet. */
+internal fun shareableLog(text: String): String? = text.takeIf { it.isNotBlank() }
+
 /**
- * Recent in-app diagnostics lines (already redacted by [Diagnostics]), with refresh and share.
+ * Recent in-app diagnostics lines. Every line is already redacted by [Diagnostics], so copying
+ * and sharing the text does not send tokens or keys.
  */
 @Composable
 fun LogsScreen(container: AppContainer, onBack: () -> Unit) {
@@ -53,6 +61,10 @@ fun LogsScreen(container: AppContainer, onBack: () -> Unit) {
 
     // Newest lines are at the end; keep the view pinned there after each refresh.
     LaunchedEffect(logText) { scrollState.scrollTo(scrollState.maxValue) }
+
+    fun show(message: String) {
+        scope.launch { snackbar.showSnackbar(message) }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -78,21 +90,37 @@ fun LogsScreen(container: AppContainer, onBack: () -> Unit) {
                 }
                 IconButton(
                     onClick = {
-                        val uri = runCatching { Diagnostics.shareFile(context) }.getOrNull()
-                        if (uri == null) {
-                            scope.launch { snackbar.showSnackbar("No log file to share yet.") }
+                        val text = shareableLog(logText)
+                        if (text == null) {
+                            show("No log lines yet.")
+                        } else if (copyToClipboard(context, text)) {
+                            show("Log copied.")
                         } else {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                clipData = ClipData.newRawUri("zAudio log", uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                            context.startActivity(Intent.createChooser(intent, "Share zAudio log"))
+                            show("The log could not be copied. Try again.")
                         }
                     },
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = "Share log file")
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "Copy log")
+                }
+                IconButton(
+                    onClick = {
+                        val text = shareableLog(logText)
+                        if (text == null) {
+                            show("No log lines yet.")
+                        } else {
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "zAudio log")
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            val opened = runCatching {
+                                context.startActivity(Intent.createChooser(intent, "Share zAudio log"))
+                            }.isSuccess
+                            if (!opened) show("No app can share the log.")
+                        }
+                    },
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = "Share log")
                 }
             }
 
@@ -104,7 +132,7 @@ fun LogsScreen(container: AppContainer, onBack: () -> Unit) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Text(
-                    text = if (logText.isBlank()) "No log lines yet." else logText,
+                    text = shareableLog(logText) ?: "No log lines yet.",
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -119,3 +147,9 @@ fun LogsScreen(container: AppContainer, onBack: () -> Unit) {
         )
     }
 }
+
+private fun copyToClipboard(context: Context, text: String): Boolean = runCatching {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@runCatching false
+    clipboard.setPrimaryClip(ClipData.newPlainText("zAudio log", text))
+    true
+}.getOrDefault(false)

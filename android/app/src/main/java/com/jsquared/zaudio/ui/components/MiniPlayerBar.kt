@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,6 +55,8 @@ fun MiniPlayerBar(
     onTogglePlayPause: () -> Unit,
     onSkipBack: () -> Unit,
     onClick: () -> Unit,
+    /** The length the back button skips; shown in its name. */
+    skipBackSeconds: Int = 10,
 ) {
     val uiStyle = LocalAppUiStyle.current
     val glass = LocalLiquidGlassPalette.current
@@ -76,8 +79,7 @@ fun MiniPlayerBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .semantics { contentDescription = "Now playing: $title" },
+                .padding(horizontal = 12.dp, vertical = 8.dp),
         shape = shape,
         color = containerColor,
         tonalElevation = if (uiStyle == AppUiStyle.MATERIAL) 2.dp else 0.dp,
@@ -102,10 +104,20 @@ fun MiniPlayerBar(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onClick, role = Role.Button)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clickable(onClick = onClick, role = Role.Button)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = "Open the player: $title, $subtitle, ${percentText(progress)} played"
+                            },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                 CoverImage(
                     coverUrl = coverUrl,
                     authHeaders = authHeaders,
@@ -132,13 +144,14 @@ fun MiniPlayerBar(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                }
                 IconButton(
                     onClick = onSkipBack,
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Replay10,
-                        contentDescription = "Skip back 10 seconds",
+                        contentDescription = "Skip back $skipBackSeconds seconds",
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -148,7 +161,7 @@ fun MiniPlayerBar(
                 ) {
                     if (isBuffering) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(22.dp).semantics { contentDescription = "Loading" },
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -164,4 +177,8 @@ fun MiniPlayerBar(
             }
         }
     }
+}
+
+private fun percentText(progress: Float): String {
+    return "${(progress.coerceIn(0f, 1f) * 100).toInt()} percent"
 }

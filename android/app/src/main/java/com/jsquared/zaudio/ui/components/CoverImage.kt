@@ -42,6 +42,8 @@ fun CoverImage(
     shape: Shape = MaterialTheme.shapes.medium,
     iconSize: Dp = 32.dp,
 ) {
+    // The placeholder icon stays small and centred; it is never stretched to fill the cover.
+    val resolvedIconSize = iconSize.coerceAtMost(48.dp)
     val context = LocalContext.current
     val model: Any? =
         remember(localCoverPath, coverUrl, authHeaders) {
@@ -84,15 +86,15 @@ fun CoverImage(
         contentAlignment = Alignment.Center,
     ) {
         if (model == null) {
-            PlaceholderIcon(iconSize = iconSize)
+            PlaceholderIcon(iconSize = resolvedIconSize)
         } else {
             SubcomposeAsyncImage(
                 model = model,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
-                loading = { PlaceholderIcon(iconSize = iconSize) },
-                error = { PlaceholderIcon(iconSize = iconSize) },
+                loading = { PlaceholderIcon(iconSize = resolvedIconSize) },
+                error = { PlaceholderIcon(iconSize = resolvedIconSize) },
                 success = { SubcomposeAsyncImageContent() },
             )
         }

@@ -1,5 +1,12 @@
 package com.jsquared.zaudio
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.activity.compose.LocalActivity
+import androidx.core.view.WindowCompat
+import com.jsquared.zaudio.ui.screens.LatestEpisodesScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -30,8 +37,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -56,7 +66,20 @@ import com.jsquared.zaudio.ui.screens.CollectionDetailScreen
 import com.jsquared.zaudio.ui.screens.CollectionsScreen
 import com.jsquared.zaudio.ui.screens.DownloadsScreen
 import com.jsquared.zaudio.ui.screens.HomeScreen
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import com.jsquared.zaudio.ui.components.ErrorBanner
+import com.jsquared.zaudio.ui.screens.AccountsScreen
+import com.jsquared.zaudio.ui.screens.UploadScreen
+import com.jsquared.zaudio.ui.screens.needsSignIn
+import com.jsquared.zaudio.ui.screens.AddToListSheet
 import com.jsquared.zaudio.ui.screens.ItemDetailScreen
+import com.jsquared.zaudio.ui.screens.item.ItemEditScreen
+import com.jsquared.zaudio.ui.screens.assistant.AbsAssistantLibrary
+import com.jsquared.zaudio.ui.screens.assistant.AssistantScreen
+import com.jsquared.zaudio.ui.screens.assistant.AssistantServersScreen
+import com.jsquared.zaudio.ui.screens.assistant.AssistantState
 import com.jsquared.zaudio.ui.screens.LibraryScreen
 import com.jsquared.zaudio.ui.screens.LoginScreen
 import com.jsquared.zaudio.ui.screens.LogsScreen
@@ -90,6 +113,17 @@ fun ZAudioApp(container: AppContainer) {
         ThemeMode.DARK -> true
     }
 
+    // The app's own theme can differ from the phone's, so the clock and icons follow the app.
+    val window = LocalActivity.current?.window
+    LaunchedEffect(window, darkTheme) {
+        window?.let {
+            WindowCompat.getInsetsController(it, it.decorView).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
+    }
+
     ZAudioTheme(
         darkTheme = darkTheme,
         pureBlack = settings.pureBlack,
@@ -115,9 +149,17 @@ private fun SignedInShell(
     playerState: PlayerUiState,
 ) {
     val accountId = signedIn.account.id
-    val backStack = remember { mutableStateListOf<Route>(Route.Home) }
-    val navigator = remember(backStack) { AppNavigator(backStack) }
+    val settings by container.settingsStore.settings.collectAsStateWithLifecycle()
+    val backStack = rememberSaveable(
+        accountId,
+        saver = Saver<SnapshotStateList<Route>, String>(
+            save = { Route.save(it) },
+            restore = { Route.restore(it).toMutableStateList() },
+        ),
+    ) { mutableStateListOf(Route.Home) }
     val saveableStateHolder = rememberSaveableStateHolder()
+    // A closed screen starts fresh next time: no old search text, no old scroll place.
+    val navigator = remember(backStack) { AppNavigator(backStack) { saveableStateHolder.removeState(it.key) } }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     val widthDp: Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val wide = widthDp >= WIDE_LAYOUT_MIN_WIDTH_DP.dp
@@ -137,7 +179,8 @@ private fun SignedInShell(
 
     val authHeaders = remember(accountId) { container.authRepository.authHeaders() }
 
-    Row(Modifier.fillMaxSize()) {
+    // A screen reader sees only the player while it is open.
+    Row(if (showNowPlaying) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
         if (showChrome && wide) {
             NavigationRail {
                 AppTab.entries.forEach { tab ->
@@ -145,7 +188,7 @@ private fun SignedInShell(
                         selected = tab == selectedTab,
                         onClick = { navigator.selectTab(tabRoute(tab)) },
                         icon = { Icon(tabIcon(tab), contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { TabLabel(tab.label) },
                     )
                 }
             }
@@ -171,6 +214,7 @@ private fun SignedInShell(
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             authHeaders = authHeaders,
+                            skipBackSeconds = settings.skipBackSeconds,
                             isPlaying = playerState.isPlaying,
                             isBuffering = playerState.isBuffering,
                             progress = playerProgress(playerState),
@@ -186,7 +230,7 @@ private fun SignedInShell(
                                     selected = tab == selectedTab,
                                     onClick = { navigator.selectTab(tabRoute(tab)) },
                                     icon = { Icon(tabIcon(tab), contentDescription = null) },
-                                    label = { Text(tab.label) },
+                                    label = { TabLabel(tab.label) },
                                 )
                             }
                         }
@@ -194,18 +238,47 @@ private fun SignedInShell(
                 }
             },
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
                 val route = backStack.last()
-                saveableStateHolder.SaveableStateProvider(route.key) {
-                    RouteContent(route, container, navigator, onOpenPlayer = { showNowPlaying = true })
+                Column {
+                    // Not a wall: downloaded books still play while the server wants a new sign-in.
+                    if (signedIn.account.needsSignIn() && route != Route.Accounts) {
+                        ErrorBanner(
+                            message = "Your session on ${signedIn.account.name} ended.",
+                            modifier = Modifier.statusBarsPadding().padding(12.dp),
+                            onRetry = { navigator.push(Route.Accounts) },
+                            retryLabel = "Sign in again",
+                        )
+                    }
+                    Box(Modifier.weight(1f)) {
+                        saveableStateHolder.SaveableStateProvider(route.key) {
+                            RouteContent(route, container, navigator, onOpenPlayer = { showNowPlaying = true })
+                        }
+                    }
                 }
             }
         }
     }
 
     if (showNowPlaying) {
-        NowPlayingSheet(container = container, onDismiss = { showNowPlaying = false })
+        NowPlayingSheet(
+            container = container,
+            onDismiss = { showNowPlaying = false },
+            recapRunner = container.recapRunner,
+        )
     }
+}
+
+/** One line at every text size: large text shrinks to fit instead of breaking the word. */
+@Composable
+private fun TabLabel(text: String) {
+    val style = LocalTextStyle.current
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }
 
 /** Maps every route to its screen. Screens receive plain callbacks, never the back stack. */
@@ -224,6 +297,11 @@ private fun RouteContent(
     val openSearch: () -> Unit = { navigator.push(Route.Search) }
     val back: () -> Unit = { navigator.pop() }
 
+    var adding by rememberSaveable { mutableStateOf<Pair<String, String?>?>(null) }
+    adding?.let { (itemId, episodeId) ->
+        AddToListSheet(container, itemId, episodeId, onDismiss = { adding = null })
+    }
+
     when (route) {
         Route.Home -> HomeScreen(
             container = container,
@@ -231,6 +309,8 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenSearch = openSearch,
             onOpenLibrary = { navigator.selectTab(Route.Library) },
+            onOpenAuthor = openAuthor,
+            onOpenLatestEpisodes = { navigator.push(Route.LatestEpisodes) },
         )
         Route.Library -> LibraryScreen(container = container, onOpenItem = openItem, onOpenSearch = openSearch)
         Route.Series -> SeriesScreen(container = container, onOpenSeries = openSeries)
@@ -243,6 +323,7 @@ private fun RouteContent(
             authorName = route.name,
             onBack = back,
             onOpenItem = openItem,
+            onOpenSeries = openSeries,
         )
         is Route.SeriesDetail -> SeriesDetailScreen(
             container = container,
@@ -273,6 +354,7 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenAuthor = openAuthor,
             onBack = back,
+            onOpenFilter = { group, value -> navigator.push(Route.FilteredLibrary(group, value)) },
         )
         is Route.ItemDetail -> ItemDetailScreen(
             container = container,
@@ -281,7 +363,35 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenAuthor = openAuthor,
             onOpenPlayer = onOpenPlayer,
+            onOpenEdit = { navigator.push(Route.EditItem(it)) },
+            onAddToList = { itemId, episodeId -> adding = itemId to episodeId },
         )
+        is Route.EditItem -> ItemEditScreen(
+            container = container,
+            itemId = route.itemId,
+            // Titles and covers may have changed in every list that is kept.
+            onBack = {
+                container.screens.clear()
+                navigator.pop()
+            },
+            onRemoved = {
+                container.screens.clear()
+                navigator.forgetItem(route.itemId)
+            },
+        )
+        Route.Assistant -> AssistantRoute(container, back, openItem) { navigator.push(Route.AssistantServers) }
+        Route.AssistantServers -> AssistantServersScreen(container.assistantSettings, container.phoneModel, back)
+        Route.LatestEpisodes -> LatestEpisodesScreen(container = container, onOpenItem = openItem, onBack = back)
+        is Route.FilteredLibrary -> LibraryScreen(
+            container = container,
+            onOpenItem = openItem,
+            onOpenSearch = openSearch,
+            onBack = back,
+            initialFilterGroup = route.group,
+            initialFilterValue = route.value,
+        )
+        Route.Accounts -> AccountsScreen(container = container, onBack = back, onAddAccount = { navigator.push(Route.Servers) })
+        Route.Upload -> UploadScreen(container = container, onBack = back)
         Route.Stats -> StatsScreen(container = container, onBack = back)
         Route.Servers -> LoginScreen(container = container, onBack = back)
         Route.Settings -> SettingsScreen(container = container, onBack = back)
@@ -290,22 +400,58 @@ private fun RouteContent(
     }
 }
 
+@Composable
+private fun AssistantRoute(
+    container: AppContainer,
+    onBack: () -> Unit,
+    onOpenItem: (String) -> Unit,
+    onOpenServers: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val state = remember(container) {
+        AssistantState(
+            library = AbsAssistantLibrary(
+                api = { container.apiClient() },
+                baseUrl = { container.authRepository.activeBaseUrl().orEmpty() },
+                libraryId = { container.activeLibraryId() },
+            ),
+            reader = { container.aiReader() },
+            zmedia = { container.zMedia() },
+            canEdit = container.canUpdate(),
+            scope = scope,
+        )
+    }
+    AssistantScreen(state, container.authRepository.authHeaders(), onBack, onOpenItem, onOpenServers)
+}
+
 /**
  * Hand-rolled back stack. The root is always a tab route; the bottom bar shows only at the root.
  */
-private class AppNavigator(private val stack: SnapshotStateList<Route>) {
+private class AppNavigator(
+    private val stack: SnapshotStateList<Route>,
+    private val onClosed: (Route) -> Unit,
+) {
     fun push(route: Route) {
         if (stack.last() != route) stack.add(route)
     }
 
     fun pop() {
         when {
-            stack.size > 1 -> stack.removeAt(stack.lastIndex)
+            stack.size > 1 -> {
+                val closed = stack.removeAt(stack.lastIndex)
+                if (closed !in stack) onClosed(closed)
+            }
             stack.first() != Route.Home -> {
                 stack.clear()
                 stack.add(Route.Home)
             }
         }
+    }
+
+    /** Leaves every screen of an item that is no longer in the library. */
+    fun forgetItem(itemId: String) {
+        stack.removeAll { it == Route.ItemDetail(itemId) || it == Route.EditItem(itemId) }
+        if (stack.isEmpty()) stack.add(Route.Home)
     }
 
     fun selectTab(route: Route) {

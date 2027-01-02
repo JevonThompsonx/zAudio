@@ -1,13 +1,13 @@
 package com.jsquared.zaudio.ui.screens
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
+import com.jsquared.zaudio.ui.rememberKept
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,11 +17,13 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items as listItems
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,28 +31,27 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
 import com.jsquared.zaudio.data.api.AbsApiClient
 import com.jsquared.zaudio.data.api.AbsLibraryItem
 import com.jsquared.zaudio.data.api.AbsSeries
-import com.jsquared.zaudio.data.api.displayTitle
 import com.jsquared.zaudio.data.download.DownloadStatus
 import com.jsquared.zaudio.ui.components.EmptyState
 import com.jsquared.zaudio.ui.components.ErrorBanner
 import com.jsquared.zaudio.ui.components.LoadingView
 import com.jsquared.zaudio.ui.components.Panel
 import com.jsquared.zaudio.ui.components.SeriesStackedCard
+import kotlinx.coroutines.CancellationException
 
 private const val SERIES_PAGE_SIZE = 100
 private const val SERIES_MAX_PAGES = 200
 
-/** Loads every series in the library, one page at a time. */
-private suspend fun fetchAllSeries(api: AbsApiClient, libraryId: String): List<AbsSeries> {
+/** Loads every series in the library, one page at a time, until the server's total is reached. */
+internal suspend fun fetchAllSeries(api: AbsApiClient, libraryId: String): List<AbsSeries> {
     val all = mutableListOf<AbsSeries>()
     var page = 0
     while (page < SERIES_MAX_PAGES) {
@@ -82,7 +83,7 @@ fun SeriesScreen(
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var series by remember { mutableStateOf<List<AbsSeries>>(emptyList()) }
+    var series by container.screens.rememberKept("series/$libraryId") { emptyList<AbsSeries>() }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -151,7 +152,7 @@ fun SeriesScreen(
     }
 }
 
-/** One series: its description and books in series order. */
+/** One series: its description, a play button and the books in series order with progress. */
 @Composable
 fun SeriesDetailScreen(
     container: AppContainer,
@@ -165,6 +166,7 @@ fun SeriesDetailScreen(
     val baseUrl = remember(authState) { container.authRepository.activeBaseUrl() }
     val authHeaders = remember(authState) { container.authRepository.authHeaders() }
     val downloads by container.downloadManager.downloads.collectAsStateWithLifecycle()
+    val me by container.user.collectAsStateWithLifecycle()
     val completedIds = remember(downloads) {
         downloads.values
             .filter { it.status == DownloadStatus.COMPLETED && it.episodeId == null }
@@ -173,7 +175,7 @@ fun SeriesDetailScreen(
     }
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var detail by remember { mutableStateOf<AbsSeries?>(null) }
+    var detail by container.screens.rememberKept<AbsSeries?>("series-detail/$seriesId") { null }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -181,7 +183,23 @@ fun SeriesDetailScreen(
         loading = true
         error = null
         try {
-            detail = api.getSeriesDetail(seriesId)
+            val base = api.getSeriesDetail(seriesId)
+            val libraryId = base.libraryId ?: container.activeLibraryId()
+            val books = if (libraryId != null) {
+                val all = mutableListOf<AbsLibraryItem>()
+                var page = 0
+                while (page < SERIES_MAX_PAGES) {
+                    val resp = api.getSeriesItems(libraryId, seriesId, page = page, limit = SERIES_PAGE_SIZE)
+                    all += resp.results
+                    val total = resp.total
+                    if (resp.results.isEmpty() || (total != null && all.size >= total) || resp.results.size < SERIES_PAGE_SIZE) break
+                    page++
+                }
+                all
+            } else {
+                base.books
+            }
+            detail = base.copy(books = books)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -192,12 +210,12 @@ fun SeriesDetailScreen(
     }
 
     val current = detail
-    val books: List<AbsLibraryItem> = current?.books.orEmpty().sortedWith(
-        compareBy<AbsLibraryItem>(
-            { it.seriesSequence?.toDoubleOrNull() ?: Double.MAX_VALUE },
-            { it.displayTitle.orEmpty() },
-        ),
-    )
+    val books: List<AbsLibraryItem> = remember(current, me, seriesId) {
+        val withSequence = withSeriesSequence(current?.books.orEmpty(), seriesId)
+        sortSeriesBooks(withUserProgress(withSequence, me?.mediaProgress.orEmpty()), seriesId)
+    }
+    val playTarget = remember(books, seriesId) { firstUnfinishedSeriesBook(books, seriesId) }
+    val allFinished = playTarget?.isBookFinished() == true
     val description = htmlToPlainText(current?.description)
 
     Column(modifier = Modifier.fillMaxSize().browseScreenInsets()) {
@@ -229,6 +247,18 @@ fun SeriesDetailScreen(
                                     maxLines = 6,
                                     modifier = Modifier.padding(top = 6.dp),
                                 )
+                            }
+                            if (playTarget != null) {
+                                Button(
+                                    onClick = { container.playerController.playItem(playTarget.id.orEmpty(), null) },
+                                    modifier = Modifier.padding(top = 10.dp).heightIn(min = 48.dp),
+                                ) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                    Text(
+                                        text = if (allFinished) "Play from start" else "Play next",
+                                        modifier = Modifier.padding(start = 8.dp),
+                                    )
+                                }
                             }
                         }
                     }

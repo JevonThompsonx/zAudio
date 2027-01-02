@@ -10,21 +10,21 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class SecretStore(context: Context) {
+class SecretStore(context: Context) : com.jsquared.zaudio.data.auth.AuthSessionStore {
     private val prefs =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun loadJson(): String? {
+    override fun loadJson(): String? {
         val payload = prefs.getString(KEY_ACCOUNTS, null) ?: return null
         return runCatching { decrypt(payload) }.getOrNull()
     }
 
-    fun saveJson(json: String) {
+    override fun saveJson(json: String) {
         val payload = encrypt(json)
         prefs.edit().putString(KEY_ACCOUNTS, payload).apply()
     }
 
-    fun clear() {
+    override fun clear() {
         prefs.edit().remove(KEY_ACCOUNTS).apply()
     }
 

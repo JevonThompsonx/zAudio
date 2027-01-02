@@ -2,6 +2,52 @@
 
 ## [Unreleased]
 
+## [v0.4.0] - 2027-01-02
+
+The move to a native app is complete. 0.3.0 and 0.3.1 could sign in, but many
+screens showed icons without names or did nothing. This version has what 0.2.2
+had, on the new base.
+
+### Added
+
+- home, library, search, series, authors, collections, playlists and podcasts
+  show covers, names and progress, and open what you tap
+- library filters and sorting, latest episodes, statistics, upload, accounts,
+  logs and a home screen widget
+- book page with chapters, bookmarks, description, files, matching, editing and
+  removal; every change shows what changes and waits for a tap
+- player with queue, chapters, speed, sleep timer, equalizer, bookmarks, history,
+  car support and headset buttons
+- assistant (what next, ask, tidy up, get books), recap, AI server, zMedia and
+  the optional text model on the phone
+
+### Changed
+
+- downloads continue after a lost connection or a restart, check the size of each
+  file, and keep chapters for listening without a connection
+- listening without a connection is kept and sent once when the server is back
+- a list keeps its place when you come back from a book
+- a phone held sideways shows the player in two halves, with the play button in view
+- the sign-in fields no longer correct what you type; Enter signs in
+
+### Fixed
+
+- book pages, covers and lists failed to load: answers of the server were read on
+  the thread that draws the screen, which Android refuses
+- a downloaded book did not play without a connection
+- switching accounts closes the book first, so listening never goes to the wrong
+  account or server
+- one damaged entry no longer costs the saved places of all books, and one entry
+  the server refuses no longer holds up the others
+- a book stopped in its last seconds no longer starts over
+- uploads that take longer than a minute finish
+- a cancelled download stays cancelled, and a second account uses the finished
+  download of the first instead of replacing it
+- a downloaded book with several files played the wrong file while the server was
+  reachable
+- removing one downloaded episode removed all episodes of that podcast
+- the sign-in is never sent to another host when a server redirects
+
 ## [v0.3.1] - 2027-01-02
 
 ### Fixed

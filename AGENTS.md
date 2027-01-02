@@ -12,16 +12,15 @@ before data or server calls, [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) before UI and
 
 ## Checks
 
-Flutter version: see `pubspec.yaml`. All must pass before a change is done.
+All must pass before a change is done.
 
 ```bash
-dart run build_runner build
-dart format lib test
-flutter analyze
-flutter test
+cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-`test/e2e` needs a throwaway Audiobookshelf server; the files say how.
+`tools/e2e/seed.py` starts a throwaway Audiobookshelf server with made-up books
+(root / throwaway sign-in). `tools/smoke/` runs a release APK on an emulator.
+`tools/check-release.sh` checks a signed APK's version and certificate.
 
 ## Rules
 

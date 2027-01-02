@@ -1,0 +1,471 @@
+{
+ "results": [
+  {
+   "id": "6ab500ca-d7b7-4933-96f4-8433a3d5872b",
+   "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "name": "Rainy days",
+   "description": "Slow ones",
+   "books": [
+    {
+     "id": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+     "ino": "6175647",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown",
+     "relPath": "Mara Ellison/Tidewalkers/The Salt Crown",
+     "isFile": false,
+     "mtimeMs": 1798869707645,
+     "ctimeMs": 1798869707645,
+     "birthtimeMs": 1798869706493,
+     "addedAt": 1798869724824,
+     "updatedAt": 1798869724824,
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "9b83d940-9dec-43b2-a310-ae873c5a4071",
+      "metadata": {
+       "title": "The Salt Crown",
+       "subtitle": null,
+       "authors": [
+        {
+         "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+         "name": "Mara Ellison"
+        }
+       ],
+       "narrators": [
+        "Sol Vance",
+        "Ada Brook"
+       ],
+       "series": [
+        {
+         "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+         "name": "Tidewalkers",
+         "sequence": "2"
+        }
+       ],
+       "genres": [
+        "Fantasy"
+       ],
+       "publishedYear": "1991",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>The Salt Crown is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false,
+       "titleIgnorePrefix": "Salt Crown, The",
+       "authorName": "Mara Ellison",
+       "authorNameLF": "Ellison, Mara",
+       "narratorName": "Sol Vance, Ada Brook",
+       "seriesName": "Tidewalkers #2",
+       "descriptionPlain": "The Salt Crown is a made-up book.It has 1 file(s) & exists for tests."
+      },
+      "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "numTracks": 1,
+      "numAudioFiles": 1,
+      "numChapters": 3,
+      "duration": 300.37,
+      "size": 1802675,
+      "libraryItemId": "4c0fedbd-621d-48b0-b43d-eac1ca84b418",
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175648",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 1802675,
+         "mtimeMs": 1798869707601,
+         "ctimeMs": 1798869707601,
+         "birthtimeMs": 1798869706525
+        },
+        "addedAt": 1798869724813,
+        "updatedAt": 1798869724813,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 300.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 100.12333333333333,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 100.12333333333333,
+        "end": 200.24666666666667,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 200.24666666666667,
+        "end": 300.37,
+        "title": "Chapter 3"
+       }
+      ],
+      "ebookFile": null,
+      "tracks": [
+       {
+        "index": 1,
+        "ino": "6175648",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 1802675,
+         "mtimeMs": 1798869707601,
+         "ctimeMs": 1798869707601,
+         "birthtimeMs": 1798869706525
+        },
+        "addedAt": 1798869724813,
+        "updatedAt": 1798869724813,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 300.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "part 01.mp3",
+        "startOffset": 0,
+        "contentUrl": "/api/items/4c0fedbd-621d-48b0-b43d-eac1ca84b418/file/6175648"
+       }
+      ]
+     },
+     "numFiles": 3,
+     "size": 1809417,
+     "lastScan": 1798869724823,
+     "scanVersion": "3.0.1",
+     "libraryFiles": [
+      {
+       "ino": "6175648",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 1802675,
+        "mtimeMs": 1798869707601,
+        "ctimeMs": 1798869707601,
+        "birthtimeMs": 1798869706525
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175650",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6071,
+        "mtimeMs": 1798869707645,
+        "ctimeMs": 1798869707645,
+        "birthtimeMs": 1798869707645
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175649",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Mara Ellison/Tidewalkers/The Salt Crown/metadata.json",
+        "relPath": "metadata.json",
+        "size": 671,
+        "mtimeMs": 1798869707605,
+        "ctimeMs": 1798869707605,
+        "birthtimeMs": 1798869707605
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719405,
+       "updatedAt": 1798869719405,
+       "fileType": "metadata"
+      }
+     ]
+    },
+    {
+     "id": "453ea25f-ba98-471c-a629-070ea075cfeb",
+     "ino": "6175672",
+     "oldLibraryItemId": null,
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "path": "/audiobooks/Ines Okafor/Orbit of Ash",
+     "relPath": "Ines Okafor/Orbit of Ash",
+     "isFile": false,
+     "mtimeMs": 1798869710149,
+     "ctimeMs": 1798869710149,
+     "birthtimeMs": 1798869709277,
+     "addedAt": 1798869723582,
+     "updatedAt": 1798869723582,
+     "isMissing": false,
+     "isInvalid": false,
+     "mediaType": "book",
+     "media": {
+      "id": "1340eaa9-b84f-44ea-936f-7e3b4235b297",
+      "metadata": {
+       "title": "Orbit of Ash",
+       "subtitle": "A made-up book",
+       "authors": [
+        {
+         "id": "e6106f34-18c7-4f63-babf-9e67d504f74e",
+         "name": "Ines Okafor"
+        }
+       ],
+       "narrators": [
+        "Sol Vance"
+       ],
+       "series": [],
+       "genres": [
+        "Science Fiction"
+       ],
+       "publishedYear": "1996",
+       "publishedDate": null,
+       "publisher": "Testing Press",
+       "description": "<p>Orbit of Ash is a <b>made-up</b> book.</p><p>It has 1 file(s) &amp; exists for tests.</p>",
+       "isbn": null,
+       "asin": null,
+       "language": "English",
+       "explicit": false,
+       "abridged": false,
+       "titleIgnorePrefix": "Orbit of Ash",
+       "authorName": "Ines Okafor",
+       "authorNameLF": "Okafor, Ines",
+       "narratorName": "Sol Vance",
+       "seriesName": "",
+       "descriptionPlain": "Orbit of Ash is a made-up book.It has 1 file(s) & exists for tests."
+      },
+      "coverPath": "/audiobooks/Ines Okafor/Orbit of Ash/cover.jpg",
+      "tags": [
+       "seeded"
+      ],
+      "numTracks": 1,
+      "numAudioFiles": 1,
+      "numChapters": 3,
+      "duration": 200.37,
+      "size": 1202694,
+      "libraryItemId": "453ea25f-ba98-471c-a629-070ea075cfeb",
+      "audioFiles": [
+       {
+        "index": 1,
+        "ino": "6175673",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 1202694,
+         "mtimeMs": 1798869710101,
+         "ctimeMs": 1798869710101,
+         "birthtimeMs": 1798869709309
+        },
+        "addedAt": 1798869723581,
+        "updatedAt": 1798869723581,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 200.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg"
+       }
+      ],
+      "chapters": [
+       {
+        "id": 0,
+        "start": 0,
+        "end": 66.79,
+        "title": "Chapter 1"
+       },
+       {
+        "id": 1,
+        "start": 66.79,
+        "end": 133.58,
+        "title": "Chapter 2"
+       },
+       {
+        "id": 2,
+        "start": 133.58,
+        "end": 200.37,
+        "title": "Chapter 3"
+       }
+      ],
+      "ebookFile": null,
+      "tracks": [
+       {
+        "index": 1,
+        "ino": "6175673",
+        "metadata": {
+         "filename": "part 01.mp3",
+         "ext": ".mp3",
+         "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+         "relPath": "part 01.mp3",
+         "size": 1202694,
+         "mtimeMs": 1798869710101,
+         "ctimeMs": 1798869710101,
+         "birthtimeMs": 1798869709309
+        },
+        "addedAt": 1798869723581,
+        "updatedAt": 1798869723581,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 200.37,
+        "bitRate": 48000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+         "tagEncoder": "Lavf62.3.100"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "part 01.mp3",
+        "startOffset": 0,
+        "contentUrl": "/api/items/453ea25f-ba98-471c-a629-070ea075cfeb/file/6175673"
+       }
+      ]
+     },
+     "numFiles": 3,
+     "size": 1209372,
+     "lastScan": 1798869723582,
+     "scanVersion": "3.0.1",
+     "libraryFiles": [
+      {
+       "ino": "6175673",
+       "metadata": {
+        "filename": "part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ines Okafor/Orbit of Ash/part 01.mp3",
+        "relPath": "part 01.mp3",
+        "size": 1202694,
+        "mtimeMs": 1798869710101,
+        "ctimeMs": 1798869710101,
+        "birthtimeMs": 1798869709309
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719403,
+       "updatedAt": 1798869719403,
+       "fileType": "audio"
+      },
+      {
+       "ino": "6175675",
+       "metadata": {
+        "filename": "cover.jpg",
+        "ext": ".jpg",
+        "path": "/audiobooks/Ines Okafor/Orbit of Ash/cover.jpg",
+        "relPath": "cover.jpg",
+        "size": 6071,
+        "mtimeMs": 1798869710149,
+        "ctimeMs": 1798869710149,
+        "birthtimeMs": 1798869710149
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719403,
+       "updatedAt": 1798869719403,
+       "fileType": "image"
+      },
+      {
+       "ino": "6175674",
+       "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Ines Okafor/Orbit of Ash/metadata.json",
+        "relPath": "metadata.json",
+        "size": 607,
+        "mtimeMs": 1798869710105,
+        "ctimeMs": 1798869710105,
+        "birthtimeMs": 1798869710105
+       },
+       "isSupplementary": null,
+       "addedAt": 1798869719403,
+       "updatedAt": 1798869719403,
+       "fileType": "metadata"
+      }
+     ]
+    }
+   ],
+   "lastUpdate": 1798869725763,
+   "createdAt": 1798869725763
+  }
+ ],
+ "total": 1,
+ "limit": 0,
+ "page": 0,
+ "sortDesc": false,
+ "minified": false,
+ "include": ""
+}

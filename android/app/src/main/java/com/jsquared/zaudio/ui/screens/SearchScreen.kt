@@ -8,14 +8,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,7 +37,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
-import com.jsquared.zaudio.data.api.AbsSearchResponse
 import com.jsquared.zaudio.data.auth.AuthState
 import com.jsquared.zaudio.ui.components.AppTextField
 import com.jsquared.zaudio.ui.components.EmptyState
@@ -47,7 +48,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private const val SEARCH_DEBOUNCE_MS = 300L
+/** Wait after the last key press before the search is sent. */
+const val SEARCH_WAIT_MS = 350L
 
 private sealed interface SearchLoadState {
     data object Idle : SearchLoadState
@@ -56,12 +58,14 @@ private sealed interface SearchLoadState {
 
     data class Error(val message: String) : SearchLoadState
 
-    data class Results(val response: AbsSearchResponse) : SearchLoadState
+    data class Results(val result: SearchUiResult) : SearchLoadState
 }
 
 /**
- * Live search across the active library. Waits for a short pause in typing before each
- * request. Authors and series open their pages; book and podcast rows are display-only for now.
+ * Live search across the active library. Waits [SEARCH_WAIT_MS] after typing; each new search
+ * cancels the one before it. Every row opens something: books and podcasts open their page,
+ * episodes play, series and authors open their page, and narrators, tags and genres open the
+ * library with that filter. Those three rows are only shown when [onOpenFilter] is given.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +75,7 @@ fun SearchScreen(
     onOpenSeries: (String, String) -> Unit,
     onOpenAuthor: (String, String) -> Unit,
     onBack: () -> Unit,
+    onOpenFilter: ((String, String) -> Unit)? = null,
 ) {
     val authState by container.authRepository.authState.collectAsStateWithLifecycle()
     val libraries by container.libraries.collectAsStateWithLifecycle()
@@ -92,16 +97,18 @@ fun SearchScreen(
             return@LaunchedEffect
         }
         val id = libraryId ?: run {
-            state = SearchLoadState.Error("No library selected")
+            state = SearchLoadState.Error("No library is selected.")
             return@LaunchedEffect
         }
-        delay(SEARCH_DEBOUNCE_MS)
+        delay(SEARCH_WAIT_MS)
         state = SearchLoadState.Loading
-        withContext(Dispatchers.IO) {
-            runCatching { container.apiClient().search(id, term) }
+        val result = withContext(Dispatchers.IO) {
+            callCatching { container.apiClient().searchLibrary(id, term) }
         }
-            .onSuccess { state = SearchLoadState.Results(it) }
-            .onFailure { state = SearchLoadState.Error(it.message ?: "Search failed") }
+        state = result.fold(
+            onSuccess = { SearchLoadState.Results(mapSearchResponse(it)) },
+            onFailure = { SearchLoadState.Error(friendlyError(it, "Search failed")) },
+        )
     }
 
     val clearButton: (@Composable () -> Unit)? = if (query.isNotEmpty()) {
@@ -126,7 +133,7 @@ fun SearchScreen(
                     AppTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = "Books, series, authors",
+                        label = "Books, podcasts, people, tags",
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -141,7 +148,7 @@ fun SearchScreen(
                 SearchLoadState.Idle -> EmptyState(
                     icon = Icons.Filled.Search,
                     title = "Search your library",
-                    message = "Find books, podcasts, series and authors as you type.",
+                    message = "Find books, podcasts, episodes, series, authors and more as you type.",
                 )
 
                 SearchLoadState.Loading -> LoadingView(message = "Searching")
@@ -153,9 +160,12 @@ fun SearchScreen(
                 )
 
                 is SearchLoadState.Results -> SearchResults(
-                    response = current.response,
+                    result = current.result,
+                    onOpenItem = onOpenItem,
                     onOpenSeries = onOpenSeries,
                     onOpenAuthor = onOpenAuthor,
+                    onOpenFilter = onOpenFilter,
+                    onPlayEpisode = { itemId, episodeId -> container.playerController.playItem(itemId, episodeId) },
                 )
             }
         }
@@ -164,19 +174,18 @@ fun SearchScreen(
 
 @Composable
 private fun SearchResults(
-    response: AbsSearchResponse,
+    result: SearchUiResult,
+    onOpenItem: (String) -> Unit,
     onOpenSeries: (String, String) -> Unit,
     onOpenAuthor: (String, String) -> Unit,
+    onOpenFilter: ((String, String) -> Unit)?,
+    onPlayEpisode: (String, String) -> Unit,
 ) {
-    val hasAny = response.books.isNotEmpty() ||
-        response.podcasts.isNotEmpty() ||
-        response.series.isNotEmpty() ||
-        response.authors.isNotEmpty()
-    if (!hasAny) {
+    if (result.isEmpty()) {
         EmptyState(
             icon = Icons.Filled.Search,
             title = "No matches",
-            message = "Try another title, author or series.",
+            message = "Try another title, author, series or tag.",
         )
         return
     }
@@ -186,49 +195,92 @@ private fun SearchResults(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (response.authors.isNotEmpty()) {
-            item(key = "header-authors") { SectionHeader(title = "Authors") }
-            items(response.authors, key = { "author-${it.id ?: it.name}" }) { author ->
-                GroupedRow(
-                    title = author.name.orEmpty(),
-                    leading = { Icon(Icons.Filled.Person, contentDescription = null) },
-                    onClick = { onOpenAuthor(author.id.orEmpty(), author.name.orEmpty()) },
-                )
-            }
+        section("Authors", result.authors) { row ->
+            GroupedRow(
+                title = row.title,
+                subtitle = row.subtitle.ifBlank { null },
+                leading = { Icon(Icons.Filled.Person, contentDescription = null) },
+                onClick = { onOpenAuthor(row.filterValue.orEmpty(), row.title) },
+            )
         }
 
-        if (response.series.isNotEmpty()) {
-            item(key = "header-series") { SectionHeader(title = "Series") }
-            items(response.series, key = { "series-${it.id ?: it.name}" }) { series ->
-                GroupedRow(
-                    title = series.name.orEmpty(),
-                    subtitle = series.numBooks?.let { "$it books" },
-                    leading = { Icon(Icons.Rounded.Book, contentDescription = null) },
-                    onClick = { onOpenSeries(series.id.orEmpty(), series.name.orEmpty()) },
-                )
-            }
+        section("Series", result.series) { row ->
+            GroupedRow(
+                title = row.title,
+                subtitle = row.subtitle.ifBlank { null },
+                leading = { Icon(Icons.Rounded.Book, contentDescription = null) },
+                onClick = { onOpenSeries(row.filterValue.orEmpty(), row.title) },
+            )
         }
 
-        if (response.books.isNotEmpty()) {
-            item(key = "header-books") { SectionHeader(title = "Books") }
-            itemsIndexed(response.books, key = { index, book -> "book-$index-${book.title}" }) { _, book ->
-                GroupedRow(
-                    title = book.title.orEmpty(),
-                    subtitle = book.author,
-                    leading = { Icon(Icons.Rounded.Book, contentDescription = null) },
-                )
-            }
+        section("Books", result.books) { row ->
+            GroupedRow(
+                title = row.title,
+                subtitle = row.subtitle.ifBlank { null },
+                leading = { Icon(Icons.Rounded.Book, contentDescription = null) },
+                onClick = { row.libraryItemId?.let(onOpenItem) },
+            )
         }
 
-        if (response.podcasts.isNotEmpty()) {
-            item(key = "header-podcasts") { SectionHeader(title = "Podcasts") }
-            itemsIndexed(response.podcasts, key = { index, podcast -> "podcast-$index-${podcast.title}" }) { _, podcast ->
-                GroupedRow(
-                    title = podcast.title.orEmpty(),
-                    subtitle = podcast.author,
-                    leading = { Icon(Icons.Rounded.Podcasts, contentDescription = null) },
-                )
+        section("Podcasts", result.podcasts) { row ->
+            GroupedRow(
+                title = row.title,
+                subtitle = row.subtitle.ifBlank { null },
+                leading = { Icon(Icons.Rounded.Podcasts, contentDescription = null) },
+                onClick = { row.libraryItemId?.let(onOpenItem) },
+            )
+        }
+
+        section("Episodes", result.episodes) { row ->
+            GroupedRow(
+                title = row.title,
+                subtitle = row.subtitle.ifBlank { null },
+                leading = { Icon(Icons.Rounded.Podcasts, contentDescription = null) },
+                onClick = {
+                    val itemId = row.libraryItemId
+                    val episodeId = row.episodeId
+                    if (itemId != null && episodeId != null) onPlayEpisode(itemId, episodeId)
+                },
+            )
+        }
+
+        if (onOpenFilter != null) {
+            section("Narrators", result.narrators) { row ->
+                FilterRow(row, Icons.Rounded.RecordVoiceOver, onOpenFilter)
+            }
+            section("Tags", result.tags) { row ->
+                FilterRow(row, Icons.Rounded.Label, onOpenFilter)
+            }
+            section("Genres", result.genres) { row ->
+                FilterRow(row, Icons.Rounded.Category, onOpenFilter)
             }
         }
     }
+}
+
+/** A section with a header, shown only when it has rows. */
+private fun androidx.compose.foundation.lazy.LazyListScope.section(
+    title: String,
+    rows: List<SearchRow>,
+    row: @Composable (SearchRow) -> Unit,
+) {
+    if (rows.isEmpty()) return
+    item(key = "header-$title") { SectionHeader(title = title) }
+    items(rows, key = { it.id }) { current -> row(current) }
+}
+
+@Composable
+private fun FilterRow(
+    row: SearchRow,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onOpenFilter: (String, String) -> Unit,
+) {
+    val group = row.filterGroup ?: return
+    val value = row.filterValue ?: return
+    GroupedRow(
+        title = row.title,
+        subtitle = row.subtitle.ifBlank { null },
+        leading = { Icon(icon, contentDescription = null) },
+        onClick = { onOpenFilter(group, value) },
+    )
 }

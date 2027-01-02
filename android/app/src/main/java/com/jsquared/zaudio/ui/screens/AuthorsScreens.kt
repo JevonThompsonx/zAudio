@@ -1,27 +1,29 @@
 package com.jsquared.zaudio.ui.screens
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
+import com.jsquared.zaudio.ui.rememberKept
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.util.Base64
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,10 +32,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
 import com.jsquared.zaudio.data.api.AbsAuthor
 import com.jsquared.zaudio.data.api.AbsLibraryItem
+import com.jsquared.zaudio.data.api.displayTitle
+import com.jsquared.zaudio.data.api.imageUrl
 import com.jsquared.zaudio.data.download.DownloadStatus
+import com.jsquared.zaudio.ui.components.CoverImage
 import com.jsquared.zaudio.ui.components.EmptyState
 import com.jsquared.zaudio.ui.components.ErrorBanner
 import com.jsquared.zaudio.ui.components.LoadingView
@@ -55,7 +61,7 @@ private fun authorFilter(authorId: String): String {
     return "authors.$encoded"
 }
 
-/** Authors tab: every author in the active library, sorted by name. */
+/** Authors tab: every author in the active library, with a picture, book count and sort choice. */
 @Composable
 fun AuthorsScreen(
     container: AppContainer,
@@ -63,10 +69,14 @@ fun AuthorsScreen(
     onOpenAuthor: (String, String) -> Unit,
 ) {
     val api = remember(container) { container.apiClient() }
+    val authState by container.authRepository.authState.collectAsStateWithLifecycle()
+    val baseUrl = remember(authState) { container.authRepository.activeBaseUrl() }
+    val authHeaders = remember(authState) { container.authRepository.authHeaders() }
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var authors by remember { mutableStateOf<List<AbsAuthor>>(emptyList()) }
+    var authors by container.screens.rememberKept("authors/$libraryId") { emptyList<AbsAuthor>() }
+    var sort by rememberSaveable { mutableStateOf(AuthorSort.NAME) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -78,13 +88,20 @@ fun AuthorsScreen(
         loading = true
         error = null
         try {
-            authors = api.getAuthors(libraryId).authors.sortedBy { it.name.orEmpty().lowercase() }
+            authors = api.getAuthors(libraryId).authors
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             error = e.message ?: "Could not load authors."
         } finally {
             loading = false
+        }
+    }
+
+    val shown = remember(authors, sort) {
+        when (sort) {
+            AuthorSort.NAME -> sortAuthorsByName(authors)
+            AuthorSort.COUNT -> sortAuthorsByCount(authors)
         }
     }
 
@@ -115,15 +132,29 @@ fun AuthorsScreen(
                     contentPadding = browseContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    item(key = "sort") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AuthorSort.entries.forEach { option ->
+                                FilterChip(
+                                    selected = sort == option,
+                                    onClick = { sort = option },
+                                    label = { Text(option.label) },
+                                )
+                            }
+                        }
+                    }
                     error?.let { message ->
                         item(key = "error") {
                             ErrorBanner(message = message, onRetry = { reloadKey += 1 })
                         }
                     }
-                    items(authors, key = { it.id ?: it.name.orEmpty() }) { author ->
+                    items(shown, key = { it.id ?: it.name.orEmpty() }) { author ->
                         MediaListRow(
                             title = author.name?.takeIf { it.isNotBlank() } ?: "Unknown author",
                             subtitle = author.lastFirst?.takeIf { it.isNotBlank() } ?: "Author",
+                            meta = authorBookCountLabel(author.numBooks),
+                            coverUrl = baseUrl?.let { author.imageUrl(it) },
+                            authHeaders = authHeaders,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onOpenAuthor(author.id.orEmpty(), author.name.orEmpty()) },
                         )
@@ -134,7 +165,10 @@ fun AuthorsScreen(
     }
 }
 
-/** One author: bio plus the books in the active library that list this author. */
+/**
+ * One author: picture, bio, the series and the books in the active library.
+ * [onOpenSeries] is null when the app has no series screen to open; then the series are only listed.
+ */
 @Composable
 fun AuthorDetailScreen(
     container: AppContainer,
@@ -142,12 +176,14 @@ fun AuthorDetailScreen(
     authorName: String,
     onBack: () -> Unit,
     onOpenItem: (String) -> Unit,
+    onOpenSeries: ((String, String) -> Unit)? = null,
 ) {
     val api = remember(container) { container.apiClient() }
     val authState by container.authRepository.authState.collectAsStateWithLifecycle()
     val baseUrl = remember(authState) { container.authRepository.activeBaseUrl() }
     val authHeaders = remember(authState) { container.authRepository.authHeaders() }
     val downloads by container.downloadManager.downloads.collectAsStateWithLifecycle()
+    val me by container.user.collectAsStateWithLifecycle()
     val completedIds = remember(downloads) {
         downloads.values
             .filter { it.status == DownloadStatus.COMPLETED && it.episodeId == null }
@@ -157,9 +193,9 @@ fun AuthorDetailScreen(
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var author by remember { mutableStateOf<AbsAuthor?>(null) }
-    var books by remember { mutableStateOf<List<AbsLibraryItem>>(emptyList()) }
-    var totalBooks by remember { mutableStateOf<Int?>(null) }
+    var author by container.screens.rememberKept<AbsAuthor?>("author/$authorId") { null }
+    var books by container.screens.rememberKept("author-books/$authorId") { emptyList<AbsLibraryItem>() }
+    var totalBooks by container.screens.rememberKept<Int?>("author-total/$authorId") { null }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -167,8 +203,12 @@ fun AuthorDetailScreen(
         loading = true
         error = null
         try {
-            author = api.getAuthorDetail(authorId)
-            if (libraryId != null) {
+            val detail = api.getAuthor(authorId, include = "items,series", libraryId = libraryId)
+            author = detail
+            if (detail.libraryItems.isNotEmpty()) {
+                books = detail.libraryItems
+                totalBooks = detail.libraryItems.size
+            } else if (libraryId != null) {
                 val response = api.getLibraryItems(
                     libraryId = libraryId,
                     limit = AUTHOR_BOOK_PAGE,
@@ -191,9 +231,14 @@ fun AuthorDetailScreen(
 
     val current = author
     val bio = htmlToPlainText(current?.description)
+    val shownBooks = remember(books, me) {
+        withUserProgress(books, me?.mediaProgress.orEmpty())
+            .sortedBy { it.displayTitle.orEmpty().lowercase() }
+    }
+    val name = current?.name?.takeIf { it.isNotBlank() } ?: authorName
 
     Column(modifier = Modifier.fillMaxSize().browseScreenInsets()) {
-        BrowseTopBar(title = current?.name?.takeIf { it.isNotBlank() } ?: authorName, onBack = onBack)
+        BrowseTopBar(title = name, onBack = onBack)
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             when {
                 current == null && loading -> LoadingView()
@@ -207,10 +252,20 @@ fun AuthorDetailScreen(
                 ) {
                     item(key = "header") {
                         Panel(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = current?.name?.takeIf { it.isNotBlank() } ?: authorName,
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CoverImage(
+                                    coverUrl = baseUrl?.let { current.imageUrl(it) },
+                                    authHeaders = authHeaders,
+                                    contentDescription = "Picture of $name",
+                                    iconSize = 40.dp,
+                                    modifier = Modifier.size(96.dp),
+                                )
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    modifier = Modifier.padding(start = 16.dp),
+                                )
+                            }
                             if (bio.isNotEmpty()) {
                                 Text(
                                     text = bio,
@@ -226,6 +281,27 @@ fun AuthorDetailScreen(
                             ErrorBanner(message = message, onRetry = { reloadKey += 1 })
                         }
                     }
+                    if (current.series.isNotEmpty()) {
+                        item(key = "series-title") {
+                            Text(text = "Series", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                        }
+                        items(current.series, key = { it.id ?: it.name.orEmpty() }) { series ->
+                            val seriesName = series.name?.takeIf { it.isNotBlank() } ?: "Series"
+                            val seriesId = series.id
+                            if (onOpenSeries != null && seriesId != null) {
+                                Panel(modifier = Modifier.fillMaxWidth(), onClick = { onOpenSeries(seriesId, seriesName) }) {
+                                    Text(text = seriesName, style = MaterialTheme.typography.titleSmall)
+                                }
+                            } else {
+                                Panel(modifier = Modifier.fillMaxWidth()) {
+                                    Text(text = seriesName, style = MaterialTheme.typography.titleSmall)
+                                }
+                            }
+                        }
+                    }
+                    item(key = "books-title") {
+                        Text(text = "Books", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                    }
                     when {
                         libraryId == null -> item(key = "no-library") {
                             EmptyState(
@@ -234,7 +310,7 @@ fun AuthorDetailScreen(
                                 message = "Pick a library to see this author's books.",
                             )
                         }
-                        books.isEmpty() && !loading -> item(key = "no-books") {
+                        shownBooks.isEmpty() && !loading -> item(key = "no-books") {
                             EmptyState(
                                 icon = Icons.Rounded.Person,
                                 title = "No books here",
@@ -242,7 +318,7 @@ fun AuthorDetailScreen(
                             )
                         }
                     }
-                    items(books, key = { it.id ?: it.hashCode().toString() }) { book ->
+                    items(shownBooks, key = { it.id ?: it.hashCode().toString() }) { book ->
                         BrowseBookRow(
                             item = book,
                             baseUrl = baseUrl,

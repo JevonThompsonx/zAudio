@@ -2,6 +2,12 @@
 
 Newest first. A changed decision gets a new entry.
 
+## DEC-009 · Native Kotlin and Compose since 0.3.0
+
+- 2027-01-02. The app is native Kotlin with Jetpack Compose since 0.3.0.
+  Owner's choice: faster, smaller, direct use of Media3. The Flutter client
+  (up to 0.2.2) is no longer shipped.
+
 ## DEC-008 · The version code comes from pubspec.yaml
 
 - 2026-12-31. `version:` in `pubspec.yaml` is `MAJOR.MINOR.PATCH+N`, and `N`

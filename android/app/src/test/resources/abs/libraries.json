@@ -1,0 +1,73 @@
+{
+ "libraries": [
+  {
+   "id": "cc274316-fcd9-48ec-93e1-54bd16232073",
+   "name": "Audiobooks",
+   "folders": [
+    {
+     "id": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+     "fullPath": "/audiobooks",
+     "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+     "addedAt": 1798869719261
+    }
+   ],
+   "displayOrder": 1,
+   "icon": "database",
+   "mediaType": "book",
+   "provider": "audible",
+   "settings": {
+    "coverAspectRatio": 1,
+    "disableWatcher": false,
+    "autoScanCronExpression": null,
+    "skipMatchingMediaWithAsin": false,
+    "skipMatchingMediaWithIsbn": false,
+    "audiobooksOnly": false,
+    "epubsAllowScriptedContent": false,
+    "hideSingleBookSeries": false,
+    "onlyShowLaterBooksInContinueSeries": false,
+    "metadataPrecedence": [
+     "folderStructure",
+     "audioMetatags",
+     "nfoFile",
+     "txtFiles",
+     "opfFile",
+     "absMetadata"
+    ],
+    "markAsFinishedPercentComplete": null,
+    "markAsFinishedTimeRemaining": 10
+   },
+   "lastScan": 1798869725108,
+   "lastScanVersion": "3.0.1",
+   "createdAt": 1798869719253,
+   "lastUpdate": 1798869725108
+  },
+  {
+   "id": "f16cdf78-c17b-44b8-8aa2-96627fe139f2",
+   "name": "Podcasts",
+   "folders": [
+    {
+     "id": "cd63cfca-df04-4445-ad92-c4024057cef0",
+     "fullPath": "/podcasts",
+     "libraryId": "f16cdf78-c17b-44b8-8aa2-96627fe139f2",
+     "addedAt": 1798869719287
+    }
+   ],
+   "displayOrder": 2,
+   "icon": "database",
+   "mediaType": "podcast",
+   "provider": "itunes",
+   "settings": {
+    "coverAspectRatio": 1,
+    "disableWatcher": false,
+    "autoScanCronExpression": null,
+    "podcastSearchRegion": "us",
+    "markAsFinishedPercentComplete": null,
+    "markAsFinishedTimeRemaining": 10
+   },
+   "lastScan": 1798869719737,
+   "lastScanVersion": "3.0.1",
+   "createdAt": 1798869719280,
+   "lastUpdate": 1798869719737
+  }
+ ]
+}

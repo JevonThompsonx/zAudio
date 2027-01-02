@@ -25,14 +25,11 @@ zMedia of your own are optional.
 
 ## Build
 
-Flutter 3.50.3 and the Android SDK.
+JDK 17 and the Android SDK (compileSdk 37, targetSdk 37, minSdk 33 / Android 13).
+Android 13 or newer, arm64 phones.
 
 ```bash
-flutter pub get
-dart run build_runner build
-flutter analyze
-flutter test
-flutter build apk --release --target-platform android-arm64
+cd android && export ANDROID_HOME=<your Android SDK> && ./gradlew :app:assembleDebug
 ```
 
 Tests of the Android code: `cd android && ./gradlew :app:testDebugUnitTest`.

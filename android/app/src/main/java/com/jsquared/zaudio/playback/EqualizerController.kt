@@ -6,10 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
 
-/**
- * Snapshot of the equalizer and loudness enhancer state.
- */
+@Serializable
 data class EqualizerState(
     val enabled: Boolean = false,
     val presetIndex: Int = -1,
@@ -26,7 +25,6 @@ class EqualizerController {
     private var audioSessionId: Int = -1
     private val bandLevels: MutableList<Int> = mutableListOf()
 
-    // Band levels in dB for the known presets, used by setPreset.
     private val presets: List<List<Int>> =
         listOf(
             listOf(0, 0, 0, 0, 0, 0, 0, 0),
@@ -36,21 +34,30 @@ class EqualizerController {
     private val _state = MutableStateFlow(EqualizerState())
     val state: StateFlow<EqualizerState> = _state.asStateFlow()
 
-    /**
-     * Attaches the audiofx effects. Some emulators and devices refuse
-     * audiofx; the failure is swallowed and the controller keeps working
-     * with the software-only state.
-     */
     fun attach(audioSessionId: Int) {
         this.audioSessionId = audioSessionId
-        release()
+        releaseEffects()
         try {
-            equalizer = Equalizer(0, audioSessionId)
+            val eq = Equalizer(0, audioSessionId)
+            equalizer = eq
             loudnessEnhancer = LoudnessEnhancer(audioSessionId)
+            val bandCount = eq.numberOfBands.toInt().coerceAtLeast(0)
+            while (bandLevels.size < bandCount) bandLevels.add(0)
+            applyToEffects()
         } catch (e: Throwable) {
             equalizer = null
             loudnessEnhancer = null
         }
+        updateState()
+    }
+
+    fun restore(state: EqualizerState) {
+        enabled = state.enabled
+        presetIndex = state.presetIndex
+        boost = state.boost
+        bandLevels.clear()
+        bandLevels.addAll(state.bandLevels)
+        applyToEffects()
         updateState()
     }
 
@@ -61,7 +68,7 @@ class EqualizerController {
     }
 
     fun setBandLevel(band: Int, levelMb: Float) {
-        val clamped = levelMb.coerceAtLeast(-40f).coerceAtMost(40f)
+        val clamped = levelMb.coerceIn(-1500f, 1500f)
         if (band in bandLevels.indices) {
             bandLevels[band] = clamped.toInt()
         }
@@ -73,19 +80,20 @@ class EqualizerController {
         presetIndex = index
         val preset = presets.getOrNull(index)
         if (preset != null) {
-            for ((band, level) in preset.withIndex()) {
+            preset.forEachIndexed { band, level ->
+                if (band < bandLevels.size) bandLevels[band] = level
                 setBandLevelOnEqualizer(band, level.toFloat())
             }
         } else {
             val eq = equalizer
             if (eq != null) {
                 try {
-                    val presetCount = eq.numberOfPresets
-                    if (index in 0 until presetCount.toInt()) {
+                    val presetCount = eq.numberOfPresets.toInt()
+                    if (index in 0 until presetCount) {
                         eq.usePreset(index.toShort())
                     }
                 } catch (e: Throwable) {
-                    // Device presets are not accessible.
+                    // Some devices do not expose preset selection.
                 }
             }
         }
@@ -94,11 +102,24 @@ class EqualizerController {
 
     fun setBoostMb(mb: Float) {
         boost = mb
-        loudnessEnhancer?.setTargetGain(mb.toInt())
+        try {
+            loudnessEnhancer?.setTargetGain(mb.toInt())
+        } catch (e: Throwable) {
+            // Unsupported on some audio sessions.
+        }
         updateState()
     }
 
     fun release() {
+        releaseEffects()
+        enabled = false
+        presetIndex = -1
+        boost = 0.0f
+        bandLevels.clear()
+        updateState()
+    }
+
+    private fun releaseEffects() {
         try {
             equalizer?.release()
         } catch (e: Throwable) {
@@ -111,11 +132,26 @@ class EqualizerController {
         }
         equalizer = null
         loudnessEnhancer = null
-        bandLevels.clear()
-        enabled = false
-        presetIndex = -1
-        boost = 0.0f
-        updateState()
+    }
+
+    private fun applyToEffects() {
+        val eq = equalizer ?: return
+        try {
+            eq.setEnabled(enabled)
+            bandLevels.forEachIndexed { band, level ->
+                runCatching { eq.setBandLevel(band.toShort(), level.toShort()) }
+            }
+            if (presetIndex >= 0 && presetIndex >= presets.size) {
+                val presetCount = eq.numberOfPresets.toInt()
+                if (presetIndex in 0 until presetCount) {
+                    runCatching { eq.usePreset(presetIndex.toShort()) }
+                }
+            }
+            loudnessEnhancer?.setTargetGain(boost.toInt())
+            loudnessEnhancer?.enabled = boost != 0.0f
+        } catch (e: Throwable) {
+            // The session can disappear while applying saved state.
+        }
     }
 
     private fun setBandLevelOnEqualizer(band: Int, levelMb: Float) {
@@ -123,7 +159,7 @@ class EqualizerController {
         try {
             effect.setBandLevel(band.toShort(), levelMb.toInt().toShort())
         } catch (e: Throwable) {
-            // Some devices have no band control.
+            // This device does not support that band.
         }
     }
 

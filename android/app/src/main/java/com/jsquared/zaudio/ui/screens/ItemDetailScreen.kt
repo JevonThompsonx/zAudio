@@ -1,5 +1,10 @@
 package com.jsquared.zaudio.ui.screens
 
+import com.jsquared.zaudio.ui.rememberKept
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,11 +25,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jsquared.zaudio.AppContainer
+import com.jsquared.zaudio.data.api.AbsAudioTrack
 import com.jsquared.zaudio.data.api.AbsApiClient
 import com.jsquared.zaudio.data.api.AbsLibraryItem
 import com.jsquared.zaudio.data.api.AbsMediaProgress
 import com.jsquared.zaudio.data.api.AbsPodcastEpisode
 import com.jsquared.zaudio.data.api.AbsUser
+import com.jsquared.zaudio.data.api.ProgressPatchRequest
 import com.jsquared.zaudio.data.api.coverUrl
 import com.jsquared.zaudio.data.api.displayAuthor
 import com.jsquared.zaudio.data.api.displayTitle
@@ -33,7 +40,8 @@ import com.jsquared.zaudio.data.api.isPodcast
 import com.jsquared.zaudio.data.download.DownloadEntry
 import com.jsquared.zaudio.data.download.DownloadStatus
 import com.jsquared.zaudio.playback.ChapterInfo
-import com.jsquared.zaudio.playback.PlayerController
+import com.jsquared.zaudio.playback.QueueEntry
+import com.jsquared.zaudio.playback.findChapterIndex
 import com.jsquared.zaudio.playback.formatDurationMs
 import com.jsquared.zaudio.ui.components.CoverImage
 import com.jsquared.zaudio.ui.components.EmptyState
@@ -45,10 +53,37 @@ import com.jsquared.zaudio.ui.components.Panel
 import com.jsquared.zaudio.ui.components.PrimaryButton
 import com.jsquared.zaudio.ui.components.QuietButton
 import com.jsquared.zaudio.ui.components.SectionHeader
+import com.jsquared.zaudio.ui.screens.item.BookPlayPanel
+import com.jsquared.zaudio.ui.screens.item.BookmarksSection
+import com.jsquared.zaudio.ui.screens.item.ChapterEmptyNote
+import com.jsquared.zaudio.ui.screens.item.ChapterRow
+import com.jsquared.zaudio.ui.screens.item.DownloadShown
+import com.jsquared.zaudio.ui.screens.item.EpisodeControls
+import com.jsquared.zaudio.ui.screens.item.EpisodeDescriptionDialog
+import com.jsquared.zaudio.ui.screens.item.EpisodeFacts
+import com.jsquared.zaudio.ui.screens.item.EpisodeFilter
+import com.jsquared.zaudio.ui.screens.item.EpisodeRow
+import com.jsquared.zaudio.ui.screens.item.EpisodeSort
+import com.jsquared.zaudio.ui.screens.item.ItemActionsMenu
+import com.jsquared.zaudio.ui.screens.item.ItemDownloads
+import com.jsquared.zaudio.ui.screens.item.ItemMenuAction
+import com.jsquared.zaudio.ui.screens.item.ItemPlace
+import com.jsquared.zaudio.ui.screens.item.PlayStep
+import com.jsquared.zaudio.ui.screens.item.arrangeEpisodes
+import com.jsquared.zaudio.ui.screens.item.chapterInfos
+import com.jsquared.zaudio.ui.screens.item.currentPlace
+import com.jsquared.zaudio.ui.screens.item.downloadShown
+import com.jsquared.zaudio.ui.screens.item.episodeDateMs
+import com.jsquared.zaudio.ui.screens.item.itemBookmarkBook
+import com.jsquared.zaudio.ui.screens.item.placeLine
+import com.jsquared.zaudio.ui.screens.item.playFrom
+import com.jsquared.zaudio.ui.screens.item.playStep
+import com.jsquared.zaudio.ui.screens.item.resetQuestionText
+import com.jsquared.zaudio.ui.screens.item.partialFraction
+import com.jsquared.zaudio.ui.screens.player.bookmarkNameOrDefault
+import com.jsquared.zaudio.ui.screens.player.defaultBookmarkName
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 // ---------------------------------------------------------------------------
 // Shared browse helpers (internal: used by the other browse screens in this package)
@@ -173,22 +208,21 @@ internal fun DownloadControl(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val status = entry?.status
-    val active = status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING
+    val shown = downloadShown(entry)
     val percent = entry?.let(::downloadPercent)
 
     if (compact) {
-        when {
-            active -> IconButton(onClick = onCancel, enabled = enabled, modifier = modifier) {
+        when (shown) {
+            DownloadShown.QUEUED, DownloadShown.RUNNING -> IconButton(onClick = onCancel, enabled = enabled, modifier = modifier) {
                 Icon(Icons.Rounded.Close, contentDescription = "Cancel download of $subject")
             }
-            status == DownloadStatus.COMPLETED -> IconButton(onClick = onDeleteRequest, enabled = enabled, modifier = modifier) {
+            DownloadShown.DONE -> IconButton(onClick = onDeleteRequest, enabled = enabled, modifier = modifier) {
                 Icon(Icons.Rounded.Delete, contentDescription = "Delete download of $subject")
             }
-            status == DownloadStatus.FAILED -> IconButton(onClick = onDownload, enabled = enabled, modifier = modifier) {
+            DownloadShown.FAILED -> IconButton(onClick = onDownload, enabled = enabled, modifier = modifier) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Retry download of $subject")
             }
-            else -> IconButton(onClick = onDownload, enabled = enabled, modifier = modifier) {
+            DownloadShown.NONE -> IconButton(onClick = onDownload, enabled = enabled, modifier = modifier) {
                 Icon(Icons.Rounded.Download, contentDescription = "Download $subject")
             }
         }
@@ -196,8 +230,16 @@ internal fun DownloadControl(
     }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        when {
-            active -> {
+        when (shown) {
+            DownloadShown.QUEUED -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = entry?.waitingReason ?: "Queued",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                QuietButton(label = "Cancel", onClick = onCancel, enabled = enabled, icon = Icons.Rounded.Close)
+            }
+            DownloadShown.RUNNING -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = if (percent == null) "Downloading\u2026" else "Downloading $percent%",
@@ -211,23 +253,28 @@ internal fun DownloadControl(
                 } else {
                     LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                 }
-            }
-            status == DownloadStatus.COMPLETED -> {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.DownloadDone,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                if (entry != null && entry.totalBytes > 0L) {
                     Text(
-                        text = "Downloaded \u00B7 ${formatBytes(entry?.downloadedBytes ?: 0L)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        text = "${formatBytes(entry.downloadedBytes)} of ${formatBytes(entry.totalBytes)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    QuietButton(label = "Delete download", onClick = onDeleteRequest, enabled = enabled, icon = Icons.Rounded.Delete)
                 }
             }
-            status == DownloadStatus.FAILED -> {
+            DownloadShown.DONE -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.DownloadDone,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "Downloaded \u00B7 ${formatBytes(entry?.downloadedBytes ?: 0L)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                )
+                QuietButton(label = "Delete download", onClick = onDeleteRequest, enabled = enabled, icon = Icons.Rounded.Delete)
+            }
+            DownloadShown.FAILED -> {
                 Text(
                     text = entry?.errorMessage ?: "Download failed.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -235,546 +282,12 @@ internal fun DownloadControl(
                 )
                 QuietButton(label = "Retry download", onClick = onDownload, enabled = enabled, icon = Icons.Rounded.Refresh)
             }
-            else -> QuietButton(
+            DownloadShown.NONE -> QuietButton(
                 label = "Download",
                 onClick = onDownload,
                 enabled = enabled,
                 icon = Icons.Rounded.Download,
                 modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-/** Starts playback. With [seekMs], seeks once the player has loaded this item. */
-private suspend fun playFrom(
-    player: PlayerController,
-    itemId: String,
-    episodeId: String?,
-    seekMs: Long?,
-) {
-    val now = player.uiState.value
-    if (seekMs != null && now.itemId == itemId && now.episodeId == episodeId) {
-        player.seekTo(seekMs)
-        return
-    }
-    player.playItem(itemId, episodeId)
-    if (seekMs == null) return
-    val ready = withTimeoutOrNull(PLAYER_READY_TIMEOUT_MS) {
-        player.uiState.first { it.itemId == itemId && it.episodeId == episodeId && it.durationMs > 0L }
-    }
-    if (ready != null) player.seekTo(seekMs)
-}
-
-/** Plays a book and jumps to a chapter by index in the player's chapter list. */
-private suspend fun playChapter(player: PlayerController, itemId: String, index: Int) {
-    val now = player.uiState.value
-    if (now.itemId == itemId && now.chapters.isNotEmpty()) {
-        player.seekToChapter(index)
-        return
-    }
-    player.playItem(itemId, null)
-    val ready = withTimeoutOrNull(PLAYER_READY_TIMEOUT_MS) {
-        player.uiState.first { it.itemId == itemId && it.chapters.isNotEmpty() }
-    }
-    if (ready != null) player.seekToChapter(index)
-}
-
-private const val PLAYER_READY_TIMEOUT_MS = 20_000L
-
-// ---------------------------------------------------------------------------
-// Item detail
-// ---------------------------------------------------------------------------
-
-@Composable
-fun ItemDetailScreen(
-    container: AppContainer,
-    itemId: String,
-    onBack: () -> Unit,
-    onOpenSeries: (String, String) -> Unit,
-    onOpenAuthor: (String, String) -> Unit,
-    onOpenPlayer: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val api: AbsApiClient = remember(container) { container.apiClient() }
-    val authState by container.authRepository.authState.collectAsStateWithLifecycle()
-    val baseUrl = remember(authState) { container.authRepository.activeBaseUrl() }
-    val authHeaders = remember(authState) { container.authRepository.authHeaders() }
-    val downloads by container.downloadManager.downloads.collectAsStateWithLifecycle()
-    val player by container.playerController.uiState.collectAsStateWithLifecycle()
-    val localCoverPath = remember(downloads, itemId) { container.downloadManager.getLocalCoverPath(itemId) }
-
-    var reloadKey by remember { mutableIntStateOf(0) }
-    var loadedItem by remember { mutableStateOf<AbsLibraryItem?>(null) }
-    var me by remember { mutableStateOf<AbsUser?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    var loadError by remember { mutableStateOf<String?>(null) }
-    var actionError by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var descriptionExpanded by remember { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<DownloadEntry?>(null) }
-
-    LaunchedEffect(itemId, reloadKey) {
-        loading = true
-        loadError = null
-        try {
-            loadedItem = api.getItem(itemId)
-            me = api.getMe()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            loadError = e.message ?: "Could not load this item."
-        } finally {
-            loading = false
-        }
-    }
-
-    // Runs one server change at a time, then reloads the user so progress and bookmarks match the server.
-    fun runAction(block: suspend () -> Unit) {
-        if (busy) return
-        scope.launch {
-            busy = true
-            actionError = null
-            try {
-                block()
-                me = api.getMe()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                actionError = e.message ?: "That did not work. Try again."
-            } finally {
-                busy = false
-            }
-        }
-    }
-
-    val loaded = loadedItem
-    Box(modifier = Modifier.fillMaxSize().browseScreenInsets()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            BrowseTopBar(title = loaded?.displayTitle ?: "Item", onBack = onBack)
-            when {
-                loaded == null && loading -> LoadingView(modifier = Modifier.weight(1f))
-                loaded == null -> Column(modifier = Modifier.padding(16.dp)) {
-                    ErrorBanner(
-                        message = loadError ?: "Could not load this item.",
-                        onRetry = { reloadKey += 1 },
-                    )
-                }
-                else -> {
-                    val progress = me?.mediaProgress?.firstOrNull {
-                        it.libraryItemId == itemId && it.episodeId == null
-                    } ?: loaded.userMediaProgress
-                    val finished = progress?.isFinished == true
-                    val resumeSec = progress?.currentTime ?: 0L
-                    val durationSec = loaded.durationSeconds
-                    val bookEntry = downloads.values.firstOrNull { it.itemId == itemId && it.episodeId == null }
-                    val bookmarks = me?.bookmarks.orEmpty()
-                        .filter { it.libraryItemId == itemId }
-                        .sortedBy { it.time ?: 0L }
-                    val isPodcast = loaded.isPodcast
-                    val episodes: List<AbsPodcastEpisode> = loaded.media?.episodes.orEmpty()
-                    val chapters: List<ChapterInfo> =
-                        if (!isPodcast && player.itemId == itemId) player.chapters else emptyList()
-
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        LazyColumn(
-                            modifier = Modifier.browseWidth(),
-                            contentPadding = browseContentPadding(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            item(key = "hero") {
-                                ItemHero(
-                                    item = loaded,
-                                    baseUrl = baseUrl,
-                                    authHeaders = authHeaders,
-                                    localCoverPath = localCoverPath,
-                                    onOpenAuthor = onOpenAuthor,
-                                    onOpenSeries = onOpenSeries,
-                                )
-                            }
-
-                            if (!isPodcast) {
-                                item(key = "actions") {
-                                    Panel(modifier = Modifier.fillMaxWidth()) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            PrimaryButton(
-                                                label = if (resumeSec > 0L && !finished) "Resume" else "Play",
-                                                icon = Icons.Rounded.PlayArrow,
-                                                enabled = !busy,
-                                                modifier = Modifier.fillMaxWidth(),
-                                                onClick = {
-                                                    scope.launch { playFrom(container.playerController, itemId, null, null) }
-                                                    onOpenPlayer()
-                                                },
-                                            )
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            ) {
-                                                QuietButton(
-                                                    label = if (finished) "Mark unfinished" else "Mark finished",
-                                                    icon = Icons.Rounded.CheckCircle,
-                                                    enabled = !busy,
-                                                    modifier = Modifier.weight(1f),
-                                                    onClick = {
-                                                        runAction {
-                                                            api.updateProgress(
-                                                                itemId = itemId,
-                                                                episodeId = null,
-                                                                currentTime = durationSec,
-                                                                duration = durationSec,
-                                                                isFinished = !finished,
-                                                            )
-                                                        }
-                                                    },
-                                                )
-                                                QuietButton(
-                                                    label = "Reset progress",
-                                                    icon = Icons.Rounded.Replay,
-                                                    enabled = !busy && (resumeSec > 0L || finished),
-                                                    modifier = Modifier.weight(1f),
-                                                    onClick = {
-                                                        runAction {
-                                                            api.updateProgress(
-                                                                itemId = itemId,
-                                                                episodeId = null,
-                                                                currentTime = 0L,
-                                                                duration = durationSec,
-                                                                isFinished = false,
-                                                            )
-                                                        }
-                                                    },
-                                                )
-                                            }
-                                            DownloadControl(
-                                                entry = bookEntry,
-                                                subject = loaded.displayTitle ?: "this book",
-                                                compact = false,
-                                                enabled = !busy,
-                                                onDownload = { container.enqueueItemDownload(loaded) },
-                                                onCancel = { bookEntry?.let { container.downloadManager.cancelDownload(it.id) } },
-                                                onDeleteRequest = { pendingDelete = bookEntry },
-                                                modifier = Modifier.fillMaxWidth(),
-                                            )
-                                            actionError?.let { message ->
-                                                ErrorBanner(message = message, onDismiss = { actionError = null })
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            val description = htmlToPlainText(loaded.media?.description)
-                            if (description.isNotEmpty()) {
-                                item(key = "about") {
-                                    Panel(modifier = Modifier.fillMaxWidth()) {
-                                        SectionHeader(title = "About")
-                                        Text(
-                                            text = description,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            maxLines = if (descriptionExpanded) Int.MAX_VALUE else 6,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        QuietButton(
-                                            label = if (descriptionExpanded) "Show less" else "Show more",
-                                            onClick = { descriptionExpanded = !descriptionExpanded },
-                                            modifier = Modifier.align(Alignment.End),
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (!isPodcast) {
-                                item(key = "chapters") {
-                                    Panel(modifier = Modifier.fillMaxWidth()) {
-                                        SectionHeader(title = "Chapters")
-                                        if (chapters.isEmpty()) {
-                                            Text(
-                                                text = "Chapters appear here after this book starts playing.",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                            )
-                                        }
-                                    }
-                                }
-                                itemsIndexed(
-                                    chapters,
-                                    key = { index, chapter -> "ch-$index-${chapter.startMs}" },
-                                ) { index, chapter ->
-                                    GroupedRow(
-                                        title = chapter.title.ifBlank { "Chapter ${index + 1}" },
-                                        subtitle = formatDurationMs(chapter.startMs),
-                                        modifier = Modifier.fillMaxWidth(),
-                                        onClick = {
-                                            scope.launch { playChapter(container.playerController, itemId, index) }
-                                            onOpenPlayer()
-                                        },
-                                    )
-                                }
-                            }
-
-                            if (isPodcast) {
-                                item(key = "episodes-header") {
-                                    SectionHeader(title = "Episodes")
-                                }
-                                items(episodes, key = { ep -> ep.id ?: "index-${ep.index}" }) { episode ->
-                                    val epProgress = me?.mediaProgress?.firstOrNull {
-                                        it.libraryItemId == itemId && it.episodeId == episode.id
-                                    }
-                                    val epEntry = downloads.values.firstOrNull {
-                                        it.itemId == itemId && it.episodeId == episode.id
-                                    }
-                                    EpisodeRow(
-                                        episode = episode,
-                                        progress = epProgress,
-                                        entry = epEntry,
-                                        enabled = !busy,
-                                        onPlay = {
-                                            scope.launch { playFrom(container.playerController, itemId, episode.id, null) }
-                                            onOpenPlayer()
-                                        },
-                                        onDownload = { container.enqueueItemDownload(loaded, episode.id) },
-                                        onCancel = { epEntry?.let { container.downloadManager.cancelDownload(it.id) } },
-                                        onDeleteRequest = { pendingDelete = epEntry },
-                                    )
-                                }
-                            }
-
-                            item(key = "bookmarks-header") {
-                                Panel(modifier = Modifier.fillMaxWidth()) {
-                                    SectionHeader(title = "Bookmarks")
-                                    QuietButton(
-                                        label = "Add bookmark at current position",
-                                        icon = Icons.Rounded.BookmarkAdd,
-                                        enabled = !busy,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        onClick = {
-                                            val seconds = (player.positionMs.takeIf { player.itemId == itemId } ?: 0L) / 1000L
-                                            runAction {
-                                                api.createBookmark(
-                                                    itemId = itemId,
-                                                    time = seconds,
-                                                    title = "Bookmark at ${formatDurationMs(seconds * 1000L)}",
-                                                )
-                                            }
-                                        },
-                                    )
-                                    if (bookmarks.isEmpty()) {
-                                        Text(
-                                            text = "No bookmarks yet.",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                        )
-                                    }
-                                }
-                            }
-                            items(bookmarks, key = { bm -> "bm-${bm.time ?: 0L}" }) { bookmark ->
-                                val seconds = bookmark.time ?: 0L
-                                GroupedRow(
-                                    title = bookmark.title?.takeIf { it.isNotBlank() } ?: "Bookmark",
-                                    subtitle = formatDurationMs(seconds * 1000L),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onClick = {
-                                        scope.launch { playFrom(container.playerController, itemId, null, seconds * 1000L) }
-                                        onOpenPlayer()
-                                    },
-                                    trailing = {
-                                        IconButton(
-                                            onClick = { runAction { api.deleteBookmark(itemId, seconds) } },
-                                            enabled = !busy,
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.Delete,
-                                                contentDescription = "Delete bookmark at ${formatDurationMs(seconds * 1000L)}",
-                                            )
-                                        }
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    pendingDelete?.let { entry ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete download?") },
-            text = {
-                Text("\u201C${entry.title}\u201D is removed from this phone. Your server copy is not changed.")
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    container.downloadManager.deleteDownload(entry.id)
-                    pendingDelete = null
-                }) { Text("Delete") }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
-            },
-        )
-    }
-}
-
-@Composable
-private fun ItemHero(
-    item: AbsLibraryItem,
-    baseUrl: String?,
-    authHeaders: Map<String, String>,
-    localCoverPath: String?,
-    onOpenAuthor: (String, String) -> Unit,
-    onOpenSeries: (String, String) -> Unit,
-) {
-    val media = item.media
-    val title = item.displayTitle?.takeIf { it.isNotBlank() } ?: "Untitled"
-    val authors = media?.authors.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
-    val fallbackAuthor = media?.author?.takeIf { it.isNotBlank() && authors.isEmpty() }
-    val series = item.collapsedSeries?.takeIf { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
-    val metaLine = listOfNotNull(
-        item.durationSeconds.takeIf { it > 0L }?.let { formatDurationMs(it * 1000L) },
-        media?.publishedYear?.takeIf { it.isNotBlank() },
-        media?.narrator?.takeIf { it.isNotBlank() }?.let { "Narrated by $it" },
-    ).joinToString(" \u00B7 ")
-
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val wide = maxWidth >= 600.dp
-        val coverSize = if (wide) 220.dp else 168.dp
-
-        val cover: @Composable () -> Unit = {
-            CoverImage(
-                coverUrl = coverUrlFor(item, baseUrl),
-                localCoverPath = localCoverPath,
-                authHeaders = authHeaders,
-                contentDescription = "Cover of $title",
-                modifier = Modifier.size(coverSize),
-            )
-        }
-        val info: @Composable ColumnScope.() -> Unit = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = if (wide) TextAlign.Start else TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
-            media?.subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (authors.isNotEmpty() || fallbackAuthor != null || series != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, if (wide) Alignment.Start else Alignment.CenterHorizontally),
-                ) {
-                    authors.forEach { author ->
-                        AssistChip(
-                            onClick = { onOpenAuthor(author.id.orEmpty(), author.name.orEmpty()) },
-                            label = { Text(author.name.orEmpty()) },
-                        )
-                    }
-                    fallbackAuthor?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                }
-            }
-            series?.let { s ->
-                AssistChip(
-                    onClick = { onOpenSeries(s.id.orEmpty(), s.name.orEmpty()) },
-                    label = {
-                        Text(
-                            text = listOfNotNull(s.name, item.seriesSequence?.takeIf { it.isNotBlank() }?.let { "#$it" })
-                                .joinToString(" "),
-                        )
-                    },
-                )
-            }
-            if (metaLine.isNotEmpty()) {
-                Text(
-                    text = metaLine,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
-        if (wide) {
-            Row(verticalAlignment = Alignment.Top) {
-                cover()
-                Spacer(modifier = Modifier.width(20.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), content = info)
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                cover()
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = info,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EpisodeRow(
-    episode: AbsPodcastEpisode,
-    progress: AbsMediaProgress?,
-    entry: DownloadEntry?,
-    enabled: Boolean,
-    onPlay: () -> Unit,
-    onDownload: () -> Unit,
-    onCancel: () -> Unit,
-    onDeleteRequest: () -> Unit,
-) {
-    val title = episode.title?.takeIf { it.isNotBlank() } ?: "Episode"
-    val label = episode.episode?.takeIf { it.isNotBlank() }?.let { "Episode $it \u00B7 $title" } ?: title
-    val meta = listOfNotNull(
-        episode.pubDate?.takeIf { it.isNotBlank() },
-        episode.duration?.takeIf { it > 0L }?.let { formatDurationMs(it * 1000L) },
-        if (progress?.isFinished == true) "Finished" else null,
-    ).joinToString(" \u00B7 ")
-    val fraction = (progress?.progress ?: 0.0).toFloat()
-
-    Panel(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (fraction > 0f && fraction < 1f && progress?.isFinished != true) {
-                    LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-                }
-            }
-            IconButton(onClick = onPlay, enabled = enabled) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Play episode $title")
-            }
-            DownloadControl(
-                entry = entry,
-                subject = "episode $title",
-                compact = true,
-                enabled = enabled,
-                onDownload = onDownload,
-                onCancel = onCancel,
-                onDeleteRequest = onDeleteRequest,
             )
         }
     }
@@ -804,4 +317,652 @@ internal fun BrowseBookRow(
         isDownloaded = isDownloaded,
         onClick = onOpen,
     )
+}
+
+// ---------------------------------------------------------------------------
+// Item detail
+// ---------------------------------------------------------------------------
+
+/** A question the person must answer before a change is made. */
+private sealed interface ItemQuestion {
+    data object ResetBook : ItemQuestion
+    data class RemoveDownload(val entry: DownloadEntry) : ItemQuestion
+}
+
+@Composable
+fun ItemDetailScreen(
+    container: AppContainer,
+    itemId: String,
+    onBack: () -> Unit,
+    onOpenSeries: (String, String) -> Unit,
+    onOpenAuthor: (String, String) -> Unit,
+    onOpenPlayer: () -> Unit,
+    /** Opens the edit screen. Null hides the edit line, so nothing shows that does nothing. */
+    onOpenEdit: ((String) -> Unit)? = null,
+    /** Opens the collection or playlist chooser. Null hides that line. */
+    onAddToList: ((String, String?) -> Unit)? = null,
+) {
+    val scope = rememberCoroutineScope()
+    val api: AbsApiClient = remember(container) { container.apiClient() }
+    val authState by container.authRepository.authState.collectAsStateWithLifecycle()
+    val baseUrl = remember(authState) { container.authRepository.activeBaseUrl() }
+    val authHeaders = remember(authState) { container.authRepository.authHeaders() }
+    val downloads by ItemDownloads.entries(container).collectAsStateWithLifecycle()
+    val player by container.playerController.uiState.collectAsStateWithLifecycle()
+    val user by container.user.collectAsStateWithLifecycle()
+    val canDownload = remember(user) { container.canDownload() }
+    val canEdit = remember(user) { container.canUpdate() }
+    val localCoverPath = remember(downloads, itemId) { ItemDownloads.coverPath(container, itemId) }
+    val bookmarks = remember(itemId) { itemBookmarkBook(container, itemId) }
+    val bookmarkState by bookmarks.state.collectAsStateWithLifecycle()
+
+    var reloadKey by remember { mutableIntStateOf(0) }
+    var loadedItem by container.screens.rememberKept<AbsLibraryItem?>("item/$itemId") { null }
+    var me by remember { mutableStateOf<AbsUser?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var actionError by remember { mutableStateOf<String?>(null) }
+    var failedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var descriptionCut by remember { mutableStateOf(false) }
+    var descriptionExpanded by remember { mutableStateOf(false) }
+    var question by remember { mutableStateOf<ItemQuestion?>(null) }
+    var describing by remember { mutableStateOf<AbsPodcastEpisode?>(null) }
+    var episodeFilter by rememberSaveable { mutableStateOf(EpisodeFilter.ALL) }
+    var episodeSort by rememberSaveable { mutableStateOf(EpisodeSort.NEWEST) }
+
+    LaunchedEffect(itemId, reloadKey) {
+        loading = true
+        loadError = null
+        try {
+            loadedItem = api.getItem(itemId)
+            me = container.refreshUser().getOrThrow()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            loadError = e.message ?: "Could not load this item."
+        } finally {
+            loading = false
+        }
+    }
+
+    LaunchedEffect(bookmarks, reloadKey) {
+        bookmarks.refresh()
+    }
+
+    // Runs one server change at a time, then reloads the user so progress and bookmarks match the server.
+    fun runAction(block: suspend () -> Unit) {
+        if (busy) return
+        scope.launch {
+            busy = true
+            actionError = null
+            failedAction = null
+            try {
+                block()
+                me = container.refreshUser().getOrThrow()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                actionError = e.message ?: "That did not work. Try again."
+                failedAction = { runAction(block) }
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    val loaded = loadedItem
+    val isPodcast = loaded?.isPodcast == true
+    val player0 = player
+    val bookProgress = me?.mediaProgress?.firstOrNull { it.libraryItemId == itemId && it.episodeId == null }
+        ?: loaded?.userMediaProgress
+    val bookFinished = bookProgress?.isFinished == true
+    val bookDurationMs = (loaded?.durationSeconds ?: 0L) * 1000L
+    val bookLoadedHere = player0.itemId == itemId && player0.episodeId == null
+    val bookPlace = currentPlace(
+        isLoadedHere = bookLoadedHere,
+        livePositionMs = player0.positionMs,
+        liveDurationMs = player0.durationMs,
+        progress = bookProgress,
+        fallbackDurationMs = bookDurationMs,
+    )
+    val bookPlaying = bookLoadedHere && player0.isPlaying
+    val bookEntry = downloads.values.firstOrNull { it.itemId == itemId && it.episodeId == null }
+
+    fun playBook() {
+        if (bookLoadedHere) {
+            container.playerController.playPause()
+        } else {
+            scope.launch { playFrom(container.playerController, itemId, null, null) }
+            onOpenPlayer()
+        }
+    }
+
+    fun queueBook(next: Boolean) {
+        val item = loadedItem ?: return
+        val entry = QueueEntry(
+            itemId = itemId,
+            title = item.displayTitle?.takeIf { it.isNotBlank() } ?: "Untitled",
+            author = item.displayAuthor.orEmpty(),
+            coverUrl = coverUrlFor(item, baseUrl),
+            durationMs = bookDurationMs,
+        )
+        if (next) container.playerController.playNextInQueue(entry) else container.playerController.addToQueue(entry)
+        notice = if (next) "Will play next." else "Added to the queue."
+    }
+
+    Box(modifier = Modifier.fillMaxSize().browseScreenInsets()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            BrowseTopBar(
+                title = loaded?.displayTitle ?: "Item",
+                onBack = onBack,
+                actions = {
+                    if (loaded != null) {
+                        val menu = buildList {
+                            if (!isPodcast) {
+                                add(ItemMenuAction("Add to queue", Icons.Rounded.QueueMusic) { queueBook(next = false) })
+                                add(ItemMenuAction("Play next", Icons.Rounded.PlaylistPlay) { queueBook(next = true) })
+                            }
+                            onAddToList?.let { open ->
+                                add(ItemMenuAction("Add to collection or playlist", Icons.Rounded.PlaylistAdd) { open(itemId, null) })
+                            }
+                            if (canEdit && onOpenEdit != null) {
+                                add(ItemMenuAction("Edit details", Icons.Rounded.Edit) { onOpenEdit(itemId) })
+                            }
+                        }
+                        ItemActionsMenu(contentDescription = "More actions for this item", actions = menu)
+                    }
+                },
+            )
+            when {
+                loaded == null && loading -> LoadingView(modifier = Modifier.weight(1f))
+                loaded == null -> Column(modifier = Modifier.padding(16.dp)) {
+                    ErrorBanner(
+                        message = loadError ?: "Could not load this item.",
+                        onRetry = { reloadKey += 1 },
+                    )
+                    bookEntry?.takeIf { it.status == DownloadStatus.COMPLETED }?.let { entry ->
+                        Panel(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                            Text(text = entry.title, style = MaterialTheme.typography.titleLarge)
+                            Text(text = entry.author, style = MaterialTheme.typography.bodyMedium)
+                            QuietButton(
+                                label = if (bookPlaying) "Pause" else "Play the download",
+                                onClick = { playBook() },
+                                icon = if (bookPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                    }
+                }
+                else -> {
+                    val chapters = chapterInfos(loaded.media?.chapters.orEmpty())
+                    val chapterNow = findChapterIndex(chapters, bookPlace.placeMs)
+                    val episodes: List<AbsPodcastEpisode> = loaded.media?.episodes.orEmpty()
+                    val episodeRows = episodes.map { episode ->
+                        val progress = me?.mediaProgress?.firstOrNull {
+                            it.libraryItemId == itemId && it.episodeId == episode.id
+                        }
+                        EpisodeFacts(
+                            episode = episode,
+                            finished = progress?.isFinished == true,
+                            started = (progress?.currentTime ?: 0.0) > 0.0,
+                            downloaded = downloads.values.any {
+                                it.itemId == itemId && it.episodeId == episode.id && it.status == DownloadStatus.COMPLETED
+                            },
+                            dateMs = episodeDateMs(episode),
+                        )
+                    }
+                    val visibleEpisodes = arrangeEpisodes(episodeRows, episodeFilter, episodeSort)
+                    val bookmarkAddHere: (() -> Unit)? = if (bookLoadedHere) {
+                        {
+                            val positionMs = player0.positionMs
+                            val chapterTitle = player0.chapters.getOrNull(player0.currentChapterIndex)?.title
+                            val name = defaultBookmarkName(chapterTitle, positionMs)
+                            scope.launch { bookmarks.add(name, positionMs / 1000.0) }
+                        }
+                    } else {
+                        null
+                    }
+
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        LazyColumn(
+                            modifier = Modifier.browseWidth(),
+                            contentPadding = browseContentPadding(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            item(key = "hero") {
+                                ItemHero(
+                                    item = loaded,
+                                    baseUrl = baseUrl,
+                                    authHeaders = authHeaders,
+                                    localCoverPath = localCoverPath,
+                                    onOpenAuthor = onOpenAuthor,
+                                    onOpenSeries = onOpenSeries,
+                                )
+                            }
+
+                            if (!isPodcast) {
+                                item(key = "play") {
+                                    BookPlayPanel(
+                                        step = playStep(bookPlaying, bookPlace.placeMs > 0L, bookFinished),
+                                        placeLine = placeLine(bookPlace, player0.speed),
+                                        finished = bookFinished,
+                                        hasProgress = (bookProgress?.currentTime ?: 0.0) > 0.0,
+                                        enabled = !busy,
+                                        onPlay = { playBook() },
+                                        onPause = { container.playerController.playPause() },
+                                        onToggleFinished = {
+                                            runAction {
+                                                api.patchProgress(
+                                                    itemId,
+                                                    ProgressPatchRequest(isFinished = !bookFinished),
+                                                )
+                                            }
+                                        },
+                                        onResetRequest = { question = ItemQuestion.ResetBook },
+                                    )
+                                }
+                                if (canDownload) {
+                                    item(key = "download") {
+                                        Panel(modifier = Modifier.fillMaxWidth()) {
+                                            DownloadControl(
+                                                entry = bookEntry,
+                                                subject = loaded.displayTitle ?: "this book",
+                                                compact = false,
+                                                enabled = !busy,
+                                                onDownload = { ItemDownloads.enqueue(container, loaded, null) },
+                                                onCancel = { bookEntry?.let { ItemDownloads.cancel(container, it.id) } },
+                                                onDeleteRequest = { bookEntry?.let { question = ItemQuestion.RemoveDownload(it) } },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            actionError?.let { message ->
+                                item(key = "action-error") {
+                                    ErrorBanner(
+                                        message = message,
+                                        onRetry = failedAction,
+                                        onDismiss = { actionError = null; failedAction = null },
+                                    )
+                                }
+                            }
+                            notice?.let { message ->
+                                item(key = "notice") {
+                                    Text(text = message, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+
+                            val description = htmlToPlainText(loaded.media?.metadata?.description)
+                            if (description.isNotEmpty()) {
+                                item(key = "about") {
+                                    Panel(modifier = Modifier.fillMaxWidth()) {
+                                        SectionHeader(title = "About")
+                                        Text(
+                                            text = description,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            maxLines = if (descriptionExpanded) Int.MAX_VALUE else 6,
+                                            overflow = TextOverflow.Ellipsis,
+                                            onTextLayout = { if (!descriptionExpanded) descriptionCut = it.hasVisualOverflow },
+                                        )
+                                        if (descriptionCut || descriptionExpanded) QuietButton(
+                                            label = if (descriptionExpanded) "Show less" else "Show more",
+                                            onClick = { descriptionExpanded = !descriptionExpanded },
+                                            modifier = Modifier.align(Alignment.End),
+                                        )
+                                    }
+                                }
+                            }
+
+                            item(key = "files") {
+                                Panel(modifier = Modifier.fillMaxWidth()) {
+                                    SectionHeader(title = "Files")
+                                    Text(
+                                        text = fileSummary(loaded, isPodcast, episodes.size),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            }
+
+                            if (!isPodcast) {
+                                item(key = "chapters-header") {
+                                    SectionHeader(title = "Chapters")
+                                }
+                                if (chapters.isEmpty()) {
+                                    item(key = "chapters-empty") { ChapterEmptyNote() }
+                                }
+                                itemsIndexed(
+                                    chapters,
+                                    key = { index, chapter -> "ch-$index-${chapter.startMs}" },
+                                ) { index, chapter ->
+                                    ChapterRow(
+                                        index = index,
+                                        chapter = chapter,
+                                        isNow = index == chapterNow,
+                                        onPlay = {
+                                            scope.launch { playFrom(container.playerController, itemId, null, chapter.startMs) }
+                                            onOpenPlayer()
+                                        },
+                                    )
+                                }
+                            } else {
+                                item(key = "episodes-header") {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        SectionHeader(title = "Episodes")
+                                        EpisodeControls(
+                                            filter = episodeFilter,
+                                            sort = episodeSort,
+                                            onFilter = { episodeFilter = it },
+                                            onSort = { episodeSort = it },
+                                        )
+                                    }
+                                }
+                                if (visibleEpisodes.isEmpty()) {
+                                    item(key = "episodes-none") {
+                                        Text(
+                                            text = if (episodes.isEmpty()) "This podcast has no episodes yet." else "No episodes match this filter.",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
+                                }
+                                items(visibleEpisodes, key = { row -> row.episode.id ?: "index-${row.episode.index}" }) { row ->
+                                    val episode = row.episode
+                                    val epId = episode.id
+                                    val epTitle = episode.title?.takeIf { it.isNotBlank() } ?: "Episode"
+                                    val epProgress = me?.mediaProgress?.firstOrNull {
+                                        it.libraryItemId == itemId && it.episodeId == epId
+                                    }
+                                    val epEntry = downloads.values.firstOrNull {
+                                        it.itemId == itemId && it.episodeId == epId
+                                    }
+                                    val epLoaded = player0.itemId == itemId && player0.episodeId == epId
+                                    EpisodeRow(
+                                        episode = episode,
+                                        dateMs = row.dateMs,
+                                        progress = epProgress,
+                                        entry = epEntry,
+                                        isPlaying = epLoaded && player0.isPlaying,
+                                        enabled = !busy,
+                                        canDownload = canDownload,
+                                        onPlayOrPause = {
+                                            if (epLoaded) {
+                                                container.playerController.playPause()
+                                            } else {
+                                                scope.launch { playFrom(container.playerController, itemId, epId, null) }
+                                                onOpenPlayer()
+                                            }
+                                        },
+                                        onDownload = { ItemDownloads.enqueue(container, loaded, epId) },
+                                        onCancel = { epEntry?.let { ItemDownloads.cancel(container, it.id) } },
+                                        onDeleteRequest = { epEntry?.let { question = ItemQuestion.RemoveDownload(it) } },
+                                        onToggleFinished = {
+                                            val finishedNow = epProgress?.isFinished == true
+                                            runAction {
+                                                api.patchProgress(
+                                                    itemId,
+                                                    ProgressPatchRequest(isFinished = !finishedNow),
+                                                    episodeId = epId,
+                                                )
+                                            }
+                                        },
+                                        onShowDescription = { describing = episode },
+                                        onQueue = {
+                                            container.playerController.addToQueue(episodeQueueEntry(loaded, episode, baseUrl))
+                                            notice = "Added to the queue."
+                                        },
+                                        onPlayNext = {
+                                            container.playerController.playNextInQueue(episodeQueueEntry(loaded, episode, baseUrl))
+                                            notice = "Will play next."
+                                        },
+                                        onAddToList = onAddToList?.let { open -> { if (epId != null) open(itemId, epId) } },
+                                    )
+                                }
+                            }
+
+                            if (!isPodcast) {
+                                item(key = "bookmarks") {
+                                    BookmarksSection(
+                                        state = bookmarkState,
+                                        onAddHere = bookmarkAddHere,
+                                        onPlayAt = { mark ->
+                                            scope.launch {
+                                                playFrom(container.playerController, itemId, null, (mark.timeSec * 1000.0).toLong())
+                                            }
+                                            onOpenPlayer()
+                                        },
+                                        onRename = { mark, name ->
+                                            scope.launch { bookmarks.rename(mark, bookmarkNameOrDefault(name, mark.title)) }
+                                        },
+                                        onRemove = { mark -> scope.launch { bookmarks.remove(mark) } },
+                                        onRetry = { scope.launch { bookmarks.refresh() } },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Book reset, or a download removal: both need a yes first.
+    when (val asked = question) {
+        ItemQuestion.ResetBook -> AlertDialog(
+            onDismissRequest = { question = null },
+            title = { Text("Reset progress?") },
+            text = { Text(resetQuestionText(loaded?.displayTitle ?: "this book")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    question = null
+                    runAction {
+                        api.patchProgress(
+                            itemId,
+                            ProgressPatchRequest(currentTime = 0.0, duration = bookDurationMs / 1000.0, isFinished = false),
+                        )
+                    }
+                }) { Text("Reset") }
+            },
+            dismissButton = { TextButton(onClick = { question = null }) { Text("Cancel") } },
+        )
+        is ItemQuestion.RemoveDownload -> AlertDialog(
+            onDismissRequest = { question = null },
+            title = { Text("Delete download?") },
+            text = {
+                Text("\u201C${asked.entry.title}\u201D is removed from this phone. Your server copy is not changed.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ItemDownloads.remove(container, asked.entry.id)
+                    question = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { question = null }) { Text("Cancel") } },
+        )
+        null -> Unit
+    }
+
+    describing?.let { episode ->
+        EpisodeDescriptionDialog(
+            title = episode.title?.takeIf { it.isNotBlank() } ?: "Episode",
+            description = episode.description,
+            onDismiss = { describing = null },
+        )
+    }
+}
+
+/** The queue entry for one episode. */
+private fun episodeQueueEntry(item: AbsLibraryItem, episode: AbsPodcastEpisode, baseUrl: String?): QueueEntry = QueueEntry(
+    itemId = item.id.orEmpty(),
+    episodeId = episode.id,
+    title = episode.title?.takeIf { it.isNotBlank() } ?: "Episode",
+    author = item.displayAuthor.orEmpty(),
+    coverUrl = coverUrlFor(item, baseUrl),
+    durationMs = (episode.duration ?: 0.0).times(1000.0).toLong(),
+)
+
+/** Size, count and codec in plain words. Unknown numbers are left out, never shown as zero. */
+internal fun fileSummary(item: AbsLibraryItem, isPodcast: Boolean, episodeCount: Int): String {
+    val media = item.media
+    val size = item.size?.takeIf { it > 0L }
+    if (isPodcast) {
+        val count = media?.numEpisodes ?: episodeCount
+        return listOfNotNull(
+            "$count episodes",
+            size?.let { formatBytes(it) },
+        ).joinToString(" \u00B7 ")
+    }
+    val tracks: List<AbsAudioTrack> = media?.audioFiles.orEmpty()
+    val count = tracks.size.takeIf { it > 0 } ?: media?.numAudioFiles
+    val first = tracks.firstOrNull()
+    val codec = listOfNotNull(
+        first?.codec?.takeIf { it.isNotBlank() },
+        first?.bitRate?.takeIf { it > 0 }?.let { "${it / 1000} kbps" },
+    ).joinToString(" \u00B7 ")
+    return listOfNotNull(
+        count?.let { "$it audio ${if (it == 1) "file" else "files"}" },
+        size?.let { formatBytes(it) },
+        codec.ifEmpty { null },
+        media?.numChapters?.takeIf { it > 0 }?.let { "$it chapters" },
+    ).joinToString(" \u00B7 ")
+}
+
+@Composable
+private fun ItemHero(
+    item: AbsLibraryItem,
+    baseUrl: String?,
+    authHeaders: Map<String, String>,
+    localCoverPath: String?,
+    onOpenAuthor: (String, String) -> Unit,
+    onOpenSeries: (String, String) -> Unit,
+) {
+    val media = item.media
+    val metadata = media?.metadata
+    val title = item.displayTitle?.takeIf { it.isNotBlank() } ?: "Untitled"
+    val authors = metadata?.authors.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
+    val fallbackAuthor = metadata?.author?.takeIf { it.isNotBlank() && authors.isEmpty() }
+    val seriesList = metadata?.series.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
+        .ifEmpty {
+            item.collapsedSeries?.let { listOf(com.jsquared.zaudio.data.api.AbsSeriesRef(id = it.id, name = it.name, sequence = item.seriesSequence)) }.orEmpty()
+        }
+    val narrators = metadata?.narratorName?.takeIf { it.isNotBlank() }
+        ?: metadata?.narrators?.filter { it.isNotBlank() }?.joinToString(", ")?.takeIf { it.isNotBlank() }
+    val genres = metadata?.genres.orEmpty().filter { it.isNotBlank() }
+    val metaLine = listOfNotNull(
+        item.durationSeconds.takeIf { it > 0L }?.let { formatDurationMs(it * 1000L) },
+        metadata?.publishedYear?.takeIf { it.isNotBlank() },
+    ).joinToString(" \u00B7 ")
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val wide = maxWidth >= 600.dp
+        val coverSize = if (wide) 220.dp else 168.dp
+
+        val cover: @Composable () -> Unit = {
+            CoverImage(
+                coverUrl = coverUrlFor(item, baseUrl),
+                localCoverPath = localCoverPath,
+                authHeaders = authHeaders,
+                contentDescription = "Cover of $title",
+                modifier = Modifier.size(coverSize),
+            )
+        }
+        val info: @Composable ColumnScope.() -> Unit = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
+            metadata?.subtitle?.takeIf { it.isNotBlank() }?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (authors.isNotEmpty() || fallbackAuthor != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, if (wide) Alignment.Start else Alignment.CenterHorizontally),
+                ) {
+                    authors.forEach { author ->
+                        AssistChip(
+                            onClick = { onOpenAuthor(author.id.orEmpty(), author.name.orEmpty()) },
+                            label = { Text(author.name.orEmpty()) },
+                            modifier = Modifier.minimumInteractiveComponentSize(),
+                        )
+                    }
+                    fallbackAuthor?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+            if (seriesList.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, if (wide) Alignment.Start else Alignment.CenterHorizontally),
+                ) {
+                    seriesList.forEach { s ->
+                        AssistChip(
+                            onClick = { onOpenSeries(s.id.orEmpty(), s.name.orEmpty()) },
+                            label = {
+                                Text(
+                                    text = listOfNotNull(s.name, (s.sequence ?: item.seriesSequence)?.takeIf { it.isNotBlank() }?.let { "#$it" })
+                                        .joinToString(" "),
+                                )
+                            },
+                            modifier = Modifier.minimumInteractiveComponentSize(),
+                        )
+                    }
+                }
+            }
+            if (metaLine.isNotEmpty()) {
+                Text(
+                    text = metaLine,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            narrators?.let {
+                Text(
+                    text = "Narrated by $it",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (genres.isNotEmpty()) {
+                Text(
+                    text = genres.joinToString(", "),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (wide) {
+            Row(verticalAlignment = Alignment.Top) {
+                cover()
+                Spacer(modifier = Modifier.width(20.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), content = info)
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                cover()
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    content = info,
+                )
+            }
+        }
+    }
 }

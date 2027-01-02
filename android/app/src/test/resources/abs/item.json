@@ -1,0 +1,451 @@
+{
+ "id": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+ "ino": "6175640",
+ "oldLibraryItemId": null,
+ "libraryId": "cc274316-fcd9-48ec-93e1-54bd16232073",
+ "folderId": "1109f2b1-acac-4727-8dcc-997b5536ae90",
+ "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast",
+ "relPath": "Mara Ellison/Tidewalkers/The Lantern Coast",
+ "isFile": false,
+ "mtimeMs": 1798869706489,
+ "ctimeMs": 1798869706489,
+ "birthtimeMs": 1798869704673,
+ "addedAt": 1798869724920,
+ "updatedAt": 1798869724920,
+ "isMissing": false,
+ "isInvalid": false,
+ "mediaType": "book",
+ "media": {
+  "id": "41530546-a56a-4191-98f5-176b46e443e1",
+  "metadata": {
+   "title": "The Lantern Coast",
+   "subtitle": "A made-up book",
+   "authors": [
+    {
+     "id": "b7376841-34a4-4f9e-b65b-1422e6f86d53",
+     "name": "Mara Ellison"
+    }
+   ],
+   "narrators": [
+    "Sol Vance"
+   ],
+   "series": [
+    {
+     "id": "7beb58f0-dc40-41b3-817a-1a6bc8c01bdb",
+     "name": "Tidewalkers",
+     "sequence": "1"
+    }
+   ],
+   "genres": [],
+   "publishedYear": "1990",
+   "publishedDate": null,
+   "publisher": "Testing Press",
+   "description": "<p>The Lantern Coast is a <b>made-up</b> book.</p><p>It has 3 file(s) &amp; exists for tests.</p>",
+   "isbn": null,
+   "asin": null,
+   "language": "English",
+   "explicit": false,
+   "abridged": false,
+   "titleIgnorePrefix": "Lantern Coast, The",
+   "authorName": "Mara Ellison",
+   "authorNameLF": "Ellison, Mara",
+   "narratorName": "Sol Vance",
+   "seriesName": "Tidewalkers #1",
+   "descriptionPlain": "The Lantern Coast is a made-up book.It has 3 file(s) & exists for tests."
+  },
+  "coverPath": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+  "tags": [
+   "seeded"
+  ],
+  "numTracks": 3,
+  "numAudioFiles": 3,
+  "numChapters": 6,
+  "duration": 361.11,
+  "size": 2167848,
+  "libraryItemId": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+  "audioFiles": [
+   {
+    "index": 1,
+    "ino": "6175641",
+    "metadata": {
+     "filename": "part 01.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 01.mp3",
+     "relPath": "part 01.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869705473,
+     "ctimeMs": 1798869705473,
+     "birthtimeMs": 1798869705029
+    },
+    "addedAt": 1798869724918,
+    "updatedAt": 1798869724918,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 1,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg"
+   },
+   {
+    "index": 2,
+    "ino": "6175642",
+    "metadata": {
+     "filename": "part 02.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 02.mp3",
+     "relPath": "part 02.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869706001,
+     "ctimeMs": 1798869706001,
+     "birthtimeMs": 1798869705541
+    },
+    "addedAt": 1798869724919,
+    "updatedAt": 1798869724919,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 2,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg"
+   },
+   {
+    "index": 3,
+    "ino": "6175643",
+    "metadata": {
+     "filename": "part 03.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 03.mp3",
+     "relPath": "part 03.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869706433,
+     "ctimeMs": 1798869706433,
+     "birthtimeMs": 1798869706041
+    },
+    "addedAt": 1798869724919,
+    "updatedAt": 1798869724919,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 3,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg"
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start": 0,
+    "end": 60.185,
+    "title": "Chapter 1"
+   },
+   {
+    "id": 1,
+    "start": 60.185,
+    "end": 120.37,
+    "title": "Chapter 2"
+   },
+   {
+    "id": 2,
+    "start": 120.37,
+    "end": 180.55499999999998,
+    "title": "Chapter 3"
+   },
+   {
+    "id": 3,
+    "start": 180.55499999999998,
+    "end": 240.74,
+    "title": "Chapter 4"
+   },
+   {
+    "id": 4,
+    "start": 240.74,
+    "end": 300.925,
+    "title": "Chapter 5"
+   },
+   {
+    "id": 5,
+    "start": 300.925,
+    "end": 361.10999999999996,
+    "title": "Chapter 6"
+   }
+  ],
+  "ebookFile": null,
+  "tracks": [
+   {
+    "index": 1,
+    "ino": "6175641",
+    "metadata": {
+     "filename": "part 01.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 01.mp3",
+     "relPath": "part 01.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869705473,
+     "ctimeMs": 1798869705473,
+     "birthtimeMs": 1798869705029
+    },
+    "addedAt": 1798869724918,
+    "updatedAt": 1798869724918,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 1,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg",
+    "title": "part 01.mp3",
+    "startOffset": 0,
+    "contentUrl": "/api/items/bb8cb2fc-f430-44f1-843f-6ebe38c55a60/file/6175641"
+   },
+   {
+    "index": 2,
+    "ino": "6175642",
+    "metadata": {
+     "filename": "part 02.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 02.mp3",
+     "relPath": "part 02.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869706001,
+     "ctimeMs": 1798869706001,
+     "birthtimeMs": 1798869705541
+    },
+    "addedAt": 1798869724919,
+    "updatedAt": 1798869724919,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 2,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg",
+    "title": "part 02.mp3",
+    "startOffset": 120.37,
+    "contentUrl": "/api/items/bb8cb2fc-f430-44f1-843f-6ebe38c55a60/file/6175642"
+   },
+   {
+    "index": 3,
+    "ino": "6175643",
+    "metadata": {
+     "filename": "part 03.mp3",
+     "ext": ".mp3",
+     "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 03.mp3",
+     "relPath": "part 03.mp3",
+     "size": 722616,
+     "mtimeMs": 1798869706433,
+     "ctimeMs": 1798869706433,
+     "birthtimeMs": 1798869706041
+    },
+    "addedAt": 1798869724919,
+    "updatedAt": 1798869724919,
+    "trackNumFromMeta": null,
+    "discNumFromMeta": null,
+    "trackNumFromFilename": 3,
+    "discNumFromFilename": null,
+    "manuallyVerified": false,
+    "exclude": false,
+    "error": null,
+    "format": "MP2/3 (MPEG audio layer 2/3)",
+    "duration": 120.37,
+    "bitRate": 48000,
+    "language": null,
+    "codec": "mp3",
+    "timeBase": "1/14112000",
+    "channels": 1,
+    "channelLayout": "mono",
+    "chapters": [],
+    "embeddedCoverArt": null,
+    "metaTags": {
+     "tagEncoder": "Lavf62.3.100"
+    },
+    "mimeType": "audio/mpeg",
+    "title": "part 03.mp3",
+    "startOffset": 240.74,
+    "contentUrl": "/api/items/bb8cb2fc-f430-44f1-843f-6ebe38c55a60/file/6175643"
+   }
+  ]
+ },
+ "numFiles": 5,
+ "size": 2174961,
+ "lastScan": 1798869724920,
+ "scanVersion": "3.0.1",
+ "libraryFiles": [
+  {
+   "ino": "6175641",
+   "metadata": {
+    "filename": "part 01.mp3",
+    "ext": ".mp3",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 01.mp3",
+    "relPath": "part 01.mp3",
+    "size": 722616,
+    "mtimeMs": 1798869705473,
+    "ctimeMs": 1798869705473,
+    "birthtimeMs": 1798869705029
+   },
+   "isSupplementary": null,
+   "addedAt": 1798869719405,
+   "updatedAt": 1798869719405,
+   "fileType": "audio"
+  },
+  {
+   "ino": "6175642",
+   "metadata": {
+    "filename": "part 02.mp3",
+    "ext": ".mp3",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 02.mp3",
+    "relPath": "part 02.mp3",
+    "size": 722616,
+    "mtimeMs": 1798869706001,
+    "ctimeMs": 1798869706001,
+    "birthtimeMs": 1798869705541
+   },
+   "isSupplementary": null,
+   "addedAt": 1798869719405,
+   "updatedAt": 1798869719405,
+   "fileType": "audio"
+  },
+  {
+   "ino": "6175643",
+   "metadata": {
+    "filename": "part 03.mp3",
+    "ext": ".mp3",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/part 03.mp3",
+    "relPath": "part 03.mp3",
+    "size": 722616,
+    "mtimeMs": 1798869706433,
+    "ctimeMs": 1798869706433,
+    "birthtimeMs": 1798869706041
+   },
+   "isSupplementary": null,
+   "addedAt": 1798869719405,
+   "updatedAt": 1798869719405,
+   "fileType": "audio"
+  },
+  {
+   "ino": "6175646",
+   "metadata": {
+    "filename": "cover.jpg",
+    "ext": ".jpg",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/cover.jpg",
+    "relPath": "cover.jpg",
+    "size": 6261,
+    "mtimeMs": 1798869706489,
+    "ctimeMs": 1798869706489,
+    "birthtimeMs": 1798869706489
+   },
+   "isSupplementary": null,
+   "addedAt": 1798869719405,
+   "updatedAt": 1798869719405,
+   "fileType": "image"
+  },
+  {
+   "ino": "6175644",
+   "metadata": {
+    "filename": "metadata.json",
+    "ext": ".json",
+    "path": "/audiobooks/Mara Ellison/Tidewalkers/The Lantern Coast/metadata.json",
+    "relPath": "metadata.json",
+    "size": 852,
+    "mtimeMs": 1798869706437,
+    "ctimeMs": 1798869706437,
+    "birthtimeMs": 1798869706437
+   },
+   "isSupplementary": null,
+   "addedAt": 1798869719405,
+   "updatedAt": 1798869719405,
+   "fileType": "metadata"
+  }
+ ],
+ "userMediaProgress": {
+  "id": "e969ea74-ab63-4aa5-a5ed-9c75f9a2f9dc",
+  "userId": "65f3345f-d307-4157-995c-3dbdae5e41b2",
+  "libraryItemId": "bb8cb2fc-f430-44f1-843f-6ebe38c55a60",
+  "episodeId": null,
+  "mediaItemId": "41530546-a56a-4191-98f5-176b46e443e1",
+  "mediaItemType": "book",
+  "duration": 361.11,
+  "progress": 0.4168,
+  "currentTime": 150.514,
+  "isFinished": false,
+  "hideFromContinueListening": false,
+  "ebookLocation": null,
+  "ebookProgress": 0,
+  "lastUpdate": 1798869725691,
+  "startedAt": 1798869725690,
+  "finishedAt": null
+ },
+ "rssFeed": null
+}
