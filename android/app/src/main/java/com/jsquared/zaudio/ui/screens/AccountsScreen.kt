@@ -116,7 +116,7 @@ fun AccountsScreen(
                         onClick = {
                             when {
                                 account.needsSignIn() -> pendingSignIn = account
-                                !isActive -> container.authRepository.switchAccount(account.id)
+                                !isActive -> container.switchAccount(account.id)
                             }
                         },
                     )
@@ -145,7 +145,7 @@ fun AccountsScreen(
                 TextButton(
                     onClick = {
                         pendingRemove = null
-                        container.authRepository.removeAccount(account.id)
+                        container.removeAccount(account.id)
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Remove") }

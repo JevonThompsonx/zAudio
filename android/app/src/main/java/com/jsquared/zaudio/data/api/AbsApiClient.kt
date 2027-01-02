@@ -68,6 +68,11 @@ class AbsApiClient(
 
     private val client: OkHttpClient = sharedClient(trustAllCerts)
 
+    /** A book takes minutes to send, and the server works on it before it answers. */
+    private val uploadClient: OkHttpClient by lazy {
+        client.newBuilder().callTimeout(0, TimeUnit.SECONDS).readTimeout(5, TimeUnit.MINUTES).build()
+    }
+
     private fun effectiveHeaders(): Map<String, String> {
         return authHeadersProvider?.invoke() ?: authHeaders ?: emptyMap()
     }
@@ -968,7 +973,7 @@ class AbsApiClient(
             .apply { for ((k, v) in effectiveHeaders()) header(k, v) }
             .build()
         val text = try {
-            execute(request).use { resp ->
+            uploadClient.newCall(request).await().use { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) throw ApiException.fromCode(resp.code, body)
                 body

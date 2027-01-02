@@ -133,6 +133,8 @@ data class PlaybackEventResult(
     val sent: Boolean,
     val sessionId: String?,
     val errorMessage: String? = null,
+    /** The server answered and refused this entry. Others may still go through. */
+    val refused: Boolean = false,
 )
 
 @Serializable

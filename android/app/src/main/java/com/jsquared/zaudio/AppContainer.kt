@@ -1,6 +1,7 @@
 package com.jsquared.zaudio
 
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import com.jsquared.zaudio.ui.ScreenMemory
 import android.content.Context
 import com.jsquared.zaudio.data.api.AbsUser
@@ -115,7 +116,7 @@ class AppContainer(context: Context) {
         PlaybackService.bridge = playbackBridge
         PlaybackService.browserDelegate = playbackBridge
         scope.launch {
-            var wasSignedIn = false
+            var previous: String? = null
             authRepository.authState
                 .map { (it as? AuthState.SignedIn)?.account?.id }
                 .distinctUntilChanged()
@@ -123,13 +124,14 @@ class AppContainer(context: Context) {
                     _libraries.value = emptyList()
                     _user.value = null
                     withContext(Dispatchers.Main) { screens.clear() }
+                    if (previous != null) playerController.closeBook()
                     downloadManager.onAccountChanged()
                     if (account != null) {
                         refreshUser()
-                    } else if (wasSignedIn) {
+                    } else if (previous != null) {
                         WidgetUpdater.clear(appContext)
                     }
-                    wasSignedIn = account != null
+                    previous = account
                 }
         }
     }
@@ -138,9 +140,10 @@ class AppContainer(context: Context) {
         val account = authRepository.activeAccount()
         return AbsApiClient(
             baseUrl = account?.baseUrl,
-            authHeadersProvider = { authRepository.authHeaders() },
+            // Tied to this account: after a switch, its requests never carry another account's sign-in.
+            authHeadersProvider = { account?.let { authRepository.authHeaders(it.id) }.orEmpty() },
             trustAllCerts = account?.trustAllCerts ?: false,
-            onUnauthorized = { authRepository.refreshActiveToken() },
+            onUnauthorized = { account?.let { authRepository.refreshToken(it.id) } ?: false },
         )
     }
 
@@ -197,6 +200,22 @@ class AppContainer(context: Context) {
                 libraryFilterGroup = if (dropFilter) "all" else it.libraryFilterGroup,
                 libraryFilterValue = if (dropFilter) "" else it.libraryFilterValue,
             )
+        }
+    }
+
+    /** Switches the server account. What plays is closed first, so its place reaches its own server. */
+    fun switchAccount(accountId: String) = leaveAccount { authRepository.switchAccount(accountId) }
+
+    fun removeAccount(accountId: String) {
+        if (authRepository.activeAccount()?.id != accountId) return authRepository.removeAccount(accountId)
+        leaveAccount { authRepository.removeAccount(accountId) }
+    }
+
+    private fun leaveAccount(change: () -> Unit) {
+        scope.launch {
+            // A server that does not answer may not hold this up: the place is saved on the phone first.
+            withTimeoutOrNull(3_000L) { playerController.closeBook() }
+            change()
         }
     }
 

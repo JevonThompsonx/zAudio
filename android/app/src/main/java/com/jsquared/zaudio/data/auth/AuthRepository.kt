@@ -68,10 +68,15 @@ class AuthRepository(
         return account.accessToken ?: account.apiToken
     }
 
-    fun authHeaders(): Map<String, String> {
-        val account = activeAccount() ?: return emptyMap()
+    fun authHeaders(): Map<String, String> = activeAccount()?.let(::headersOf).orEmpty()
+
+    /** Headers of one account, also when another is active. Empty once the account is removed. */
+    fun authHeaders(accountId: String): Map<String, String> =
+        currentAccounts().firstOrNull { it.id == accountId }?.let(::headersOf).orEmpty()
+
+    private fun headersOf(account: ServerAccount): Map<String, String> {
         val headers = LinkedHashMap<String, String>()
-        val token = currentToken()
+        val token = account.accessToken ?: account.apiToken
         if (!token.isNullOrBlank()) {
             headers["Authorization"] = if (token.startsWith("Bearer ", true)) token else "Bearer $token"
         }
@@ -84,9 +89,10 @@ class AuthRepository(
     fun setActiveLibrary(libraryId: String) {
         val account = activeAccount() ?: return
         if (account.activeLibraryId == libraryId) return
-        replaceAccount(account.copy(activeLibraryId = libraryId))
+        updateAccount(account.id) { it.copy(activeLibraryId = libraryId) }
     }
 
+    @Synchronized
     fun switchAccount(id: String) {
         val accounts = currentAccounts()
         val target = accounts.firstOrNull { it.id == id } ?: return
@@ -94,6 +100,7 @@ class AuthRepository(
         _authState.value = AuthState.SignedIn(target, accounts)
     }
 
+    @Synchronized
     fun removeAccount(id: String) {
         val state = _authState.value
         val wasActive = state is AuthState.SignedIn && state.account.id == id
@@ -114,6 +121,7 @@ class AuthRepository(
         _authState.value = AuthState.SignedIn(newActive, remaining)
     }
 
+    @Synchronized
     fun signOut() {
         secretStore.clear()
         _authState.value = AuthState.SignedOut
@@ -263,11 +271,15 @@ class AuthRepository(
         )
     }
 
-    suspend fun refreshActiveToken(): Boolean {
-        val before = activeAccount() ?: return false
+    suspend fun refreshActiveToken(): Boolean = activeAccount()?.let { refreshToken(it.id) } ?: false
+
+    /** Refreshes one account's token, so a switch in between never mixes two accounts. */
+    suspend fun refreshToken(accountId: String): Boolean {
+        fun now() = currentAccounts().firstOrNull { it.id == accountId }
+        val before = now() ?: return false
         val beforeToken = before.accessToken ?: before.apiToken
         return refreshMutex.withLock {
-            val account = activeAccount() ?: return@withLock false
+            val account = now() ?: return@withLock false
             val currentTokenNow = account.accessToken ?: account.apiToken
             if (!beforeToken.isNullOrBlank() && currentTokenNow != beforeToken) {
                 // Another call already refreshed.
@@ -297,12 +309,14 @@ class AuthRepository(
                 return@withLock false
             }
             val newRefresh = user?.refreshToken ?: refreshToken
-            replaceAccount(account.copy(accessToken = newAccess, refreshToken = newRefresh))
-            true
+            // The account may have changed or gone while the server answered.
+            updateAccount(accountId) { it.copy(accessToken = newAccess, refreshToken = newRefresh) }
         }
     }
 
+    @Synchronized
     private fun clearTokensForAccount(accountId: String) {
+        if (currentAccounts().none { it.id == accountId }) return
         val accounts = currentAccounts().map {
             if (it.id == accountId) it.copy(accessToken = null, refreshToken = null) else it
         }
@@ -325,6 +339,7 @@ class AuthRepository(
         return if (state is AuthState.SignedIn) state.accounts else emptyList()
     }
 
+    @Synchronized
     internal fun addAccount(account: ServerAccount) {
         val accounts = currentAccounts()
         val updated =
@@ -337,13 +352,17 @@ class AuthRepository(
         _authState.value = AuthState.SignedIn(account, updated)
     }
 
-    private fun replaceAccount(updated: ServerAccount) {
+    /** Changes the account as it is now. False when it was removed in the meantime. */
+    @Synchronized
+    private fun updateAccount(accountId: String, change: (ServerAccount) -> ServerAccount): Boolean {
+        val updated = currentAccounts().firstOrNull { it.id == accountId }?.let(change) ?: return false
         val accounts = currentAccounts().map { if (it.id == updated.id) updated else it }
         val activeId = (authState.value as? AuthState.SignedIn)?.account?.id ?: updated.id
         val resolvedActiveId = if (activeId == updated.id) updated.id else activeId
         saveAccounts(accounts, resolvedActiveId)
         val active = accounts.firstOrNull { it.id == resolvedActiveId } ?: updated
         _authState.value = AuthState.SignedIn(active, accounts)
+        return true
     }
 
     private fun saveAccounts(accounts: List<ServerAccount>, activeId: String?) {

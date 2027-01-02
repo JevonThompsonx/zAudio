@@ -2,10 +2,13 @@ package com.jsquared.zaudio.data.store
 
 import android.content.Context
 import java.io.File
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 
 class LocalCacheStore(context: Context) {
     private val appContext = context.applicationContext
@@ -165,8 +168,9 @@ class LocalCacheStore(context: Context) {
     ): List<T> {
         if (!file.exists()) return emptyList()
         val raw = runCatching { file.readText() }.getOrNull() ?: return emptyList()
-        return runCatching { json.decodeFromString(ListSerializer(serializer), raw) }
-            .getOrDefault(emptyList())
+        return json.decodeListOrSalvage(serializer, raw) {
+            runCatching { file.copyTo(File(file.parentFile, file.name + ".damaged"), overwrite = true) }
+        }
     }
 
     private fun <T> writeList(
@@ -198,6 +202,19 @@ class LocalCacheStore(context: Context) {
         }
     }
 }
+
+/**
+ * Reads a list. When it does not decode, [onDamaged] runs first, so the caller can keep a copy, and
+ * every entry that still can be read is returned: one bad entry never costs all the others.
+ */
+internal fun <T> Json.decodeListOrSalvage(serializer: KSerializer<T>, raw: String, onDamaged: () -> Unit): List<T> =
+    try {
+        decodeFromString(ListSerializer(serializer), raw)
+    } catch (_: SerializationException) {
+        onDamaged()
+        val entries = runCatching { parseToJsonElement(raw) as? JsonArray }.getOrNull().orEmpty()
+        entries.mapNotNull { runCatching { decodeFromJsonElement(serializer, it) }.getOrNull() }
+    }
 
 @Serializable
 data class UnsyncedSession(

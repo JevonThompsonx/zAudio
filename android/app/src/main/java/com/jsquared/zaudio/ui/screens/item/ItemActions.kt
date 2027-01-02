@@ -85,7 +85,7 @@ internal fun BookPlayPanel(
                     onClick = onPlay,
                 )
             }
-            placeLine?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+            (if (finished && step == PlayStep.PLAY) "Finished" else placeLine)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuietButton(
                     label = if (finished) "Mark not finished" else "Mark finished",

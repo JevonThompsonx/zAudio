@@ -169,6 +169,9 @@ fun MediaGridCard(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                // The book page shows the whole title.
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
             )
             if (!episodeTitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))

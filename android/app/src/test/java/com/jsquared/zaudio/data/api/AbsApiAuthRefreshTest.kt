@@ -41,6 +41,26 @@ class AbsApiAuthRefreshTest {
     }
 
     @Test
+    fun `an account removed while its token refreshes stays removed`() = runBlocking {
+        LocalServer().use { server ->
+            val repo = AuthRepository(InMemoryAuthSessionStore())
+            val account = ServerAccount(
+                id = "u1", name = "test", baseUrl = server.baseUrl, username = "root",
+                authType = AuthType.PASSWORD, accessToken = "old", refreshToken = "refresh-1",
+            )
+            repo.saveForTest(account)
+            server.onRoute("POST", "/auth/refresh") { exchange ->
+                repo.removeAccount("u1")
+                server.reply(exchange, 200, """{"user":{"id":"u1","username":"root","accessToken":"new"}}""".toByteArray())
+            }
+
+            assertEquals(false, repo.refreshToken("u1"))
+            assertEquals(com.jsquared.zaudio.data.auth.AuthState.SignedOut, repo.authState.value)
+            assertTrue(repo.authHeaders("u1").isEmpty())
+        }
+    }
+
+    @Test
     fun `parallel 401s trigger one refresh and retries use the new token`() = runBlocking {
         val refreshCalls = AtomicInteger(0)
         val seenAuthHeaders = Collections.synchronizedList(mutableListOf<String>())

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.jsquared.zaudio.data.store.SettingsStore
+import com.jsquared.zaudio.data.store.decodeListOrSalvage
 import com.jsquared.zaudio.platform.diagnostics.Diagnostics
 import java.io.File
 import java.io.IOException
@@ -118,6 +119,7 @@ class DownloadManager(
         val id = downloadEntryKey(entry.itemId, entry.episodeId)
         val existing = _allDownloads.value[id]
         if (existing != null && existing.isActive()) return
+        if (existing != null && shareWithThisAccount(existing)) return
 
         val normalized = entry.copy(
             id = id,
@@ -135,13 +137,28 @@ class DownloadManager(
         pumpQueue()
     }
 
+    /** True when another account already has all files of this item: both then use the same download. */
+    private fun shareWithThisAccount(existing: DownloadEntry): Boolean {
+        val owner = existing.accountServerId ?: return false
+        if (owner == accountIdProvider() || getLocalTracks(existing.itemId, existing.episodeId) == null) return false
+        updateEntry(existing.id) { it?.copy(accountServerId = null) }
+        persistIndex()
+        return true
+    }
+
+    /** Shows that a download could not start. A finished download stays as it is. */
+    private fun upsertFailure(entry: DownloadEntry) {
+        if (_allDownloads.value[entry.id]?.status == DownloadStatus.COMPLETED) return
+        upsert(entry)
+    }
+
     suspend fun enqueueItemDownload(itemId: String, episodeId: String? = null) {
         val base = baseUrlProvider()
         val accountId = accountIdProvider()
         val libraryId = libraryIdProvider()
         val id = downloadEntryKey(itemId, episodeId)
         if (base.isNullOrBlank()) {
-            upsert(
+            upsertFailure(
                 DownloadEntry(
                     id = id,
                     itemId = itemId,
@@ -212,7 +229,7 @@ class DownloadManager(
             throw e
         } catch (e: Exception) {
             Diagnostics.log("Download", "Could not start download for $id: ${e.message}")
-            upsert(
+            upsertFailure(
                 DownloadEntry(
                     id = id,
                     itemId = itemId,
@@ -230,10 +247,11 @@ class DownloadManager(
     }
 
     fun cancelDownload(id: String) {
-        stopJob(id)
+        // Status first: the job reads it when it stops, to know that the person wanted this.
         updateEntry(id) {
             it?.copy(status = DownloadStatus.CANCELLED, errorMessage = null, waitingReason = null)
         }
+        stopJob(id)
         persistIndex()
         maybeStopForeground()
     }
@@ -368,6 +386,18 @@ class DownloadManager(
         persistIndex()
     }
 
+    private suspend fun refreshedAuth(): Boolean = try {
+        refreshAuth()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
+    /** A change by the job itself. It never undoes the person's own cancel. */
+    private fun mark(id: String, change: (DownloadEntry?) -> DownloadEntry?) =
+        updateEntry(id) { if (it?.status == DownloadStatus.CANCELLED) it else change(it) }
+
     private suspend fun runDownload(id: String) {
         var attempt = 0
         while (true) {
@@ -381,18 +411,18 @@ class DownloadManager(
                 }
 
                 if (!networkAllowed()) {
-                    updateEntry(id) {
+                    mark(id) {
                         it?.copy(status = DownloadStatus.WAITING, waitingReason = "Waiting for Wi-Fi", errorMessage = null)
                     }
                     persistIndex()
                     ensureForeground()
                     waitForNetwork()
-                    updateEntry(id) { it?.copy(status = DownloadStatus.QUEUED, waitingReason = null) }
+                    mark(id) { it?.copy(status = DownloadStatus.QUEUED, waitingReason = null) }
                     persistIndex()
                     continue
                 }
 
-                updateEntry(id) { it?.copy(status = DownloadStatus.DOWNLOADING, errorMessage = null, waitingReason = null) }
+                mark(id) { it?.copy(status = DownloadStatus.DOWNLOADING, errorMessage = null, waitingReason = null) }
                 persistIndex()
                 ensureForeground()
                 try {
@@ -401,27 +431,29 @@ class DownloadManager(
                 } catch (ce: CancellationException) {
                     throw ce
                 } catch (e: Exception) {
+                    // A cancelled call ends as "Canceled", which is no reason to try again.
+                    currentCoroutineContext().ensureActive()
                     Diagnostics.log("Download", "attempt ${attempt + 1} failed for $id: ${e.message}")
                     val retryable = isRetryable(e)
                     if (!retryable || attempt >= MAX_RETRIES) {
                         val msg = friendlyError(e)
-                        updateEntry(id) { it?.copy(status = DownloadStatus.FAILED, errorMessage = msg, waitingReason = null) }
+                        mark(id) { it?.copy(status = DownloadStatus.FAILED, errorMessage = msg, waitingReason = null) }
                         persistIndex()
                         return
                     }
                     attempt += 1
                     if (!networkAvailable()) {
-                        updateEntry(id) { it?.copy(status = DownloadStatus.WAITING, waitingReason = "Waiting for network", errorMessage = null) }
+                        mark(id) { it?.copy(status = DownloadStatus.WAITING, waitingReason = "Waiting for network", errorMessage = null) }
                         persistIndex()
                         ensureForeground()
                         waitForNetwork()
                     } else {
                         val backoff = backoffMs(attempt)
-                        updateEntry(id) { it?.copy(status = DownloadStatus.WAITING, waitingReason = "Retrying in ${backoff / 1000}s", errorMessage = null) }
+                        mark(id) { it?.copy(status = DownloadStatus.WAITING, waitingReason = "Retrying in ${backoff / 1000}s", errorMessage = null) }
                         persistIndex()
                         sleep(backoff)
                     }
-                    updateEntry(id) { it?.copy(status = DownloadStatus.QUEUED, waitingReason = null) }
+                    mark(id) { it?.copy(status = DownloadStatus.QUEUED, waitingReason = null) }
                     persistIndex()
                 }
             } catch (ce: CancellationException) {
@@ -430,7 +462,7 @@ class DownloadManager(
                 // the entry queued on disk so the next manager can resume it.
                 val cur = _allDownloads.value[id]
                 if (cur?.status != DownloadStatus.CANCELLED) {
-                    updateEntry(id) {
+                    mark(id) {
                         it?.copy(
                             status = DownloadStatus.QUEUED,
                             waitingReason = null,
@@ -636,7 +668,7 @@ class DownloadManager(
         )
         response.use { resp ->
             if (resp.code == 401) {
-                val refreshed = if (headersAllowed && isOwnHost(safeUrl)) runCatching { refreshAuth() }.getOrDefault(false) else false
+                val refreshed = if (headersAllowed && isOwnHost(safeUrl)) refreshedAuth() else false
                 if (refreshed) {
                     val retry = executeWithRedirects(
                         id = id,
@@ -966,17 +998,13 @@ class DownloadManager(
     private fun loadIndex(): Map<String, DownloadEntry> {
         if (!indexFile.exists()) return emptyMap()
         val raw = runCatching { indexFile.readText() }.getOrNull() ?: return emptyMap()
-        val list = runCatching {
-            json.decodeFromString(ListSerializer(DownloadEntry.serializer()), raw)
-        }.getOrElse {
-            // Corrupt index: keep a backup and start fresh.
+        val list = json.decodeListOrSalvage(DownloadEntry.serializer(), raw) {
             runCatching {
                 val backup = File(indexFile.parentFile, "index.json.corrupt-${nowMs()}")
                 indexFile.copyTo(backup, overwrite = true)
             }
-            Diagnostics.log("Download", "Index file was damaged and was reset")
+            Diagnostics.log("Download", "Index file was damaged; kept the entries that could be read")
             indexWasDamaged = true
-            emptyList()
         }
         return list.associateBy { it.id }
     }

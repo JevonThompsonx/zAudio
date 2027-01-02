@@ -110,6 +110,23 @@ class PlayerControllerTest {
     }
 
     @Test
+    fun closeBookReportsThePlaceAndEmptiesThePlayer() = runTest {
+        val bridge = FakeBridge(log).apply { infos.putAll(books("A", "B")) }
+        val engine = FakeEngine(log)
+        val controller = controllerFor(bridge, engine)
+        runCurrent()
+        controller.playItem("A", null)
+        controller.addToQueue(entry("B"))
+        runCurrent()
+
+        controller.closeBook()
+
+        assertNull(controller.uiState.value.itemId)
+        assertTrue(controller.uiState.value.queue.isEmpty())
+        assertFalse(controller.uiState.value.isPlaying)
+    }
+
+    @Test
     fun chosenSpeedSurvivesTheNextItem() = runTest {
         val bridge = FakeBridge(log).apply { infos.putAll(books("A", "B")) }
         val engine = FakeEngine(log)

@@ -30,7 +30,7 @@ enum class LibrarySort(val label: String, val apiKey: String, val defaultDesc: B
     AUTHOR("Author", "media.metadata.authorNameLF", false),
     ADDED("Added", "addedAt", true),
     DURATION("Duration", "media.duration", true),
-    PROGRESS("Progress", "progress", true),
+    PROGRESS("Last listened", "progress", true),
     YEAR("Year", "media.metadata.publishedYear", true),
     ;
 
@@ -151,7 +151,11 @@ fun mergePage(existing: List<AbsLibraryItem>, incoming: List<AbsLibraryItem>): L
 
 fun libraryCountLabel(count: Int, total: Int?): String {
     val safeTotal = total ?: count
-    return if (safeTotal == count) "$count items" else "$count of $safeTotal items"
+    return when {
+        safeTotal != count -> "$count of $safeTotal items"
+        count == 1 -> "1 item"
+        else -> "$count items"
+    }
 }
 
 /**

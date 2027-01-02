@@ -3,6 +3,7 @@ package com.jsquared.zaudio.playback
 import com.jsquared.zaudio.data.api.ProgressPatchRequest
 import com.jsquared.zaudio.data.api.SyncSessionRequest
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.time.format.TextStyle
 import java.time.ZoneId
 import java.time.Instant
@@ -124,13 +125,19 @@ class AbsPlaybackBridge internal constructor(
     // send the same listened time twice or drop time added while the other was sending.
     private val syncMutex = Mutex()
 
+    // Which account each item was started with. Its listening belongs there, also after a switch.
+    private val startedWith = ConcurrentHashMap<String, String>()
+
     init {
         configureSessionHeaders()
     }
 
     override suspend fun preparePlayback(itemId: String, episodeId: String?): Result<PlaybackStartInfo> {
         return try {
-            Result.success(prepareInternal(itemId, episodeId))
+            val accountId = env.activeAccount()?.id
+            Result.success(prepareInternal(itemId, episodeId)).also {
+                if (accountId != null) startedWith["$itemId/$episodeId"] = accountId
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
@@ -142,7 +149,7 @@ class AbsPlaybackBridge internal constructor(
         withContext(Dispatchers.IO) {
             syncMutex.withLock {
                 configureSessionHeaders()
-                val accountId = requireAccountId()
+                val accountId = startedWith["${event.itemId}/${event.episodeId}"] ?: requireAccountId()
                 val now = event.occurredAtMs
                 val sessionId = event.sessionId?.takeIf { it.isNotBlank() }
                     ?: cacheStore.getPendingSyncs(accountId).lastOrNull {
@@ -194,7 +201,13 @@ class AbsPlaybackBridge internal constructor(
                         sessionId = sessionId,
                     ),
                 )
-                sendPending(pending).also {
+                val result = if (accountId == env.activeAccount()?.id) {
+                    sendPending(pending)
+                } else {
+                    // Another account is active now. This waits until its own account is back.
+                    PlaybackEventResult(sent = false, sessionId = pending.id)
+                }
+                result.also {
                     if (event.markFinished) env.onFinished(event.itemId, event.episodeId)
                 }
             }
@@ -251,7 +264,10 @@ class AbsPlaybackBridge internal constructor(
             for (pending in cacheStore.getPendingSyncs(accountId)) {
                 // The server has all of it; the entry only remembers the sum for the next report.
                 if (pending.sessionDelivered && !pending.finished) continue
-                if (sendPending(pending).sent) sent += 1 else break
+                val result = sendPending(pending)
+                if (result.sent) sent += 1
+                // One entry the server refuses, such as a removed book, must not hold up the others.
+                if (!result.sent && !result.refused) break
             }
             sent
         }
@@ -348,11 +364,21 @@ class AbsPlaybackBridge internal constructor(
             if (localTracks == null) throw error
             null
         }
+        // A 404 means the server has no progress yet; any other failure is shown to the person,
+        // or the download plays when there is one.
+        val serverProgress = session?.let {
+            try {
+                Result.success(api.getItemProgress(itemId, episodeId))
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                if (localTracks == null) throw error
+                Result.failure(error)
+            }
+        }
 
-        return if (session != null) {
-            // A 404 means the server has no progress yet; any other failure is shown to the person.
-            val serverProgress = api.getItemProgress(itemId, episodeId)
-            remoteStartInfo(itemId, episodeId, session, account, localTracks, serverProgress)
+        return if (session != null && serverProgress?.isSuccess == true) {
+            remoteStartInfo(itemId, episodeId, session, account, localTracks, serverProgress.getOrNull())
         } else {
             offlineStartInfo(itemId, episodeId, downloadEntry, localTracks.orEmpty(), account.id)
         }
@@ -532,9 +558,8 @@ class AbsPlaybackBridge internal constructor(
         } else {
             serverCandidate
         }
-        val finished = chosen.finished ||
-            (durationMs > 0L && chosen.positionMs >= durationMs - FINISH_NEAR_END_MS)
-        if (finished) return 0L
+        // Only a finished book starts over. Near the end it goes on, so the place is never lost.
+        if (chosen.finished || (durationMs > 0L && chosen.positionMs >= durationMs)) return 0L
         return chosen.positionMs.coerceIn(0L, durationMs.takeIf { it > 0L } ?: chosen.positionMs)
     }
 
@@ -588,6 +613,7 @@ class AbsPlaybackBridge internal constructor(
                 sent = false,
                 sessionId = current.id,
                 errorMessage = error.message ?: "Could not sync playback",
+                refused = error is ApiException && error.code in REFUSED_CODES,
             )
         }
     }
@@ -812,7 +838,7 @@ class AbsPlaybackBridge internal constructor(
         private const val SNAPSHOT_KEY = "playback_snapshot"
         private const val EQUALIZER_KEY = "equalizer_state"
         private const val LOCAL_PREFIX = "local:"
-        private const val FINISH_NEAR_END_MS = 5_000L
+        private val REFUSED_CODES = setOf(400, 404, 410, 413, 422)
         private const val BROWSE_PAGE_SIZE = 80
         private const val SEARCH_RESULT_LIMIT = 20
 

@@ -696,6 +696,51 @@ class DownloadManagerTest {
         waitFor { manager.downloads.value["item-other"]?.status == DownloadStatus.COMPLETED }
     }
 
+    @Test
+    fun `a cancel stays a cancel`() {
+        val started = CountDownLatch(1)
+        val hits = AtomicInteger(0)
+        val base = baseUrl(
+            startServer { exchange ->
+                hits.incrementAndGet()
+                started.countDown()
+                Thread.sleep(1_500)
+                exchange.sendResponseHeaders(200, 5)
+                exchange.responseBody.use { it.write(ByteArray(5)) }
+            },
+        )
+        val manager = manager(scope = newScope(), baseUrl = base)
+        manager.enqueueDownload(bookEntry(base, "item-cancel", bytes(5, 1)).copy(coverUrl = null))
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        manager.cancelDownload("item-cancel")
+        Thread.sleep(1_200)
+        assertEquals(DownloadStatus.CANCELLED, manager.downloads.value["item-cancel"]?.status)
+        assertEquals(1, hits.get())
+    }
+
+    @Test
+    fun `a second account uses the finished download instead of replacing it`() {
+        val body = bytes(5_000, 14)
+        val hits = AtomicInteger(0)
+        val base = baseUrl(startServer { hits.incrementAndGet(); it.sendResponseHeaders(200, body.size.toLong()); it.responseBody.use { o -> o.write(body) } })
+        var account = "acct-1"
+        val manager = manager(scope = newScope(), baseUrl = base, account = { account })
+        manager.enqueueDownload(bookEntry(base, "item-both", body, accountId = "acct-1").copy(coverUrl = null))
+        waitFor { manager.downloads.value["item-both"]?.status == DownloadStatus.COMPLETED }
+        val before = hits.get()
+
+        account = "acct-2"
+        manager.onAccountChanged()
+        assertNull(manager.downloads.value["item-both"])
+        manager.enqueueDownload(bookEntry(base, "item-both", body, accountId = "acct-2"))
+
+        assertEquals(DownloadStatus.COMPLETED, manager.downloads.value["item-both"]?.status)
+        assertEquals(before, hits.get())
+        account = "acct-1"
+        manager.onAccountChanged()
+        assertEquals(DownloadStatus.COMPLETED, manager.downloads.value["item-both"]?.status)
+    }
+
     private fun manager(
         scope: CoroutineScope,
         baseUrl: String,

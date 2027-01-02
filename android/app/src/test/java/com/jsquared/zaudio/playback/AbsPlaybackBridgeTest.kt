@@ -7,7 +7,9 @@ import com.jsquared.zaudio.data.auth.ServerAccount
 import com.jsquared.zaudio.data.download.DownloadEntry
 import com.jsquared.zaudio.data.download.DownloadTrack
 import com.jsquared.zaudio.data.store.LocalCacheStore
+import com.jsquared.zaudio.data.store.PlaybackProgress
 import com.sun.net.httpserver.HttpServer
+import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -204,6 +206,64 @@ class AbsPlaybackBridgeTest {
 
         assertEquals(21L, server.syncCalls().sumOf { it.listenedSeconds() })
         assertEquals(0, bridge.flushPendingEvents())
+    }
+
+    @Test
+    fun listeningStaysWithTheAccountItStartedWith() = runBlocking {
+        val serverA = newServer()
+        val serverB = newServer()
+        val env = FakeEnvironment(account("acc-a", serverA.baseUrl))
+        val cache = LocalCacheStore(context)
+        val bridge = bridge(env, cache)
+        bridge.preparePlayback(ITEM_ID, null).getOrThrow()
+
+        env.account = account("acc-b", serverB.baseUrl)
+        assertFalse(bridge.reportPlaybackEvent(event(position = 50_000L, listened = 4_000L, at = T0)).sent)
+        assertTrue(serverB.calls.isEmpty())
+        assertNull(cache.getProgress(ITEM_ID, null, "acc-b"))
+
+        env.account = account("acc-a", serverA.baseUrl)
+        assertEquals(1, bridge.flushPendingEvents())
+        assertEquals(4L, serverA.syncCalls().single().listenedSeconds())
+    }
+
+    @Test
+    fun aRefusedEntryDoesNotHoldUpTheOthers() = runBlocking {
+        val server = newServer()
+        val env = FakeEnvironment(account("acc-a", closedUrl()))
+        val bridge = bridge(env)
+        bridge.reportPlaybackEvent(event(position = DURATION_MS, listened = 1_000L, at = T0, sessionId = "srv-gone", finished = true))
+        bridge.reportPlaybackEvent(event(position = 9_000L, listened = 2_000L, at = T0 + 1, sessionId = "srv-2"))
+        server.reply = { call -> if (call.method == "PATCH") 404 to "{}" else standardReply(call) }
+        env.account = account("acc-a", server.baseUrl)
+
+        assertEquals(1, bridge.flushPendingEvents())
+        assertTrue(server.syncCalls().any { it.path == "/api/session/srv-2/sync" })
+    }
+
+    @Test
+    fun aBookStoppedJustBeforeTheEndKeepsItsPlace() = runBlocking {
+        val server = newServer()
+        server.progress = progressJson(currentTimeSec = 297L, lastUpdateMs = T0)
+        val bridge = bridge(FakeEnvironment(account("acc-a", server.baseUrl)))
+
+        assertEquals(297_000L, bridge.preparePlayback(ITEM_ID, null).getOrThrow().initialPositionMs)
+    }
+
+    @Test
+    fun oneUnreadableEntryDoesNotCostTheOtherPlaces() {
+        val cache = LocalCacheStore(context)
+        fun progress(item: String, at: Long) = PlaybackProgress(item, "acc-a", null, at, DURATION_MS, updatedAtMs = T0)
+        cache.saveProgress(progress("one", 1_000L))
+        cache.saveProgress(progress("two", 2_000L))
+        val file = File(context.filesDir, "cache/playback_progress.json")
+        file.writeText(file.readText().replace("\"positionMs\":1000", "\"positionMs\":\"?\""))
+
+        cache.saveProgress(progress("three", 3_000L))
+
+        assertEquals(2_000L, cache.getProgress("two", null, "acc-a")?.positionMs)
+        assertEquals(3_000L, cache.getProgress("three", null, "acc-a")?.positionMs)
+        assertTrue(File(context.filesDir, "cache/playback_progress.json.damaged").exists())
     }
 
     private fun newServer(): FakeAbs = FakeAbs().also { servers += it }

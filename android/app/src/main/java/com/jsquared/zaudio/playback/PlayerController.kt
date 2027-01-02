@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -189,6 +190,23 @@ class PlayerController private constructor(
                     sleepTimer = SleepTimerState(),
                 )
             }
+        }
+    }
+
+    /** Ends the book and empties the player, for an account change. Returns when its place is saved. */
+    suspend fun closeBook() = withContext(scope.coroutineContext.minusKey(Job)) {
+        restoreJob?.cancel()
+        loadJob?.cancel()
+        playbackGeneration++
+        engine.pause()
+        try {
+            closeCurrent(PlaybackEventReason.CLOSE)
+        } finally {
+            startInfo = null
+            engine.stop()
+            sleepTimerController.cancel()
+            queueModel.clear(keepCurrent = false)
+            _uiState.update { PlayerUiState(isConnected = it.isConnected, speed = it.speed, audioSessionId = it.audioSessionId) }
         }
     }
 

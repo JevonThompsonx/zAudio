@@ -173,6 +173,7 @@ fun AddToListSheet(
                                     act {
                                         val id = collection.id ?: error("This collection has no id.")
                                         val updated = api.addBookToCollection(id, itemId)
+                                        collections = collections.map { if (it.id == id) updated else it }
                                         done = addedMessage(ListKind.COLLECTION, updated.name ?: name)
                                     }
                                 },
@@ -201,6 +202,7 @@ fun AddToListSheet(
                                     act {
                                         val id = playlist.id ?: error("This playlist has no id.")
                                         val updated = api.addItemToPlaylist(id, itemId, episodeId)
+                                        playlists = playlists.map { if (it.id == id) updated else it }
                                         done = addedMessage(ListKind.PLAYLIST, updated.name ?: name)
                                     }
                                 },

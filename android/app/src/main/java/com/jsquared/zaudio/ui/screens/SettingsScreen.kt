@@ -277,7 +277,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                         confirmSignOut = false
                         val activeId = container.authRepository.activeAccount()?.id
                         if (activeId != null) {
-                            container.authRepository.removeAccount(activeId)
+                            container.removeAccount(activeId)
                         }
                     },
                     modifier = Modifier.heightIn(min = 48.dp),

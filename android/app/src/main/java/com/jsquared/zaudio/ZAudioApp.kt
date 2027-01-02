@@ -140,8 +140,9 @@ private fun SignedInShell(
             restore = { Route.restore(it).toMutableStateList() },
         ),
     ) { mutableStateListOf(Route.Home) }
-    val navigator = remember(backStack) { AppNavigator(backStack) }
     val saveableStateHolder = rememberSaveableStateHolder()
+    // A closed screen starts fresh next time: no old search text, no old scroll place.
+    val navigator = remember(backStack) { AppNavigator(backStack) { saveableStateHolder.removeState(it.key) } }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     val widthDp: Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val wide = widthDp >= WIDE_LAYOUT_MIN_WIDTH_DP.dp
@@ -396,14 +397,20 @@ private fun AssistantRoute(
 /**
  * Hand-rolled back stack. The root is always a tab route; the bottom bar shows only at the root.
  */
-private class AppNavigator(private val stack: SnapshotStateList<Route>) {
+private class AppNavigator(
+    private val stack: SnapshotStateList<Route>,
+    private val onClosed: (Route) -> Unit,
+) {
     fun push(route: Route) {
         if (stack.last() != route) stack.add(route)
     }
 
     fun pop() {
         when {
-            stack.size > 1 -> stack.removeAt(stack.lastIndex)
+            stack.size > 1 -> {
+                val closed = stack.removeAt(stack.lastIndex)
+                if (closed !in stack) onClosed(closed)
+            }
             stack.first() != Route.Home -> {
                 stack.clear()
                 stack.add(Route.Home)

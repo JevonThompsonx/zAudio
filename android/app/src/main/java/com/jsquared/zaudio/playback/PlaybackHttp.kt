@@ -8,7 +8,8 @@ import okhttp3.OkHttpClient
 /**
  * The one HTTP client for playback and artwork. It follows the active account: a server with
  * "trust all certificates" gets a client without host or certificate checks, and the client is
- * rebuilt when the account changes. Account headers go only to the account's own host.
+ * rebuilt when the account changes. Account headers go only to the account's own host: they are added
+ * per hop, so a redirect to another host does not carry them along.
  */
 internal object PlaybackHttp {
     private val lock = Any()
@@ -24,7 +25,7 @@ internal object PlaybackHttp {
     }
 
     private fun build(trustAll: Boolean): OkHttpClient {
-        val builder = OkHttpClient.Builder().addInterceptor { chain ->
+        val builder = OkHttpClient.Builder().addNetworkInterceptor { chain ->
             val request = chain.request()
             val accountHost = PlaybackSessionHeaders.host
             if (accountHost != null && request.url.host == accountHost) {

@@ -400,7 +400,7 @@ fun ItemDetailScreen(
             failedAction = null
             try {
                 block()
-                me = api.getMe()
+                me = container.refreshUser().getOrThrow()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

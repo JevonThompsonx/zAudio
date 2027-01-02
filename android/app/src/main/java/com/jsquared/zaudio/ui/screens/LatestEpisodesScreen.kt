@@ -80,9 +80,9 @@ fun LatestEpisodesScreen(
     val authState by container.authRepository.authState.collectAsStateWithLifecycle()
     val libraries by container.libraries.collectAsStateWithLifecycle()
     val account = (authState as? AuthState.SignedIn)?.account
-    val libraryId = account?.activeLibraryId ?: libraries.firstOrNull()?.id
-    val libraryIsPodcasts = libraries.firstOrNull { it.id == libraryId }?.mediaType == "podcast"
-    val baseUrl = account?.baseUrl.orEmpty()
+    // The library that is open when it holds podcasts, otherwise the first one that does.
+    val podcastLibraries = libraries.filter { it.mediaType == "podcast" }
+    val libraryId = (podcastLibraries.firstOrNull { it.id == account?.activeLibraryId } ?: podcastLibraries.firstOrNull())?.id
 
     var reloadKey by remember { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
@@ -159,13 +159,13 @@ fun LatestEpisodesScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             when {
-                libraryId == null || !libraries.any { it.id == libraryId } ->
+                libraries.isEmpty() ->
                     LoadingView(modifier = Modifier.fillMaxSize(), message = "Loading libraries")
 
-                !libraryIsPodcasts -> EmptyState(
+                libraryId == null -> EmptyState(
                     icon = Icons.Rounded.Podcasts,
                     title = "No podcast library",
-                    message = "Latest episodes are for a podcast library. Choose one on the Home tab.",
+                    message = "This server has no podcast library.",
                 )
 
                 list.error != null && list.episodes.isEmpty() -> ErrorBanner(

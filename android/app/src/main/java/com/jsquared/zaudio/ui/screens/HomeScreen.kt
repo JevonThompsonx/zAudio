@@ -242,7 +242,13 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 items(completedDownloads, key = { it.id }) { entry ->
-                                    DownloadedCard(entry, container)
+                                    DownloadedCard(
+                                        entry = entry,
+                                        progress = progress.firstOrNull {
+                                            it.libraryItemId == entry.itemId && it.episodeId == entry.episodeId
+                                        },
+                                        onClick = { container.playerController.playItem(entry.itemId, entry.episodeId) },
+                                    )
                                 }
                             }
                         }
@@ -477,16 +483,17 @@ private fun ShelfColumn(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun DownloadedCard(entry: DownloadEntry, container: AppContainer) {
+private fun DownloadedCard(entry: DownloadEntry, progress: AbsMediaProgress?, onClick: () -> Unit) {
     MediaGridCard(
         title = entry.title,
         subtitle = entry.author,
         coverUrl = entry.coverUrl,
         localCoverPath = entry.localCoverPath,
+        progress = progress?.progress?.toFloat(),
+        isFinished = progress?.isFinished == true,
         isDownloaded = true,
-        episodeTitle = null,
         modifier = Modifier.width(CARD_WIDTH_DP.dp),
-        onClick = { container.playerController.playItem(entry.itemId, entry.episodeId) },
+        onClick = onClick,
     )
 }
 

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -190,8 +190,9 @@ fun LibraryScreen(
         val fresh = System.currentTimeMillis() - list.loadedAtMs < LIBRARY_KEPT_MS
         if (list.loaded && fresh && handledReload == reloadKey) return@LaunchedEffect
         handledReload = reloadKey
-        gridState.scrollToItem(0)
-        listState.scrollToItem(0)
+        // Not scrollToItem: it waits for a list that is only drawn once this has loaded.
+        gridState.requestScrollToItem(0)
+        listState.requestScrollToItem(0)
         val result = withContext(Dispatchers.IO) {
             callCatching { fetchPage(container, id, query, page = 0) }
         }
@@ -510,7 +511,7 @@ private fun FilterOptionRow(label: String, selected: Boolean, onSelect: () -> Un
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
         verticalAlignment = Alignment.CenterVertically,
     ) {
