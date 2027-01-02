@@ -26,3 +26,6 @@
 
 # Media3: session services are instantiated from the manifest.
 -keep class * extends androidx.media3.session.MediaSessionService { *; }
+
+# LiteRT-LM is called from native code by name.
+-keep class com.google.ai.edge.litertlm.** { *; }
