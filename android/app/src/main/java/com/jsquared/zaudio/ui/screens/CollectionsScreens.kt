@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens
 
+import com.jsquared.zaudio.ui.rememberKept
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -232,7 +233,7 @@ fun CollectionsScreen(
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var collections by remember { mutableStateOf<List<AbsCollection>>(emptyList()) }
+    var collections by container.screens.rememberKept("collections/$libraryId") { emptyList<AbsCollection>() }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var actionError by remember { mutableStateOf<String?>(null) }
@@ -373,7 +374,7 @@ fun CollectionDetailScreen(
     }
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var collection by remember { mutableStateOf<AbsCollection?>(null) }
+    var collection by container.screens.rememberKept<AbsCollection?>("collection/$collectionId") { null }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var actionError by remember { mutableStateOf<String?>(null) }

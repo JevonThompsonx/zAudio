@@ -1,5 +1,7 @@
 package com.jsquared.zaudio.ui.screens
 
+import com.jsquared.zaudio.ui.rememberKept
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Pause
@@ -355,7 +357,7 @@ fun ItemDetailScreen(
     val bookmarkState by bookmarks.state.collectAsStateWithLifecycle()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var loadedItem by remember { mutableStateOf<AbsLibraryItem?>(null) }
+    var loadedItem by container.screens.rememberKept<AbsLibraryItem?>("item/$itemId") { null }
     var me by remember { mutableStateOf<AbsUser?>(null) }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -367,15 +369,15 @@ fun ItemDetailScreen(
     var descriptionExpanded by remember { mutableStateOf(false) }
     var question by remember { mutableStateOf<ItemQuestion?>(null) }
     var describing by remember { mutableStateOf<AbsPodcastEpisode?>(null) }
-    var episodeFilter by remember { mutableStateOf(EpisodeFilter.ALL) }
-    var episodeSort by remember { mutableStateOf(EpisodeSort.NEWEST) }
+    var episodeFilter by rememberSaveable { mutableStateOf(EpisodeFilter.ALL) }
+    var episodeSort by rememberSaveable { mutableStateOf(EpisodeSort.NEWEST) }
 
     LaunchedEffect(itemId, reloadKey) {
         loading = true
         loadError = null
         try {
             loadedItem = api.getItem(itemId)
-            me = api.getMe()
+            me = container.refreshUser().getOrThrow()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

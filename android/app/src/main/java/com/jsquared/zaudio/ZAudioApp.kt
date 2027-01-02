@@ -1,5 +1,6 @@
 package com.jsquared.zaudio
 
+import com.jsquared.zaudio.ui.screens.LatestEpisodesScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -277,6 +278,8 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenSearch = openSearch,
             onOpenLibrary = { navigator.selectTab(Route.Library) },
+            onOpenAuthor = openAuthor,
+            onOpenLatestEpisodes = { navigator.push(Route.LatestEpisodes) },
         )
         Route.Library -> LibraryScreen(container = container, onOpenItem = openItem, onOpenSearch = openSearch)
         Route.Series -> SeriesScreen(container = container, onOpenSeries = openSeries)
@@ -320,6 +323,7 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenAuthor = openAuthor,
             onBack = back,
+            onOpenFilter = { group, value -> navigator.push(Route.FilteredLibrary(group, value)) },
         )
         is Route.ItemDetail -> ItemDetailScreen(
             container = container,
@@ -334,12 +338,27 @@ private fun RouteContent(
         is Route.EditItem -> ItemEditScreen(
             container = container,
             itemId = route.itemId,
-            onBack = back,
-            onRemoved = { navigator.forgetItem(route.itemId) },
+            // Titles and covers may have changed in every list that is kept.
+            onBack = {
+                container.screens.clear()
+                navigator.pop()
+            },
+            onRemoved = {
+                container.screens.clear()
+                navigator.forgetItem(route.itemId)
+            },
         )
         Route.Assistant -> AssistantRoute(container, back, openItem) { navigator.push(Route.AssistantServers) }
         Route.AssistantServers -> AssistantServersScreen(container.assistantSettings, container.phoneModel, back)
-        Route.LatestEpisodes, is Route.FilteredLibrary -> Unit // wired with its screen
+        Route.LatestEpisodes -> LatestEpisodesScreen(container = container, onOpenItem = openItem, onBack = back)
+        is Route.FilteredLibrary -> LibraryScreen(
+            container = container,
+            onOpenItem = openItem,
+            onOpenSearch = openSearch,
+            onBack = back,
+            initialFilterGroup = route.group,
+            initialFilterValue = route.value,
+        )
         Route.Accounts -> AccountsScreen(container = container, onBack = back, onAddAccount = { navigator.push(Route.Servers) })
         Route.Upload -> UploadScreen(container = container, onBack = back)
         Route.Stats -> StatsScreen(container = container, onBack = back)

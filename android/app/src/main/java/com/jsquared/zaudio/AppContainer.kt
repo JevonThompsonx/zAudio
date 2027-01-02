@@ -1,5 +1,7 @@
 package com.jsquared.zaudio
 
+import kotlinx.coroutines.withContext
+import com.jsquared.zaudio.ui.ScreenMemory
 import android.content.Context
 import com.jsquared.zaudio.data.api.AbsUser
 import com.jsquared.zaudio.data.api.AbsUserPermissions
@@ -103,6 +105,9 @@ class AppContainer(context: Context) {
 
     val libraries: StateFlow<List<AbsLibrary>> = _libraries.asStateFlow()
 
+    /** What the screens have loaded, so going back does not load it again. */
+    val screens = ScreenMemory()
+
     init {
         AbsApiClient.deviceId = installId(appContext)
         authRepository.load()
@@ -117,6 +122,7 @@ class AppContainer(context: Context) {
                 .collect { account ->
                     _libraries.value = emptyList()
                     _user.value = null
+                    withContext(Dispatchers.Main) { screens.clear() }
                     downloadManager.onAccountChanged()
                     if (account != null) {
                         refreshUser()
@@ -181,8 +187,17 @@ class AppContainer(context: Context) {
     }
 
     fun selectLibrary(libraryId: String) {
+        val changed = activeLibraryId() != libraryId
         authRepository.setActiveLibrary(libraryId)
-        settingsStore.update { it.copy(activeLibraryId = libraryId) }
+        settingsStore.update {
+            // An author or genre of one library means nothing in another. Progress does.
+            val dropFilter = changed && it.libraryFilterGroup != "progress"
+            it.copy(
+                activeLibraryId = libraryId,
+                libraryFilterGroup = if (dropFilter) "all" else it.libraryFilterGroup,
+                libraryFilterValue = if (dropFilter) "" else it.libraryFilterValue,
+            )
+        }
     }
 
     suspend fun flushUnsyncedSessions(): Int = flushMutex.withLock {

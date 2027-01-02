@@ -1,5 +1,7 @@
 package com.jsquared.zaudio.ui.screens
 
+import com.jsquared.zaudio.ui.rememberKept
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.util.Base64
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,8 +75,8 @@ fun AuthorsScreen(
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var authors by remember { mutableStateOf<List<AbsAuthor>>(emptyList()) }
-    var sort by remember { mutableStateOf(AuthorSort.NAME) }
+    var authors by container.screens.rememberKept("authors/$libraryId") { emptyList<AbsAuthor>() }
+    var sort by rememberSaveable { mutableStateOf(AuthorSort.NAME) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -191,9 +193,9 @@ fun AuthorDetailScreen(
     val libraryId = container.activeLibraryId()
 
     var reloadKey by remember { mutableIntStateOf(0) }
-    var author by remember { mutableStateOf<AbsAuthor?>(null) }
-    var books by remember { mutableStateOf<List<AbsLibraryItem>>(emptyList()) }
-    var totalBooks by remember { mutableStateOf<Int?>(null) }
+    var author by container.screens.rememberKept<AbsAuthor?>("author/$authorId") { null }
+    var books by container.screens.rememberKept("author-books/$authorId") { emptyList<AbsLibraryItem>() }
+    var totalBooks by container.screens.rememberKept<Int?>("author-total/$authorId") { null }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 

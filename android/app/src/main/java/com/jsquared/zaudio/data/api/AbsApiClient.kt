@@ -435,7 +435,8 @@ class AbsApiClient(
     // Legacy name kept for compatibility.
     suspend fun search(libraryId: String, query: String): AbsSearchResponse = searchLibrary(libraryId, query)
 
-    suspend fun getRecentEpisodes(libraryId: String, page: Int = 0, limit: Int = 25): JsonElement =
+    /** Newest podcast episodes of a library. [page] is a 0-based page number. */
+    suspend fun getRecentEpisodes(libraryId: String, page: Int = 0, limit: Int = 25): RecentEpisodesResponse =
         http("GET", "/api/libraries/${encodePath(libraryId)}/recent-episodes", buildQuery("page" to page, "limit" to limit))
 
     // ------------------------------------------------------------------ Items
@@ -775,14 +776,12 @@ class AbsApiClient(
         http("PATCH", "/api/me/progress/batch/update", body = bodyJson)
 
     /**
-     * Remove from continue listening. ABS uses GET on this endpoint.
+     * Removes one progress entry from Continue listening. [progressId] is the id of the progress
+     * row (AbsMediaProgress.id). The library item id does not work: the server answers 404.
+     * ABS uses GET on this endpoint.
      */
-    suspend fun removeFromContinueListening(libraryItemId: String, episodeId: String? = null): AbsUser {
-        val path = "/api/me/progress/${encodePath(libraryItemId)}" +
-            (episodeId?.let { "/${encodePath(it)}" } ?: "") +
-            "/remove-from-continue-listening"
-        return http("GET", path)
-    }
+    suspend fun removeFromContinueListening(progressId: String): AbsUser =
+        http("GET", "/api/me/progress/${encodePath(progressId)}/remove-from-continue-listening")
 
     // legacy alias
     suspend fun removeProgress(progressId: String): AbsUser = removeFromContinueListening(progressId)

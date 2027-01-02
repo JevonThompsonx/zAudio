@@ -16,10 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,8 +44,16 @@ import com.jsquared.zaudio.ui.theme.DownloadedBadgeOn
 import com.jsquared.zaudio.ui.theme.ProgressFinished
 import com.jsquared.zaudio.ui.theme.ProgressInProgress
 
+/** Spoken progress: "Finished", "42 percent listened" or "Not started". */
+internal fun progressLabelFor(progress: Float?, isFinished: Boolean): String =
+    when {
+        isFinished -> "Finished"
+        progress != null && progress > 0f -> "${(progress * 100).toInt().coerceIn(0, 100)} percent listened"
+        else -> "Not started"
+    }
+
 /**
- * Grid card for a library item (book/podcast). Progress is 0f..1f or null.
+ * Grid card for a library item (book/podcast/episode). Progress is 0f..1f or null.
  */
 @Composable
 fun MediaGridCard(
@@ -55,108 +67,160 @@ fun MediaGridCard(
     isFinished: Boolean = false,
     isDownloaded: Boolean = false,
     isPodcast: Boolean = false,
+    episodeTitle: String? = null,
+    playLabel: String? = null,
+    onPlay: (() -> Unit)? = null,
+    removeLabel: String? = null,
+    onRemove: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                // Round corners at the bottom would cut the first letter of the author.
-                .clip(shape.copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp)))
-                .clickable(onClick = onClick, role = Role.Button)
-                .semantics { contentDescription = "$title. $subtitle" },
-    ) {
-        Box(
+    val progressLabel = progressLabelFor(progress, isFinished)
+    // One TalkBack stop for the card: title, episode, author, progress.
+    val talkBack = listOfNotNull(
+        title.takeIf { it.isNotBlank() },
+        episodeTitle?.takeIf { it.isNotBlank() },
+        subtitle.takeIf { it.isNotBlank() },
+        progressLabel,
+        "Downloaded".takeIf { isDownloaded },
+    ).joinToString(", ")
+    // Play and remove are separate buttons next to the card, so each one keeps its own TalkBack stop.
+    Column(modifier = modifier.fillMaxWidth()) {
+        Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(shape),
+                    // Round corners at the bottom would cut the first letter of the author.
+                    .clip(shape.copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp)))
+                    .clickable(onClick = onClick, role = Role.Button)
+                    .semantics(mergeDescendants = true) { contentDescription = talkBack },
         ) {
-            CoverImage(
-                coverUrl = coverUrl,
-                localCoverPath = localCoverPath,
-                authHeaders = authHeaders,
-                contentDescription = null,
-                shape = shape,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (isDownloaded) {
-                DownloadedPill(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape),
+            ) {
+                CoverImage(
+                    coverUrl = coverUrl,
+                    localCoverPath = localCoverPath,
+                    authHeaders = authHeaders,
+                    contentDescription = null,
+                    shape = shape,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            }
 
-            val badgeIcon =
-                when {
-                    isFinished -> Icons.Rounded.CheckCircle
-                    isPodcast -> Icons.Rounded.Podcasts
-                    else -> null
+                if (isDownloaded) {
+                    DownloadedPill(
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(8.dp),
+                    )
                 }
-            if (badgeIcon != null) {
-                Surface(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp),
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                ) {
-                    Icon(
-                        imageVector = badgeIcon,
-                        contentDescription =
-                            when {
-                                isFinished -> "Finished"
-                                isPodcast -> "Podcast"
-                                else -> null
-                            },
-                        tint =
-                            if (isFinished) {
-                                ProgressFinished
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        modifier = Modifier.padding(4.dp).size(16.dp),
+
+                val badgeIcon =
+                    when {
+                        isFinished -> Icons.Rounded.CheckCircle
+                        isPodcast -> Icons.Rounded.Podcasts
+                        else -> null
+                    }
+                if (badgeIcon != null) {
+                    Surface(
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .padding(8.dp),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                    ) {
+                        Icon(
+                            imageVector = badgeIcon,
+                            contentDescription = null,
+                            tint =
+                                if (isFinished) {
+                                    ProgressFinished
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                            modifier = Modifier.padding(4.dp).size(16.dp),
+                        )
+                    }
+                }
+
+                if (progress != null && progress > 0f) {
+                    LinearProgressIndicator(
+                        progress = { progress.coerceIn(0f, 1f) },
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(4.dp),
+                        color = if (isFinished) ProgressFinished else ProgressInProgress,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                        strokeCap = StrokeCap.Butt,
+                        drawStopIndicator = {},
                     )
                 }
             }
 
-            if (progress != null && progress > 0f) {
-                LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(4.dp),
-                    color = if (isFinished) ProgressFinished else ProgressInProgress,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                    strokeCap = StrokeCap.Butt,
-                    drawStopIndicator = {},
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (!episodeTitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = episodeTitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isFinished) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = ProgressFinished,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Finished",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ProgressFinished,
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if ((onPlay != null && playLabel != null) || (onRemove != null && removeLabel != null)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                if (onPlay != null && playLabel != null) {
+                    FilledTonalIconButton(onClick = onPlay) {
+                        Icon(imageVector = Icons.Rounded.PlayArrow, contentDescription = playLabel)
+                    }
+                }
+                if (onRemove != null && removeLabel != null) {
+                    IconButton(onClick = onRemove) {
+                        Icon(imageVector = Icons.Rounded.Close, contentDescription = removeLabel)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -206,7 +270,14 @@ fun MediaListRow(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(onClick = onClick, role = Role.Button)
                 .padding(horizontal = 4.dp, vertical = 8.dp)
-                .semantics { contentDescription = "$title. $subtitle" },
+                .semantics {
+                    contentDescription = listOfNotNull(
+                        title.takeIf { it.isNotBlank() },
+                        subtitle.takeIf { it.isNotBlank() },
+                        progressLabelFor(progress, isFinished),
+                        "Downloaded".takeIf { isDownloaded },
+                    ).joinToString(", ")
+                },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.width(64.dp)) {

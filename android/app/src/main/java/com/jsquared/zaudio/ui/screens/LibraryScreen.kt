@@ -1,5 +1,9 @@
 package com.jsquared.zaudio.ui.screens
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import com.jsquared.zaudio.ui.rememberKept
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,19 +11,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.ViewList
@@ -28,25 +37,33 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
 import com.jsquared.zaudio.data.api.AbsLibraryItem
+import com.jsquared.zaudio.data.api.LibraryItemsResponse
 import com.jsquared.zaudio.data.api.coverUrl
 import com.jsquared.zaudio.data.api.displayAuthor
 import com.jsquared.zaudio.data.api.displayTitle
@@ -60,54 +77,38 @@ import com.jsquared.zaudio.ui.components.ErrorBanner
 import com.jsquared.zaudio.ui.components.LoadingView
 import com.jsquared.zaudio.ui.components.MediaGridCard
 import com.jsquared.zaudio.ui.components.MediaListRow
-import com.jsquared.zaudio.data.api.LibraryItemsResponse
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
-private const val PAGE_SIZE = 50
-private const val PREFETCH_DISTANCE = 12
+/** A list kept longer than this is loaded again when it is opened. */
+private const val LIBRARY_KEPT_MS = 30 * 60 * 1000L
 
-/** Sort keys understood by the Audiobookshelf items endpoint. */
-private enum class LibrarySort(val label: String, val apiKey: String, val desc: Boolean) {
-    TITLE("Title", "media.metadata.title", false),
-    AUTHOR("Author", "media.metadata.authorName", false),
-    RECENTLY_ADDED("Recently added", "addedAt", true),
-    LENGTH("Length", "media.duration", true),
-}
+/** What the list shows. A new query gets a new [ListUi], so old pages can never mix in. */
+private data class LibraryQuery(
+    val libraryId: String?,
+    val sort: LibrarySort,
+    val desc: Boolean,
+    val filter: FilterChoice,
+)
 
-private enum class LibraryFilter(val label: String, val progressValue: String?) {
-    ALL("All", null),
-    IN_PROGRESS("In progress", "in-progress"),
-    NOT_STARTED("Not started", "not-started"),
-    FINISHED("Finished", "finished"),
-    ;
+/** Whether a page should load now, and which one. Compared by value so each change is seen once. */
+private data class PageTrigger(val wanted: Boolean, val page: Int)
 
-    /** Audiobookshelf filter syntax: `progress.<base64 value>`. */
-    fun apiValue(): String? =
-        progressValue?.let { "progress." + java.util.Base64.getEncoder().encodeToString(it.toByteArray()) }
-}
-
-/** True when the server has more items after the page that starts at [offset]. */
-private fun hasMorePages(loadedCount: Int, page: LibraryItemsResponse): Boolean {
-    if (page.results.isEmpty()) return false
-    val total = page.total
-    if (total != null) return loadedCount < total
-    val limit = page.limit ?: PAGE_SIZE
-    return page.results.size >= limit
-}
-
-private sealed interface LibraryPageState {
-    data object Loading : LibraryPageState
-
-    data class Error(val message: String) : LibraryPageState
-
-    data object Ready : LibraryPageState
-}
+private data class ListUi(
+    val pages: LibraryPages = LibraryPages(),
+    val loaded: Boolean = false,
+    val loadingMore: Boolean = false,
+    val error: String? = null,
+    val loadedAtMs: Long = 0L,
+)
 
 /**
- * Library tab: paged grid or list, filter and sort chips, search and download badges.
- * Grid or list choice persists in settings.
+ * Library tab: paged grid or list, sort in both directions, filter by progress, genre, author,
+ * series, narrator, tag, language or publisher. Sort, filter and grid/list are remembered.
+ * [initialFilterGroup] and [initialFilterValue] open the library with one filter, for a search
+ * row or a tag; that filter is not remembered.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,109 +116,163 @@ fun LibraryScreen(
     container: AppContainer,
     onOpenItem: (String) -> Unit,
     onOpenSearch: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    initialFilterGroup: String? = null,
+    initialFilterValue: String? = null,
 ) {
     val authState by container.authRepository.authState.collectAsStateWithLifecycle()
     val libraries by container.libraries.collectAsStateWithLifecycle()
     val settings by container.settingsStore.settings.collectAsStateWithLifecycle()
     val downloads by container.downloadManager.downloads.collectAsStateWithLifecycle()
+    val user by container.user.collectAsStateWithLifecycle()
 
     val account = (authState as? AuthState.SignedIn)?.account
     val libraryId = account?.activeLibraryId ?: libraries.firstOrNull()?.id
     val baseUrl = account?.baseUrl.orEmpty()
     val authHeaders = remember(authState) { container.authRepository.authHeaders() }
     val downloadedItemIds = remember(downloads) {
-        downloads.values.filter { it.status == DownloadStatus.COMPLETED }.map { it.itemId }.toSet()
+        downloads.values.filter { it.status == DownloadStatus.COMPLETED }.mapTo(HashSet()) { it.itemId }
     }
 
-    var sort by remember(libraryId) { mutableStateOf(LibrarySort.TITLE) }
-    var filter by remember(libraryId) { mutableStateOf(LibraryFilter.ALL) }
+    val sort = librarySortFromName(settings.librarySort)
+    val desc = sort.effectiveDesc(settings.librarySortDesc)
+    val routeFilter = if (initialFilterGroup != null || initialFilterValue != null) {
+        filterChoiceFrom(initialFilterGroup, initialFilterValue)
+    } else {
+        null
+    }
+    var transientFilter by remember(initialFilterGroup, initialFilterValue) { mutableStateOf(routeFilter) }
+    val savedFilter = filterChoiceFrom(settings.libraryFilterGroup, settings.libraryFilterValue)
+    val filter = transientFilter ?: savedFilter
+
+    val query = LibraryQuery(libraryId, sort, desc, filter)
+    var reloadKey by remember { mutableIntStateOf(0) }
+    var list by container.screens.rememberKept("library/$query") { ListUi() }
+    var handledReload by remember { mutableIntStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
     var sortMenuOpen by remember { mutableStateOf(false) }
-    var libraryItems by remember(libraryId, sort, filter) { mutableStateOf<List<AbsLibraryItem>>(emptyList()) }
-    var hasMore by remember(libraryId, sort, filter) { mutableStateOf(true) }
-    var pageState by remember(libraryId, sort, filter) { mutableStateOf<LibraryPageState>(LibraryPageState.Loading) }
-    var loadingMore by remember(libraryId, sort, filter) { mutableStateOf(false) }
-    var reloadKey by remember(libraryId, sort, filter) { mutableStateOf(0) }
+    var filterSheetOpen by remember { mutableStateOf(false) }
+    var filterGroups by remember(libraryId) { mutableStateOf<List<FilterGroup>>(emptyList()) }
+    var filterError by remember(libraryId) { mutableStateOf<String?>(null) }
+    var filterReloadKey by remember { mutableIntStateOf(0) }
 
     val gridView = settings.gridView
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
 
-    suspend fun fetchPage(itemOffset: Int): Result<LibraryItemsResponse> = withContext(Dispatchers.IO) {
-        runCatching {
-            val pageNumber = itemOffset / PAGE_SIZE
-            container.apiClient().getLibraryItems(
-                libraryId = checkNotNull(libraryId) { "No library selected" },
-                limit = PAGE_SIZE,
-                page = pageNumber,
-                sort = sort.apiKey,
-                desc = sort.desc,
-                filter = filter.apiValue(),
+    // Filter choices: progress is built in; the rest comes from the server's filter data.
+    val allGroups = listOf(progressFilterGroup()) + filterGroups
+    val filterLabel = allGroups
+        .flatMap { it.options }
+        .firstOrNull { it.group == filter.group && it.value == filter.value }
+        ?.label
+        ?: filter.value
+
+    LaunchedEffect(libraryId, filterReloadKey) {
+        val id = libraryId ?: return@LaunchedEffect
+        val result = withContext(Dispatchers.IO) {
+            callCatching { container.apiClient().getLibraryFilterData(id) }
+        }
+        result
+            .onSuccess { json ->
+                filterGroups = parseFilterData(json as? JsonObject)
+                filterError = null
+            }
+            .onFailure { error ->
+                filterError = friendlyError(error, "Could not load the filters")
+            }
+    }
+
+    // First page of the current query. Runs again when the query or reloadKey changes.
+    LaunchedEffect(query, reloadKey) {
+        val id = query.libraryId ?: return@LaunchedEffect
+        // Coming back from a book: the pages are still here, and so is the place in the list.
+        val fresh = System.currentTimeMillis() - list.loadedAtMs < LIBRARY_KEPT_MS
+        if (list.loaded && fresh && handledReload == reloadKey) return@LaunchedEffect
+        handledReload = reloadKey
+        gridState.scrollToItem(0)
+        listState.scrollToItem(0)
+        val result = withContext(Dispatchers.IO) {
+            callCatching { fetchPage(container, id, query, page = 0) }
+        }
+        list = result.fold(
+            onSuccess = { response ->
+                ListUi(LibraryPages().withPage(response, 0), loaded = true, loadedAtMs = System.currentTimeMillis())
+            },
+            onFailure = { error ->
+                ListUi(error = friendlyError(error, "Could not load the library"))
+            },
+        )
+        refreshing = false
+    }
+
+    val nearEnd by remember(gridView) {
+        derivedStateOf {
+            if (gridView) {
+                isNearEnd(gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index, gridState.layoutInfo.totalItemsCount)
+            } else {
+                isNearEnd(listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index, listState.layoutInfo.totalItemsCount)
+            }
+        }
+    }
+
+    // Next pages load while the list is near its end. The loader is a collector, not a keyed effect,
+    // so scrolling away never cancels a page that is already on its way.
+    LaunchedEffect(query, reloadKey) {
+        val id = query.libraryId ?: return@LaunchedEffect
+        snapshotFlow {
+            val ui = list
+            PageTrigger(
+                wanted = shouldLoadNextPage(
+                    nearEnd = nearEnd,
+                    loaded = ui.loaded,
+                    pages = ui.pages,
+                    loadingMore = ui.loadingMore,
+                    failed = ui.error != null,
+                ),
+                page = ui.pages.nextPage,
             )
         }
-    }
-
-    // First page. Reloads when the library, sort, filter, or reloadKey changes.
-    LaunchedEffect(libraryId, sort, filter, reloadKey) {
-        if (libraryId == null) return@LaunchedEffect
-        pageState = LibraryPageState.Loading
-        fetchPage(0)
-            .onSuccess { page ->
-                libraryItems = page.results
-                hasMore = hasMorePages(loadedCount = page.results.size, page = page)
-                pageState = LibraryPageState.Ready
+            .distinctUntilChanged()
+            .collect { trigger ->
+                if (!trigger.wanted) return@collect
+                val page = trigger.page
+                list = list.copy(loadingMore = true)
+                val result = withContext(Dispatchers.IO) {
+                    callCatching { fetchPage(container, id, query, page = page) }
+                }
+                list = result.fold(
+                    onSuccess = { response -> list.copy(pages = list.pages.withPage(response, page), loadingMore = false) },
+                    onFailure = { error ->
+                        list.copy(loadingMore = false, error = friendlyError(error, "Could not load more items"))
+                    },
+                )
             }
-            .onFailure { pageState = LibraryPageState.Error(it.message ?: "Could not load the library") }
     }
 
-    fun loadMore() {
-        if (loadingMore || !hasMore || pageState !is LibraryPageState.Ready) return
-        loadingMore = true
-        val offset = libraryItems.size
-        scope.launch {
-            fetchPage(offset)
-                .onSuccess { page ->
-                    val known = libraryItems.mapTo(HashSet()) { it.id }
-                    val merged = libraryItems + page.results.filter { it.id !in known }
-                    libraryItems = merged
-                    hasMore = hasMorePages(loadedCount = merged.size, page = page)
-                }
-                .onFailure { pageState = LibraryPageState.Error(it.message ?: "Could not load more items") }
-            loadingMore = false
-        }
-    }
-
-    // Prefetch the next page when the user nears the end of the visible list.
-    val nearEnd by remember {
-        derivedStateOf {
-            val lastVisible =
-                if (gridView) {
-                    gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-                } else {
-                    listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-                }
-            val totalCount =
-                if (gridView) {
-                    gridState.layoutInfo.totalItemsCount
-                } else {
-                    listState.layoutInfo.totalItemsCount
-                }
-            totalCount > 0 && lastVisible >= totalCount - PREFETCH_DISTANCE
-        }
-    }
-    LaunchedEffect(nearEnd, libraryItems.size) {
-        if (nearEnd) loadMore()
-    }
+    val mediaProgress = user?.mediaProgress.orEmpty()
+    val shownItems = remember(list.pages.items, mediaProgress) { withProgress(list.pages.items, mediaProgress) }
 
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 title = {
-                    LibrarySwitcher(
-                        libraries = libraries,
-                        selectedId = libraryId,
-                        onSelect = { container.selectLibrary(it) },
-                    )
+                    if (onBack != null) {
+                        Text(filterLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        LibrarySwitcher(
+                            libraries = libraries,
+                            selectedId = libraryId,
+                            onSelect = { container.selectLibrary(it) },
+                        )
+                    }
                 },
                 actions = {
                     IconButton(onClick = onOpenSearch) {
@@ -249,102 +304,290 @@ fun LibraryScreen(
                         )
                         DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
                             LibrarySort.entries.forEach { option ->
-                                val checkIcon: (@Composable () -> Unit)? = if (option == sort) {
-                                    { Icon(Icons.Filled.Check, contentDescription = null) }
-                                } else {
-                                    null
-                                }
                                 DropdownMenuItem(
                                     text = { Text(option.label) },
-                                    leadingIcon = checkIcon,
+                                    leadingIcon = checkFor(option == sort),
                                     onClick = {
                                         sortMenuOpen = false
-                                        sort = option
+                                        container.settingsStore.update {
+                                            it.copy(librarySort = option.name, librarySortDesc = null)
+                                        }
                                     },
                                 )
                             }
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text("Ascending") },
+                                leadingIcon = checkFor(!desc),
+                                onClick = {
+                                    sortMenuOpen = false
+                                    container.settingsStore.update { it.copy(librarySortDesc = false) }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Descending") },
+                                leadingIcon = checkFor(desc),
+                                onClick = {
+                                    sortMenuOpen = false
+                                    container.settingsStore.update { it.copy(librarySortDesc = true) }
+                                },
+                            )
                         }
                     }
                 }
-                items(LibraryFilter.entries, key = { it.name }) { option ->
+                item(key = "filter") {
                     FilterChip(
-                        selected = option == filter,
-                        onClick = { filter = option },
-                        label = { Text(option.label) },
+                        selected = !filter.isAll,
+                        onClick = { filterSheetOpen = true },
+                        label = { Text(if (filter.isAll) "Filter: All" else "Filter: $filterLabel") },
+                        leadingIcon = { Icon(Icons.Rounded.FilterList, contentDescription = null) },
                     )
                 }
             }
 
-            when (val state = pageState) {
-                LibraryPageState.Loading -> LoadingView(modifier = Modifier.fillMaxSize(), message = "Loading library")
-                is LibraryPageState.Error -> ErrorBanner(
-                    message = state.message,
-                    modifier = Modifier.padding(16.dp),
-                    onRetry = { reloadKey++ },
+            if (list.loaded) {
+                Text(
+                    text = libraryCountLabel(shownItems.size, list.pages.total),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
-                LibraryPageState.Ready -> if (libraryItems.isEmpty()) {
-                    EmptyState(
+            }
+
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    refreshing = true
+                    reloadKey++
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when {
+                    list.error != null && list.pages.items.isEmpty() -> ErrorBanner(
+                        message = list.error.orEmpty(),
+                        modifier = Modifier.padding(16.dp),
+                        onRetry = { reloadKey++ },
+                    )
+
+                    !list.loaded -> LoadingView(modifier = Modifier.fillMaxSize(), message = "Loading library")
+
+                    shownItems.isEmpty() -> EmptyState(
                         icon = Icons.Filled.Search,
                         title = "No items",
-                        message = if (filter == LibraryFilter.ALL) {
+                        message = if (filter.isAll) {
                             "This library has no items yet."
                         } else {
                             "Nothing matches this filter."
                         },
                     )
-                } else if (gridView) {
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 150.dp),
+
+                    gridView -> LibraryGrid(
+                        shown = shownItems,
                         state = gridState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        items(libraryItems, key = { it.id.orEmpty() }) { item ->
-                            MediaGridCard(
-                                title = item.displayTitle.orEmpty(),
-                                subtitle = item.displayAuthor.orEmpty(),
-                                coverUrl = item.coverUrl(baseUrl),
-                                authHeaders = authHeaders,
-                                progress = item.userMediaProgress?.progress?.toFloat(),
-                                isFinished = item.userMediaProgress?.isFinished == true,
-                                isDownloaded = item.id?.let { it in downloadedItemIds } == true,
-                                isPodcast = item.isPodcast,
-                                onClick = { item.id?.let(onOpenItem) },
-                            )
-                        }
-                        if (loadingMore) {
-                            item(span = { GridItemSpan(maxLineSpan) }) { LoadingMoreRow() }
-                        }
-                    }
-                } else {
-                    LazyColumn(
+                        baseUrl = baseUrl,
+                        authHeaders = authHeaders,
+                        downloadedItemIds = downloadedItemIds,
+                        footer = list.footer(onRetry = { list = list.copy(error = null) }),
+                        onOpenItem = onOpenItem,
+                    )
+
+                    else -> LibraryList(
+                        shown = shownItems,
                         state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        items(libraryItems, key = { it.id.orEmpty() }) { item ->
-                            MediaListRow(
-                                title = item.displayTitle.orEmpty(),
-                                subtitle = item.displayAuthor.orEmpty(),
-                                meta = formatDurationMs(item.durationSeconds * 1000L),
-                                coverUrl = item.coverUrl(baseUrl),
-                                authHeaders = authHeaders,
-                                progress = item.userMediaProgress?.progress?.toFloat(),
-                                isFinished = item.userMediaProgress?.isFinished == true,
-                                isDownloaded = item.id?.let { it in downloadedItemIds } == true,
-                                onClick = { item.id?.let(onOpenItem) },
-                            )
-                        }
-                        if (loadingMore) {
-                            item { LoadingMoreRow() }
-                        }
+                        baseUrl = baseUrl,
+                        authHeaders = authHeaders,
+                        downloadedItemIds = downloadedItemIds,
+                        footer = list.footer(onRetry = { list = list.copy(error = null) }),
+                        onOpenItem = onOpenItem,
+                    )
+                }
+            }
+        }
+    }
+
+    if (filterSheetOpen) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { filterSheetOpen = false },
+            sheetState = sheetState,
+        ) {
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                item(key = "sheet-title") {
+                    Text(
+                        text = "Filter library",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+                filterError?.let { message ->
+                    item(key = "sheet-error") {
+                        ErrorBanner(
+                            message = message,
+                            onRetry = { filterReloadKey++ },
+                        )
+                    }
+                }
+                allGroups.forEach { group ->
+                    item(key = "group-${group.group}") {
+                        Text(
+                            text = group.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        )
+                    }
+                    items(group.options, key = { "${group.group}:${it.group}:${it.value}" }) { option ->
+                        val selected = option.group == filter.group && option.value == filter.value ||
+                            (option.group == "all" && filter.isAll)
+                        FilterOptionRow(
+                            label = option.label,
+                            selected = selected,
+                            onSelect = {
+                                filterSheetOpen = false
+                                // A list opened from a search row keeps its filter to itself.
+                                if (onBack != null) {
+                                    transientFilter = FilterChoice(option.group, option.value)
+                                    return@FilterOptionRow
+                                }
+                                container.settingsStore.update {
+                                    it.copy(
+                                        libraryFilterGroup = option.group,
+                                        libraryFilterValue = option.value,
+                                    )
+                                }
+                            },
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+/** Footer of the list: a spinner while the next page loads, or a retry when it failed. */
+private fun ListUi.footer(onRetry: () -> Unit): (@Composable () -> Unit)? {
+    val message = error
+    return when {
+        message != null && pages.items.isNotEmpty() -> {
+            {
+                ErrorBanner(message = message, modifier = Modifier.padding(16.dp), onRetry = onRetry)
+            }
+        }
+        loadingMore -> {
+            { LoadingMoreRow() }
+        }
+        else -> null
+    }
+}
+
+private suspend fun fetchPage(
+    container: AppContainer,
+    libraryId: String,
+    query: LibraryQuery,
+    page: Int,
+): LibraryItemsResponse =
+    container.apiClient().getLibraryItems(
+        libraryId = libraryId,
+        limit = LIBRARY_PAGE_SIZE,
+        page = page,
+        sort = query.sort.apiKey,
+        desc = query.desc,
+        filter = FilterOption(query.filter.group, query.filter.value, label = "").apiFilter(),
+    )
+
+private fun checkFor(checked: Boolean): (@Composable () -> Unit)? =
+    if (checked) {
+        { Icon(Icons.Filled.Check, contentDescription = null) }
+    } else {
+        null
+    }
+
+@Composable
+private fun FilterOptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(text = label, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+@Composable
+private fun LibraryGrid(
+    shown: List<AbsLibraryItem>,
+    state: LazyGridState,
+    baseUrl: String,
+    authHeaders: Map<String, String>,
+    downloadedItemIds: Set<String>,
+    footer: (@Composable () -> Unit)?,
+    onOpenItem: (String) -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 150.dp),
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        items(shown, key = { it.id ?: it.hashCode().toString() }) { item ->
+            val id = item.id
+            MediaGridCard(
+                title = item.displayTitle.orEmpty(),
+                subtitle = item.displayAuthor.orEmpty(),
+                coverUrl = item.coverUrl(baseUrl),
+                authHeaders = authHeaders,
+                progress = item.userMediaProgress?.progress?.toFloat(),
+                isFinished = item.userMediaProgress?.isFinished == true,
+                isDownloaded = id != null && id in downloadedItemIds,
+                isPodcast = item.isPodcast,
+                onClick = { id?.let(onOpenItem) },
+            )
+        }
+        footer?.let { content ->
+            item(span = { GridItemSpan(maxLineSpan) }) { content() }
+        }
+    }
+}
+
+@Composable
+private fun LibraryList(
+    shown: List<AbsLibraryItem>,
+    state: androidx.compose.foundation.lazy.LazyListState,
+    baseUrl: String,
+    authHeaders: Map<String, String>,
+    downloadedItemIds: Set<String>,
+    footer: (@Composable () -> Unit)?,
+    onOpenItem: (String) -> Unit,
+) {
+    LazyColumn(
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(shown, key = { it.id ?: it.hashCode().toString() }) { item ->
+            val id = item.id
+            MediaListRow(
+                title = item.displayTitle.orEmpty(),
+                subtitle = item.displayAuthor.orEmpty(),
+                meta = formatDurationMs(item.durationSeconds * 1000L),
+                coverUrl = item.coverUrl(baseUrl),
+                authHeaders = authHeaders,
+                progress = item.userMediaProgress?.progress?.toFloat(),
+                isFinished = item.userMediaProgress?.isFinished == true,
+                isDownloaded = id != null && id in downloadedItemIds,
+                onClick = { id?.let(onOpenItem) },
+            )
+        }
+        footer?.let { content -> item { content() } }
     }
 }
 
@@ -355,6 +598,6 @@ private fun LoadingMoreRow() {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircularProgressIndicator(modifier = Modifier.padding(4.dp))
+        CircularProgressIndicator(modifier = Modifier.padding(4.dp).size(24.dp))
     }
 }

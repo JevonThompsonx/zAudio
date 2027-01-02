@@ -162,6 +162,14 @@ data class LibraryItemsResponse(
     val offset: Int? = null,
 )
 
+/** Answer of /api/libraries/:id/recent-episodes. */
+@Serializable
+data class RecentEpisodesResponse(
+    val episodes: List<AbsPodcastEpisode> = emptyList(),
+    val limit: Int? = null,
+    val page: Int? = null,
+)
+
 @Serializable
 data class AbsLibraryFile(
     val ino: String? = null,
@@ -496,6 +504,8 @@ data class AbsPersonalizedShelf(
 data class AbsSearchResultItem(
     val name: String? = null,
     val numBooks: Int? = null,
+    // Genres and tags count their items here, narrators count books in numBooks.
+    val numItems: Int? = null,
 )
 
 @Serializable
