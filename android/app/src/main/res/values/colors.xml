@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0D9488</color>
-    <color name="app_red">#F80F30</color>
-    <color name="app_green">#0FF830</color>
+    <!-- Brand teal: light 0F766E, dark 5EEAD4. -->
+    <color name="accent_light">#0F766E</color>
+    <color name="accent_dark">#5EEAD4</color>
+    <color name="ic_launcher_background">#0F766E</color>
 </resources>

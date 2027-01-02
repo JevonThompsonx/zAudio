@@ -1,0 +1,43 @@
+# Only the differences from detekt's default rules live here.
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by Compose convention.
+    # https://detekt.dev/docs/introduction/compose#functionnaming-for-compose
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: false
+complexity:
+  LongParameterList:
+    # Composables take optional slots; required parameters still count.
+    # https://detekt.dev/docs/introduction/compose#longparameterlist-for-compose
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    # Its length is mostly layout.
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+    ignoreSimpleWhenEntries: true
+    threshold: 18
+  NestedBlockDepth:
+    threshold: 5
+  TooManyFunctions:
+    active: false
+style:
+  # Named groups of a regular expression read best this way.
+  DestructuringDeclarationWithTooManyEntries:
+    active: false
+  # Colours, drawing coordinates and astronomical constants are numbers by nature.
+  MagicNumber:
+    active: false
+  # ktlint owns line length (140).
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+exceptions:
+  # Reported to the owner or to Diagnostics where they are caught.
+  TooGenericExceptionCaught:
+    active: false

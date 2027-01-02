@@ -1,0 +1,6 @@
+root = true
+
+[*.{kt,kts}]
+# Composable functions are PascalCase by Compose convention, not a naming slip.
+# https://pinterest.github.io/ktlint/latest/rules/standard/#function-naming
+ktlint_function_naming_ignore_when_annotated_with = Composable

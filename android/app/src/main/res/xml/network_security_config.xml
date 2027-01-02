@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Self-hosted Audiobookshelf servers commonly run over plain HTTP on a LAN
+  (arbitrary private IPs such as http://192.168.x.x:13378), which an Android
+  domain whitelist cannot express. Cleartext is therefore allowed app-wide;
+  HTTPS still uses the system trust store.
+-->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>

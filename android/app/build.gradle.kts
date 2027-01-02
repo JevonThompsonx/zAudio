@@ -1,124 +1,174 @@
-import com.android.build.api.variant.FilterConfiguration.FilterType
-import com.android.build.gradle.internal.api.ApkVariantOutputImpl
-import java.io.FileInputStream
+import java.io.File
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android plugin.
-    id("dev.flutter.flutter-gradle-plugin")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
-// A release build passes -PrequireTagVersion=true so it can never ship with
-// the version that happens to be in the tree.
+// CI passes -PrequireTagVersion=true so a release can never ship as the default
+// version: the phone would refuse it as a downgrade, or never see an update.
 if (providers.gradleProperty("requireTagVersion").orNull == "true") {
     listOf("VERSION_NAME", "VERSION_CODE").forEach { name ->
         require(!System.getenv(name).isNullOrBlank()) { "$name must be set when requireTagVersion is true" }
     }
+    require(System.getenv("VERSION_CODE").toIntOrNull() != null) {
+        "VERSION_CODE must be an integer"
+    }
 }
 
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
+// Release signing comes from environment variables or a properties file named
+// by ANDROID_KEYSTORE_PROPS, or key.properties beside the Gradle wrapper.
+// Secrets never belong in this file or in version control. Debug builds need no keystore.
+val keystoreEnvPath: String? = System.getenv("ANDROID_KEYSTORE_PATH")
+val keystoreFilename: String? = System.getenv("ANDROID_KEYSTORE_PROPS")
+val keystorePropsFile: File? =
+    when {
+        keystoreFilename != null -> rootProject.file(keystoreFilename)
+        rootProject.file("key.properties").exists() -> rootProject.file("key.properties")
+        else -> null
+    }
+val keystoreProps =
+    Properties().apply {
+        if (keystorePropsFile?.isFile == true) {
+            keystorePropsFile.inputStream().use { load(it) }
+        }
+    }
+val keystorePath: String? =
+    keystoreEnvPath
+        ?: keystoreProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }?.let { raw ->
+            val file = File(raw)
+            if (file.isAbsolute) file.absolutePath else rootProject.file(raw).absolutePath
+        }
 
 android {
     namespace = "com.jsquared.zaudio"
     compileSdk = 37
-    ndkVersion = flutter.ndkVersion
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
+    // Compose 1.13 (BOM 2026.12.00) requires the API 37.1 minor release.
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.jsquared.zaudio"
-        minSdk = 24
+        minSdk = 33
         targetSdk = 37
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
-        multiDexEnabled = true
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 300
+        versionName = System.getenv("VERSION_NAME") ?: "0.3.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storePassword = keystoreProperties["storePassword"] as String?
-            val keystorePath = keystoreProperties["storeFile"] as String?
-            storeFile = keystorePath?.let { file(it) }
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword =
+                    System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                        ?: keystoreProps.getProperty("storePassword")
+                keyAlias =
+                    System.getenv("ANDROID_KEY_ALIAS")
+                        ?: keystoreProps.getProperty("keyAlias")
+                keyPassword =
+                    System.getenv("ANDROID_KEY_PASSWORD")
+                        ?: keystoreProps.getProperty("keyPassword")
+            }
         }
     }
 
     buildTypes {
-        release {
-            optimization {
-                enable = true
-            }
-            signingConfig = when {
-                System.getenv("KEY_ALIAS") != null -> signingConfigs.getByName("release")
-                keystorePropertiesFile.exists() -> signingConfigs.getByName("release")
-                else -> {
-                    println("WARNING: No signing credentials found. Building unsigned apk")
-                    null
-                }
-            }
-        }
         debug {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = " (Debug)"
-            signingConfig = signingConfigs.getByName("debug")
+            versionNameSuffix = "-debug"
         }
-    }
-
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
-
-    val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
-    applicationVariants.configureEach {
-        val variant = this
-        variant.outputs.forEach { output ->
-            val abiVersionCode =
-                abiCodes[output.filters.find { it.filterType == FilterType.ABI.name }?.identifier]
-            if (abiVersionCode != null) {
-                (output as ApkVariantOutputImpl).versionCodeOverride =
-                    variant.versionCode * 10 + abiVersionCode
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            signingConfig = signingConfigs.findByName("release")
+            ndk {
+                abiFilters += "arm64-v8a"
             }
         }
     }
-}
 
-// Flutter only leaves out its own libraries for other processors. Those of
-// plugins would let the app install on a phone where it cannot start.
-androidComponents {
-    onVariants(selector().withBuildType("release")) { variant ->
-        listOf("armeabi-v7a", "x86", "x86_64").forEach {
-            variant.packaging.jniLibs.excludes.add("lib/$it/**")
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    testOptions {
+        // Robolectric draws the real icons and themes: https://robolectric.org/getting-started/
+        unitTests.isIncludeAndroidResources = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
-    }
+// Robolectric fetches its Android jar with its own downloader, outside Gradle's
+// cache. Gradle fetches the jar instead, caches it, and Robolectric runs offline.
+// A new @Config(sdk = ...) or Robolectric version needs its jar added here.
+// https://robolectric.org/configuring/
+val robolectricAndroid = configurations.create("robolectricAndroid") { isTransitive = false }
+dependencies {
+    "robolectricAndroid"("org.robolectric:android-all-instrumented:16-robolectric-13921718-2-i7")
 }
-
-flutter {
-    source = "../.."
+val robolectricDir = file("build/robolectric")
+val robolectricJars =
+    tasks.register<Sync>("robolectricJars") {
+        from(robolectricAndroid)
+        into(robolectricDir)
+    }
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDir.path)
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("androidx.media:media:1.8.0")
-    // Runs a small language model on the phone: https://ai.google.dev/edge/litert-lm/android
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.common)
+    implementation(libs.androidx.media3.datasource.okhttp)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.espresso.core)
 }

@@ -1,0 +1,342 @@
+package com.jsquared.zaudio
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Book
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.LibraryBooks
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jsquared.zaudio.data.auth.AuthState
+import com.jsquared.zaudio.data.store.ThemeMode
+import com.jsquared.zaudio.data.store.UiStyle
+import com.jsquared.zaudio.playback.PlayerUiState
+import com.jsquared.zaudio.ui.components.MiniPlayerBar
+import com.jsquared.zaudio.ui.navigation.AppTab
+import com.jsquared.zaudio.ui.navigation.Route
+import com.jsquared.zaudio.ui.screens.AboutScreen
+import com.jsquared.zaudio.ui.screens.AuthorDetailScreen
+import com.jsquared.zaudio.ui.screens.AuthorsScreen
+import com.jsquared.zaudio.ui.screens.CollectionDetailScreen
+import com.jsquared.zaudio.ui.screens.CollectionsScreen
+import com.jsquared.zaudio.ui.screens.DownloadsScreen
+import com.jsquared.zaudio.ui.screens.HomeScreen
+import com.jsquared.zaudio.ui.screens.ItemDetailScreen
+import com.jsquared.zaudio.ui.screens.LibraryScreen
+import com.jsquared.zaudio.ui.screens.LoginScreen
+import com.jsquared.zaudio.ui.screens.LogsScreen
+import com.jsquared.zaudio.ui.screens.MoreScreen
+import com.jsquared.zaudio.ui.screens.NowPlayingSheet
+import com.jsquared.zaudio.ui.screens.PlaylistDetailScreen
+import com.jsquared.zaudio.ui.screens.PlaylistsScreen
+import com.jsquared.zaudio.ui.screens.SearchScreen
+import com.jsquared.zaudio.ui.screens.SeriesDetailScreen
+import com.jsquared.zaudio.ui.screens.SeriesScreen
+import com.jsquared.zaudio.ui.screens.SettingsScreen
+import com.jsquared.zaudio.ui.screens.StatsScreen
+import com.jsquared.zaudio.ui.theme.AppUiStyle
+import com.jsquared.zaudio.ui.theme.ZAudioTheme
+
+private const val WIDE_LAYOUT_MIN_WIDTH_DP = 600
+
+/**
+ * Root composable. Theme from settings, sign-in gate, responsive chrome (bottom bar or rail),
+ * and a hand-rolled back stack. The mini player stays above the bottom bar while something plays.
+ */
+@Composable
+fun ZAudioApp(container: AppContainer) {
+    val settings by container.settingsStore.settings.collectAsStateWithLifecycle()
+    val authState by container.authRepository.authState.collectAsStateWithLifecycle()
+    val playerState by container.playerController.uiState.collectAsStateWithLifecycle()
+
+    val darkTheme = when (settings.themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
+    ZAudioTheme(
+        darkTheme = darkTheme,
+        pureBlack = settings.pureBlack,
+        dynamicColor = settings.dynamicColor,
+        uiStyle = settings.uiStyle.toAppUiStyle(),
+    ) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, density.fontScale * settings.fontScale),
+        ) {
+            when (val state = authState) {
+                AuthState.SignedOut -> LoginScreen(container)
+                is AuthState.SignedIn -> SignedInShell(container, state, playerState)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignedInShell(
+    container: AppContainer,
+    signedIn: AuthState.SignedIn,
+    playerState: PlayerUiState,
+) {
+    val accountId = signedIn.account.id
+    val backStack = remember { mutableStateListOf<Route>(Route.Home) }
+    val navigator = remember(backStack) { AppNavigator(backStack) }
+    val saveableStateHolder = rememberSaveableStateHolder()
+    var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    val widthDp: Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val wide = widthDp >= WIDE_LAYOUT_MIN_WIDTH_DP.dp
+
+    val showChrome = backStack.size == 1
+    val selectedTab = Route.tabFor(backStack.first()) ?: AppTab.HOME
+
+    // Fetch libraries and push offline sessions whenever a server account becomes active.
+    LaunchedEffect(accountId) {
+        container.refreshLibraries()
+        container.flushUnsyncedSessions()
+    }
+
+    BackHandler(enabled = backStack.size > 1 || backStack.first() != Route.Home) {
+        navigator.pop()
+    }
+
+    val authHeaders = remember(accountId) { container.authRepository.authHeaders() }
+
+    Row(Modifier.fillMaxSize()) {
+        if (showChrome && wide) {
+            NavigationRail {
+                AppTab.entries.forEach { tab ->
+                    NavigationRailItem(
+                        selected = tab == selectedTab,
+                        onClick = { navigator.selectTab(tabRoute(tab)) },
+                        icon = { Icon(tabIcon(tab), contentDescription = null) },
+                        label = { Text(tab.label) },
+                    )
+                }
+            }
+        }
+
+        Scaffold(
+            modifier = Modifier.weight(1f),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                Column {
+                    if (playerState.itemId != null) {
+                        // The bar sits above the nav bar, which already handles the system inset.
+                        val insetModifier = if (showChrome && !wide) {
+                            Modifier
+                        } else {
+                            Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                        }
+                        MiniPlayerBar(
+                            title = playerState.title,
+                            subtitle = playerState.author,
+                            coverUrl = playerState.coverUrl,
+                            modifier = insetModifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            authHeaders = authHeaders,
+                            isPlaying = playerState.isPlaying,
+                            isBuffering = playerState.isBuffering,
+                            progress = playerProgress(playerState),
+                            onTogglePlayPause = { container.playerController.playPause() },
+                            onSkipBack = { container.playerController.skipBack() },
+                            onClick = { showNowPlaying = true },
+                        )
+                    }
+                    if (showChrome && !wide) {
+                        NavigationBar {
+                            AppTab.entries.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = tab == selectedTab,
+                                    onClick = { navigator.selectTab(tabRoute(tab)) },
+                                    icon = { Icon(tabIcon(tab), contentDescription = null) },
+                                    label = { Text(tab.label) },
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                val route = backStack.last()
+                saveableStateHolder.SaveableStateProvider(route.key) {
+                    RouteContent(route, container, navigator, onOpenPlayer = { showNowPlaying = true })
+                }
+            }
+        }
+    }
+
+    if (showNowPlaying) {
+        NowPlayingSheet(container = container, onDismiss = { showNowPlaying = false })
+    }
+}
+
+/** Maps every route to its screen. Screens receive plain callbacks, never the back stack. */
+@Composable
+private fun RouteContent(
+    route: Route,
+    container: AppContainer,
+    navigator: AppNavigator,
+    onOpenPlayer: () -> Unit,
+) {
+    val openItem: (String) -> Unit = { itemId -> navigator.push(Route.ItemDetail(itemId)) }
+    val openSeries: (String, String) -> Unit = { id, name -> navigator.push(Route.SeriesDetail(id, name)) }
+    val openAuthor: (String, String) -> Unit = { id, name -> navigator.push(Route.AuthorDetail(id, name)) }
+    val openCollection: (String, String) -> Unit = { id, name -> navigator.push(Route.CollectionDetail(id, name)) }
+    val openPlaylist: (String, String) -> Unit = { id, name -> navigator.push(Route.PlaylistDetail(id, name)) }
+    val openSearch: () -> Unit = { navigator.push(Route.Search) }
+    val back: () -> Unit = { navigator.pop() }
+
+    when (route) {
+        Route.Home -> HomeScreen(
+            container = container,
+            onOpenItem = openItem,
+            onOpenSeries = openSeries,
+            onOpenSearch = openSearch,
+            onOpenLibrary = { navigator.selectTab(Route.Library) },
+        )
+        Route.Library -> LibraryScreen(container = container, onOpenItem = openItem, onOpenSearch = openSearch)
+        Route.Series -> SeriesScreen(container = container, onOpenSeries = openSeries)
+        Route.Downloads -> DownloadsScreen(container = container, onOpenItem = openItem)
+        Route.More -> MoreScreen(container = container, onNavigate = { navigator.push(it) })
+        Route.Authors -> AuthorsScreen(container = container, onBack = back, onOpenAuthor = openAuthor)
+        is Route.AuthorDetail -> AuthorDetailScreen(
+            container = container,
+            authorId = route.authorId,
+            authorName = route.name,
+            onBack = back,
+            onOpenItem = openItem,
+        )
+        is Route.SeriesDetail -> SeriesDetailScreen(
+            container = container,
+            seriesId = route.seriesId,
+            seriesName = route.name,
+            onBack = back,
+            onOpenItem = openItem,
+        )
+        Route.Collections -> CollectionsScreen(container = container, onBack = back, onOpenCollection = openCollection)
+        is Route.CollectionDetail -> CollectionDetailScreen(
+            container = container,
+            collectionId = route.collectionId,
+            collectionName = route.name,
+            onBack = back,
+            onOpenItem = openItem,
+        )
+        Route.Playlists -> PlaylistsScreen(container = container, onBack = back, onOpenPlaylist = openPlaylist)
+        is Route.PlaylistDetail -> PlaylistDetailScreen(
+            container = container,
+            playlistId = route.playlistId,
+            playlistName = route.name,
+            onBack = back,
+            onOpenItem = openItem,
+        )
+        Route.Search -> SearchScreen(
+            container = container,
+            onOpenItem = openItem,
+            onOpenSeries = openSeries,
+            onOpenAuthor = openAuthor,
+            onBack = back,
+        )
+        is Route.ItemDetail -> ItemDetailScreen(
+            container = container,
+            itemId = route.itemId,
+            onBack = back,
+            onOpenSeries = openSeries,
+            onOpenAuthor = openAuthor,
+            onOpenPlayer = onOpenPlayer,
+        )
+        Route.Stats -> StatsScreen(container = container, onBack = back)
+        Route.Servers -> LoginScreen(container = container, onBack = back)
+        Route.Settings -> SettingsScreen(container = container, onBack = back)
+        Route.Logs -> LogsScreen(container = container, onBack = back)
+        Route.About -> AboutScreen(container = container, onBack = back)
+    }
+}
+
+/**
+ * Hand-rolled back stack. The root is always a tab route; the bottom bar shows only at the root.
+ */
+private class AppNavigator(private val stack: SnapshotStateList<Route>) {
+    fun push(route: Route) {
+        if (stack.last() != route) stack.add(route)
+    }
+
+    fun pop() {
+        when {
+            stack.size > 1 -> stack.removeAt(stack.lastIndex)
+            stack.first() != Route.Home -> {
+                stack.clear()
+                stack.add(Route.Home)
+            }
+        }
+    }
+
+    fun selectTab(route: Route) {
+        stack.clear()
+        stack.add(route)
+    }
+}
+
+private fun playerProgress(state: PlayerUiState): Float =
+    if (state.durationMs > 0L) (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+
+private fun UiStyle.toAppUiStyle(): AppUiStyle =
+    when (this) {
+        UiStyle.MATERIAL -> AppUiStyle.MATERIAL
+        UiStyle.LIQUID_GLASS -> AppUiStyle.LIQUID_GLASS
+    }
+
+private fun tabRoute(tab: AppTab): Route =
+    when (tab) {
+        AppTab.HOME -> Route.Home
+        AppTab.LIBRARY -> Route.Library
+        AppTab.SERIES -> Route.Series
+        AppTab.DOWNLOADS -> Route.Downloads
+        AppTab.MORE -> Route.More
+    }
+
+private fun tabIcon(tab: AppTab) =
+    when (tab) {
+        AppTab.HOME -> Icons.Filled.Home
+        AppTab.LIBRARY -> Icons.Rounded.LibraryBooks
+        AppTab.SERIES -> Icons.Rounded.Book
+        AppTab.DOWNLOADS -> Icons.Rounded.Download
+        AppTab.MORE -> Icons.Filled.MoreVert
+    }
