@@ -53,6 +53,9 @@ internal interface PlaybackEnvironment {
     fun localTracks(itemId: String, episodeId: String?): List<DownloadTrack>?
 
     fun completedDownloads(): List<DownloadEntry>
+
+    /** A book or episode was heard to the end. */
+    fun onFinished(itemId: String, episodeId: String?) {}
 }
 
 private class AppPlaybackEnvironment(
@@ -88,6 +91,8 @@ private class AppPlaybackEnvironment(
 
     override fun completedDownloads(): List<DownloadEntry> =
         downloadManager.downloads.value.values.filter { it.status == DownloadStatus.COMPLETED }
+
+    override fun onFinished(itemId: String, episodeId: String?) = downloadManager.onFinished(itemId, episodeId)
 }
 
 class AbsPlaybackBridge internal constructor(
@@ -189,7 +194,9 @@ class AbsPlaybackBridge internal constructor(
                         sessionId = sessionId,
                     ),
                 )
-                sendPending(pending)
+                sendPending(pending).also {
+                    if (event.markFinished) env.onFinished(event.itemId, event.episodeId)
+                }
             }
         }
 
@@ -370,10 +377,8 @@ class AbsPlaybackBridge internal constructor(
             .filter { !it.contentUrl.isNullOrBlank() }
             .sortedBy { it.index ?: 0 }
             .mapIndexed { index, track ->
-                val downloaded = localTracks?.let { locals ->
-                    locals.firstOrNull { it.index == track.index }
-                        ?: locals.getOrNull(index)
-                }
+                // Downloads count from 0 and the server from 1, so match by place, never by number.
+                val downloaded = localTracks?.firstOrNull { it.index == index }
                 QueueTrack(
                     itemId = itemId,
                     episodeId = episodeId,
@@ -456,7 +461,7 @@ class AbsPlaybackBridge internal constructor(
         var offset = 0L
         val tracks = localTracks.sortedBy { it.index }.map { track ->
             val path = track.localPath.orEmpty()
-            val duration = localDurationMs(path)
+            val duration = track.durationMs.takeIf { it > 0L } ?: localDurationMs(path)
             val queueTrack = QueueTrack(
                 itemId = itemId,
                 episodeId = episodeId,
@@ -487,7 +492,14 @@ class AbsPlaybackBridge internal constructor(
             author = entry.author,
             coverUrl = entry.localCoverPath?.let { File(it).toURI().toString() } ?: entry.coverUrl,
             tracks = tracks,
-            chapters = emptyList(),
+            chapters = entry.chapters.filter { it.endMs > it.startMs }.mapIndexed { index, chapter ->
+                ChapterInfo(
+                    id = index,
+                    title = chapter.title.ifBlank { "Chapter ${index + 1}" },
+                    startMs = chapter.startMs,
+                    endMs = chapter.endMs,
+                )
+            },
             initialPositionMs = initialPosition,
             durationMs = offset,
             isOffline = true,

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,8 +24,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,16 +55,39 @@ fun DownloadsScreen(
     val authHeaders = remember(authState) { container.authRepository.authHeaders() }
 
     var pendingDelete by remember { mutableStateOf<DownloadEntry?>(null) }
+    var pendingDeleteAll by remember { mutableStateOf(false) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    var sortMode by remember { mutableStateOf(DownloadSort.RECENT) }
 
-    val all = downloads.values.sortedByDescending { it.createdAtMs }
-    val active = all.filter { it.status == DownloadStatus.QUEUED || it.status == DownloadStatus.DOWNLOADING }
-    val attention = all.filter { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED }
-    val completed = all.filter { it.status == DownloadStatus.COMPLETED }
-    // Partial downloads also take space on the phone, so storage counts every entry.
-    val storageBytes = all.sumOf { it.downloadedBytes }
+    val accountId = (container.authRepository.authState.value as? com.jsquared.zaudio.data.auth.AuthState.SignedIn)?.account?.id
+    val visible = downloads.values.filter { entry ->
+        accountId == null || entry.accountServerId == null || entry.accountServerId == accountId
+    }
+    val active = visible.filter { it.status == DownloadStatus.QUEUED || it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.WAITING }
+        .sortedBy { it.createdAtMs }
+    val attention = visible.filter { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED }
+        .sortedByDescending { it.createdAtMs }
+    val completed = sortCompleted(
+        visible.filter { it.status == DownloadStatus.COMPLETED },
+        sortMode,
+    )
+    // Partial downloads also take space on the phone, so storage counts every visible entry.
+    val storageBytes = visible.sumOf { it.downloadedBytes.coerceAtLeast(0L) }
 
     Column(modifier = Modifier.fillMaxSize().browseScreenInsets()) {
-        BrowseTopBar(title = "Downloads", onBack = null)
+        BrowseTopBar(title = "Downloads", onBack = null) {
+            if (visible.isNotEmpty()) {
+                TextButton(onClick = { sortMenuOpen = true }) { Text("Sort") }
+                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                    DropdownMenuItem(text = { Text("Most recent") }, onClick = { sortMode = DownloadSort.RECENT; sortMenuOpen = false })
+                    DropdownMenuItem(text = { Text("Title") }, onClick = { sortMode = DownloadSort.TITLE; sortMenuOpen = false })
+                    DropdownMenuItem(text = { Text("Size") }, onClick = { sortMode = DownloadSort.SIZE; sortMenuOpen = false })
+                }
+                IconButton(onClick = { pendingDeleteAll = true }) {
+                    Icon(Icons.Rounded.Delete, contentDescription = "Delete all downloads")
+                }
+            }
+        }
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -83,11 +108,12 @@ fun DownloadsScreen(
                                 append(if (settings.wifiOnlyDownloads) "Wi-Fi only" else "Any network")
                             },
                             style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
 
-                if (all.isEmpty()) {
+                if (visible.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
                             icon = Icons.Rounded.Download,
@@ -112,6 +138,7 @@ fun DownloadsScreen(
                     items(attention, key = { "attention-${it.id}" }) { entry ->
                         AttentionRow(
                             entry = entry,
+                            onRetry = { container.downloadManager.retryDownload(entry.id) },
                             onRemove = { container.downloadManager.deleteDownload(entry.id) },
                         )
                     }
@@ -170,6 +197,23 @@ fun DownloadsScreen(
             },
         )
     }
+
+    if (pendingDeleteAll) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteAll = false },
+            title = { Text("Delete all downloads?") },
+            text = { Text("All downloaded books and episodes are removed from this phone. Your server copies are not changed.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    container.downloadManager.deleteAll()
+                    pendingDeleteAll = false
+                }) { Text("Delete all") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteAll = false }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
 @Composable
@@ -178,10 +222,14 @@ private fun ActiveDownloadRow(
     onCancel: () -> Unit,
 ) {
     val percent = downloadPercent(entry)
-    val statusLine = when {
-        entry.status == DownloadStatus.QUEUED -> "Queued"
-        percent != null -> "Downloading $percent% \u00B7 ${formatBytes(entry.downloadedBytes)} of ${formatBytes(entry.totalBytes)}"
-        else -> "Downloading\u2026"
+    val statusLine = when (entry.status) {
+        DownloadStatus.WAITING -> entry.waitingReason ?: "Waiting"
+        DownloadStatus.QUEUED -> "Queued"
+        DownloadStatus.DOWNLOADING -> {
+            if (percent != null) "Downloading $percent% \u00B7 ${formatBytes(entry.downloadedBytes)} of ${formatBytes(entry.totalBytes.coerceAtLeast(entry.downloadedBytes))}"
+            else "Downloading ${formatBytes(entry.downloadedBytes)}"
+        }
+        else -> entry.status.name.lowercase().replaceFirstChar { it.uppercase() }
     }
     Panel(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -192,10 +240,20 @@ private fun ActiveDownloadRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (entry.author.isNotBlank()) {
+                    Text(
+                        text = entry.author,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = statusLine,
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (percent == null) {
@@ -217,6 +275,7 @@ private fun ActiveDownloadRow(
 @Composable
 private fun AttentionRow(
     entry: DownloadEntry,
+    onRetry: () -> Unit,
     onRemove: () -> Unit,
 ) {
     val message = if (entry.status == DownloadStatus.FAILED) {
@@ -233,6 +292,15 @@ private fun AttentionRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (entry.author.isNotBlank()) {
+                    Text(
+                        text = entry.author,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
@@ -241,9 +309,14 @@ private fun AttentionRow(
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (entry.status == DownloadStatus.FAILED) {
+                IconButton(onClick = onRetry) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Retry download of ${entry.title}")
+                }
             }
             IconButton(onClick = onRemove) {
                 Icon(Icons.Rounded.Delete, contentDescription = "Remove ${entry.title} from downloads")
@@ -251,3 +324,12 @@ private fun AttentionRow(
         }
     }
 }
+
+private enum class DownloadSort { RECENT, TITLE, SIZE }
+
+private fun sortCompleted(items: List<DownloadEntry>, mode: DownloadSort): List<DownloadEntry> =
+    when (mode) {
+        DownloadSort.RECENT -> items.sortedByDescending { it.createdAtMs }
+        DownloadSort.TITLE -> items.sortedBy { it.title.lowercase() }
+        DownloadSort.SIZE -> items.sortedByDescending { it.downloadedBytes }
+    }

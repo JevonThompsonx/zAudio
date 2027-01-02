@@ -69,6 +69,10 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
+        <service
+            android:name=".data.download.DownloadForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Shares the diagnostics export from cacheDir/diagnostics. -->
         <provider

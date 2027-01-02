@@ -174,7 +174,7 @@ internal fun DownloadControl(
     enabled: Boolean = true,
 ) {
     val status = entry?.status
-    val active = status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING
+    val active = status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING || status == DownloadStatus.WAITING
     val percent = entry?.let(::downloadPercent)
 
     if (compact) {
@@ -198,9 +198,14 @@ internal fun DownloadControl(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when {
             active -> {
+                val label = when (status) {
+                    DownloadStatus.WAITING -> entry?.waitingReason ?: "Waiting"
+                    DownloadStatus.QUEUED -> "Queued"
+                    else -> if (percent == null) "Downloading\u2026" else "Downloading $percent%"
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (percent == null) "Downloading\u2026" else "Downloading $percent%",
+                        text = label,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.weight(1f),
                     )
@@ -210,6 +215,13 @@ internal fun DownloadControl(
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
                     LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                }
+                if (entry != null && entry.totalBytes > 0L) {
+                    Text(
+                        text = "${formatBytes(entry.downloadedBytes)} of ${formatBytes(entry.totalBytes)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             status == DownloadStatus.COMPLETED -> {

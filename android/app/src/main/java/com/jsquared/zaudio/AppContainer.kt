@@ -15,18 +15,11 @@ import com.jsquared.zaudio.assistant.ZMedia
 import com.jsquared.zaudio.assistant.newServiceHttpClient
 import com.jsquared.zaudio.localai.PhoneModel
 import com.jsquared.zaudio.data.api.AbsApiClient
-import com.jsquared.zaudio.data.api.SyncSessionRequest
-import com.jsquared.zaudio.data.api.AbsAudioTrack
 import com.jsquared.zaudio.data.api.AbsLibrary
 import com.jsquared.zaudio.data.api.AbsLibraryItem
-import com.jsquared.zaudio.data.api.displayAuthor
-import com.jsquared.zaudio.data.api.displayTitle
 import com.jsquared.zaudio.data.auth.AuthRepository
 import com.jsquared.zaudio.data.auth.AuthState
-import com.jsquared.zaudio.data.download.DownloadEntry
 import com.jsquared.zaudio.data.download.DownloadManager
-import com.jsquared.zaudio.data.download.DownloadStatus
-import com.jsquared.zaudio.data.download.DownloadTrack
 import com.jsquared.zaudio.data.store.LocalCacheStore
 import com.jsquared.zaudio.data.store.SettingsStore
 import com.jsquared.zaudio.platform.diagnostics.Diagnostics
@@ -65,9 +58,23 @@ class AppContainer(context: Context) {
     val settingsStore = SettingsStore(appContext)
     val cacheStore = LocalCacheStore(appContext)
     val okHttpClient: OkHttpClient = OkHttpClient.Builder().build()
-    val downloadManager = DownloadManager(appContext, okHttpClient, settingsStore)
-
     val authRepository = AuthRepository(secretStore, AbsApiClient())
+    val downloadManager: DownloadManager = DownloadManager(
+        context = appContext,
+        settingsStore = settingsStore,
+        scope = scope,
+        headerProvider = { authRepository.authHeaders() },
+        clientProvider = { okHttpClient },
+        baseUrlProvider = { authRepository.activeAccount()?.baseUrl },
+        accountIdProvider = { authRepository.activeAccount()?.id },
+        libraryIdProvider = { activeLibraryId() },
+        isPlaying = { itemId, episodeId ->
+            val s = playerController.uiState.value
+            s.itemId == itemId && s.episodeId == episodeId && s.isPlaying
+        },
+        refreshAuth = { authRepository.refreshActiveToken() },
+        trustAllCertsProvider = { authRepository.activeAccount()?.trustAllCerts ?: false },
+    )
 
     private val playbackBridge = AbsPlaybackBridge(
         appContext = appContext,
@@ -77,7 +84,7 @@ class AppContainer(context: Context) {
         downloadManager = downloadManager,
         apiClientProvider = { apiClient() },
     )
-    val playerController = PlayerController(playbackBridge, appContext)
+    val playerController: PlayerController = PlayerController(playbackBridge, appContext)
 
     val assistantSettings: AssistantSettings = EncryptedAssistantSettings(appContext)
     private val serviceHttp by lazy { newServiceHttpClient() }
@@ -107,6 +114,7 @@ class AppContainer(context: Context) {
                 .collect { account ->
                     _libraries.value = emptyList()
                     _user.value = null
+                    downloadManager.onAccountChanged()
                     if (account != null) refreshUser()
                 }
         }
@@ -175,66 +183,11 @@ class AppContainer(context: Context) {
 
     fun enqueueItemDownload(item: AbsLibraryItem, episodeId: String? = null) {
         val itemId = item.id ?: return
-        val account = authRepository.activeAccount() ?: return
         scope.launch {
             attempt("Download") {
-                val audio: List<AbsAudioTrack> = if (episodeId != null) {
-                    listOfNotNull(item.media?.episodes?.firstOrNull { it.id == episodeId }?.audioTrack)
-                } else {
-                    val session = apiClient().startPlaybackSession(itemId, null, forceDirectPlay = true)
-                    val sessionId = session.id
-                    if (sessionId != null) {
-                        runCatching {
-                            apiClient().closePlaybackSession(
-                                sessionId,
-                                SyncSessionRequest(session.currentTime, 0.0, session.duration),
-                            )
-                        }
-                    }
-                    session.audioTracks
-                }
-                val prefix = episodeId ?: "book"
-                val tracks = audio
-                    .filter { !it.contentUrl.isNullOrBlank() }
-                    .sortedBy { it.index ?: 0 }
-                    .mapIndexed { position, track ->
-                        DownloadTrack(
-                            index = position,
-                            contentUrl = absoluteUrl(account.baseUrl, track.contentUrl.orEmpty()),
-                            filename = "$prefix-track-%03d.%s".format(position + 1, extensionOf(track.contentUrl)),
-                            sizeBytes = 0L,
-                        )
-                    }
-                if (tracks.isEmpty()) error("No audio files for $itemId")
-                val entry = DownloadEntry(
-                    id = listOfNotNull(itemId, episodeId).joinToString("/"),
-                    itemId = itemId,
-                    episodeId = episodeId,
-                    title = item.displayTitle ?: itemId,
-                    author = item.displayAuthor.orEmpty(),
-                    coverUrl = if (item.media?.coverPath != null) {
-                        absoluteUrl(account.baseUrl, "/api/items/$itemId/cover")
-                    } else {
-                        null
-                    },
-                    tracks = tracks,
-                )
-                downloadManager.enqueueDownload(entry, authRepository.authHeaders())
+                downloadManager.enqueueItemDownload(itemId, episodeId)
             }
         }
-    }
-
-    private fun absoluteUrl(baseUrl: String, path: String): String {
-        if (path.startsWith("http://") || path.startsWith("https://")) return path
-        return baseUrl.trimEnd('/') + "/" + path.trimStart('/')
-    }
-
-    private fun extensionOf(contentUrl: String?): String {
-        val ext = contentUrl
-            ?.substringBefore('?')
-            ?.substringAfterLast('.', "")
-            .orEmpty()
-        return if (ext.isNotEmpty() && ext.length <= 5 && ext.all { it.isLetterOrDigit() }) ext else "bin"
     }
 }
 
