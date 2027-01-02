@@ -54,8 +54,8 @@ android {
         applicationId = "com.jsquared.zaudio"
         minSdk = 33
         targetSdk = 37
-        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 301
-        versionName = System.getenv("VERSION_NAME") ?: "0.3.1"
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 400
+        versionName = System.getenv("VERSION_NAME") ?: "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

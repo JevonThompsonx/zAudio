@@ -7,7 +7,6 @@
 2. T-03 Try the AI server and zMedia calls against the real servers with the
    test buttons under AI and servers.
 3. T-05 Test both models on the phone in the release build: speed, warmth, memory.
-4. T-07 Open the progress box in memory at the start, and measure it in the app.
 
 ## Later
 
@@ -21,6 +20,8 @@
 
 ## Done
 
+- 2027-01-02 0.4.0: the native app has every screen of 0.2.2 again, tested against
+  answers of a real server
 - 2027-01-01 0.2.2: performance, security, reliability, AI and accessibility
   passes over the whole app, see the [audit](docs/audit-2027-01-01.md)
 - 2026-12-31 0.2.1 published, audit fixes: delete dialog, assistant draft, model
