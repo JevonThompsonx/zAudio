@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.item
 
+import com.jsquared.zaudio.ui.counted
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -304,7 +305,7 @@ fun ItemEditScreen(
                                         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                                     }
                                     PrimaryButton(
-                                        label = if (dirty) "Review ${changes.size + (if (pendingCover != null) 1 else 0)} change(s)" else "No changes yet",
+                                        label = if (dirty) "Review ${counted(changes.size + (if (pendingCover != null) 1 else 0), "change")}" else "No changes yet",
                                         icon = Icons.Rounded.Save,
                                         enabled = canUpdate && !busy && dirty && problems.isEmpty(),
                                         modifier = Modifier.fillMaxWidth(),

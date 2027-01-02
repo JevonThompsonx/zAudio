@@ -2,6 +2,9 @@
 
 package com.jsquared.zaudio.ui.screens
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -146,6 +149,8 @@ fun NowPlayingSheet(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
+    val sideways = LocalWindowInfo.current.containerSize.let { it.width > it.height }
+
     var panel by remember { mutableStateOf(PlayerPanel.NONE) }
     var chapterSlider by rememberSaveable { mutableStateOf(false) }
     var recapAt by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -160,319 +165,328 @@ fun NowPlayingSheet(
         if (uiStyle == AppUiStyle.LIQUID_GLASS) glass.backdropBase else MaterialTheme.colorScheme.surface
     val currentChapter: ChapterInfo? = ui.chapters.getOrNull(ui.currentChapterIndex)
 
-    Box(modifier = Modifier.fillMaxSize().background(background)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+    BackHandler(onBack = onDismiss)
+
+    // The player lies over the other screens, so it takes every touch: none may reach what is under it.
+    Surface(
+        modifier = Modifier.fillMaxSize().pointerInput(Unit) {},
+        color = background,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
             ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
-                        contentDescription = "Close player",
-                    )
-                }
-                Text(
-                    text = "Now playing",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.size(48.dp))
-            }
-
-            if (ui.itemId == null) {
-                EmptyState(
-                    icon = Icons.Filled.MusicNote,
-                    title = "Nothing playing",
-                    message = "Pick a book to start listening.",
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val localCover = remember(ui.itemId) {
-                        ui.itemId?.let { container.downloadManager.getLocalCoverPath(it) }
-                    }
-                    CoverImage(
-                        coverUrl = ui.coverUrl,
-                        localCoverPath = localCover,
-                        authHeaders = container.authRepository.authHeaders(),
-                        contentDescription = "Cover of ${ui.title}",
-                        shape = MaterialTheme.shapes.large,
-                        iconSize = 96.dp,
-                        modifier = Modifier
-                            // Small enough that the play button and the tools fit on most phones.
-                            .widthIn(max = 260.dp)
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .shadow(elevation = 24.dp, shape = MaterialTheme.shapes.large),
-                    )
-
-                    if (ui.isOffline) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.CloudOff,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(modifier = Modifier.size(6.dp))
-                                Text(text = "Offline", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
-                    }
-
-                    ui.errorMessage?.let { message ->
-                        Spacer(modifier = Modifier.height(12.dp))
-                        // footgun-ok: endless-retry - one tap on Retry, no loop
-                        PlaybackError(message = message, onRetry = { player.retry() })
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text(
-                        text = ui.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (ui.author.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = ui.author,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(),
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowDown,
+                            contentDescription = "Close player",
                         )
                     }
-                    if (currentChapter != null) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Now playing",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.size(48.dp))
+                }
+
+                if (ui.itemId == null) {
+                    EmptyState(
+                        icon = Icons.Filled.MusicNote,
+                        title = "Nothing playing",
+                        message = "Pick a book to start listening.",
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val localCover = remember(ui.itemId) {
+                            ui.itemId?.let { container.downloadManager.getLocalCoverPath(it) }
+                        }
+                        CoverImage(
+                            coverUrl = ui.coverUrl,
+                            localCoverPath = localCover,
+                            authHeaders = container.authRepository.authHeaders(),
+                            contentDescription = "Cover of ${ui.title}",
+                            shape = MaterialTheme.shapes.large,
+                            iconSize = 96.dp,
+                            modifier = Modifier
+                                // Small enough that the play button fits, also on a phone held sideways.
+                                .widthIn(max = if (sideways) 112.dp else 260.dp)
+                                .fillMaxWidth()
+                                .aspectRatio(1f)
+                                .shadow(elevation = 24.dp, shape = MaterialTheme.shapes.large),
+                        )
+
+                        if (ui.isOffline) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CloudOff,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.size(6.dp))
+                                    Text(text = "Offline", style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                        }
+
+                        ui.errorMessage?.let { message ->
+                            Spacer(modifier = Modifier.height(12.dp))
+                            // footgun-ok: endless-retry - one tap on Retry, no loop
+                            PlaybackError(message = message, onRetry = { player.retry() })
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
                         Text(
-                            text = chapterLine(ui.currentChapterIndex, currentChapter.title),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            text = ui.title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                    val inChapter = chapterSlider && ui.currentChapterIndex in ui.chapters.indices
-                    val span = seekSpan(
-                        scope = if (inChapter) SeekScope.CHAPTER else SeekScope.BOOK,
-                        durationMs = ui.durationMs,
-                        chapters = ui.chapters,
-                        chapterIndex = ui.currentChapterIndex,
-                    )
-                    SeekBlock(
-                        positionMs = ui.positionMs,
-                        span = span,
-                        speed = ui.speed,
-                        onSeek = { positionMs -> player.seekTo(positionMs) },
-                    )
-                    if (ui.chapters.isNotEmpty()) {
-                        TextButton(
-                            onClick = { chapterSlider = !chapterSlider },
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                        ) {
-                            Text(if (inChapter) "Slider: this chapter" else "Slider: whole book")
+                        if (ui.author.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = ui.author,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                         }
-                    }
+                        if (currentChapter != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = chapterLine(ui.currentChapterIndex, currentChapter.title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
 
-                    if (ui.chapters.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        val inChapter = chapterSlider && ui.currentChapterIndex in ui.chapters.indices
+                        val span = seekSpan(
+                            scope = if (inChapter) SeekScope.CHAPTER else SeekScope.BOOK,
+                            durationMs = ui.durationMs,
+                            chapters = ui.chapters,
+                            chapterIndex = ui.currentChapterIndex,
+                        )
+                        SeekBlock(
+                            positionMs = ui.positionMs,
+                            span = span,
+                            speed = ui.speed,
+                            onSeek = { positionMs -> player.seekTo(positionMs) },
+                        )
+                        if (ui.chapters.isNotEmpty()) {
                             TextButton(
-                                onClick = { player.previousChapter() },
-                                enabled = ui.currentChapterIndex > 0,
+                                onClick = { chapterSlider = !chapterSlider },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.SkipPrevious,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.size(4.dp))
-                                Text("Previous chapter")
-                            }
-                            TextButton(
-                                onClick = { player.nextChapter() },
-                                enabled = ui.currentChapterIndex in 0 until ui.chapters.lastIndex,
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                            ) {
-                                Text("Next chapter")
-                                Spacer(modifier = Modifier.size(4.dp))
-                                Icon(
-                                    imageVector = Icons.Filled.SkipNext,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                                Text(if (inChapter) "Slider: this chapter" else "Slider: whole book")
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SkipButton(
-                            icon = Icons.Filled.FastRewind,
-                            seconds = settings.skipBackSeconds,
-                            description = "Skip back ${settings.skipBackSeconds} seconds",
-                            onClick = { player.skipBack() },
-                        )
-                        PlayToggleButton(
-                            isPlaying = ui.isPlaying,
-                            isBuffering = ui.isBuffering,
-                            onToggle = { player.playPause() },
-                        )
-                        SkipButton(
-                            icon = Icons.Filled.FastForward,
-                            seconds = settings.skipForwardSeconds,
-                            description = "Skip forward ${settings.skipForwardSeconds} seconds",
-                            onClick = { player.skipForward() },
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Panel(tone = PanelTone.QUIET) {
-                        Column {
+                        if (ui.chapters.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                ActionButton(
-                                    icon = Icons.Filled.Speed,
-                                    label = "Speed",
-                                    description = "Playback speed, currently ${formatSpeed(ui.speed)} times",
-                                    onClick = { panel = PlayerPanel.SPEED },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ActionButton(
-                                    icon = Icons.Filled.Bedtime,
-                                    label = "Sleep",
-                                    description = "Sleep timer",
-                                    onClick = { panel = PlayerPanel.SLEEP },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ActionButton(
-                                    icon = Icons.AutoMirrored.Filled.List,
-                                    label = "Chapters",
-                                    description = "Chapters",
-                                    enabled = ui.chapters.isNotEmpty(),
-                                    onClick = { panel = PlayerPanel.CHAPTERS },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ActionButton(
-                                    icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                    label = "Queue",
-                                    description = "Queue",
-                                    onClick = { panel = PlayerPanel.QUEUE },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                            ) {
-                                ActionButton(
-                                    icon = Icons.Filled.BookmarkAdd,
-                                    label = "Bookmarks",
-                                    description = "Bookmarks",
-                                    enabled = bookBook != null,
-                                    onClick = {
-                                        panel = PlayerPanel.BOOKMARKS
-                                        bookBook?.let { book -> scope.launch { book.refresh() } }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ActionButton(
-                                    icon = Icons.Filled.Equalizer,
-                                    label = "Equalizer",
-                                    description = "Equalizer",
-                                    onClick = { panel = PlayerPanel.EQUALIZER },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ActionButton(
-                                    icon = Icons.Filled.History,
-                                    label = "History",
-                                    description = "History: places you jumped from",
-                                    enabled = itemId != null,
-                                    onClick = {
-                                        jumps = null
-                                        historyError = null
-                                        panel = PlayerPanel.HISTORY
-                                        scope.launch {
-                                            try {
-                                                jumps = withContext(Dispatchers.IO) {
-                                                    jumpsFor(container.cacheStore.getPlaybackEvents(), itemId ?: "", null)
-                                                }
-                                            } catch (error: CancellationException) {
-                                                throw error
-                                            } catch (error: Exception) {
-                                                historyError = "Could not read the history: ${error.message ?: "unknown error"}"
-                                                jumps = emptyList()
-                                            }
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (recapRunner != null && canRecap(recapRunner.reader)) {
-                                    ActionButton(
-                                        icon = Icons.Filled.AutoAwesome,
-                                        label = "Recap",
-                                        description = "What just happened?",
-                                        enabled = itemId != null,
-                                        onClick = { recapAt = ui.positionMs },
-                                        modifier = Modifier.weight(1f),
+                                TextButton(
+                                    onClick = { player.previousChapter() },
+                                    enabled = ui.currentChapterIndex > 0,
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.SkipPrevious,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Text("Previous chapter")
+                                }
+                                TextButton(
+                                    onClick = { player.nextChapter() },
+                                    enabled = ui.currentChapterIndex in 0 until ui.chapters.lastIndex,
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                ) {
+                                    Text("Next chapter")
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Filled.SkipNext,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SkipButton(
+                                icon = Icons.Filled.FastRewind,
+                                seconds = settings.skipBackSeconds,
+                                description = "Skip back ${settings.skipBackSeconds} seconds",
+                                onClick = { player.skipBack() },
+                            )
+                            PlayToggleButton(
+                                isPlaying = ui.isPlaying,
+                                isBuffering = ui.isBuffering,
+                                onToggle = { player.playPause() },
+                            )
+                            SkipButton(
+                                icon = Icons.Filled.FastForward,
+                                seconds = settings.skipForwardSeconds,
+                                description = "Skip forward ${settings.skipForwardSeconds} seconds",
+                                onClick = { player.skipForward() },
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Panel(tone = PanelTone.QUIET) {
+                            Column {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                ) {
+                                    ActionButton(
+                                        icon = Icons.Filled.Speed,
+                                        label = "Speed",
+                                        description = "Playback speed, currently ${formatSpeed(ui.speed)} times",
+                                        onClick = { panel = PlayerPanel.SPEED },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    ActionButton(
+                                        icon = Icons.Filled.Bedtime,
+                                        label = "Sleep",
+                                        description = "Sleep timer",
+                                        onClick = { panel = PlayerPanel.SLEEP },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    ActionButton(
+                                        icon = Icons.AutoMirrored.Filled.List,
+                                        label = "Chapters",
+                                        description = "Chapters",
+                                        enabled = ui.chapters.isNotEmpty(),
+                                        onClick = { panel = PlayerPanel.CHAPTERS },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    ActionButton(
+                                        icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                        label = "Queue",
+                                        description = "Queue",
+                                        onClick = { panel = PlayerPanel.QUEUE },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                ) {
+                                    ActionButton(
+                                        icon = Icons.Filled.BookmarkAdd,
+                                        label = "Bookmarks",
+                                        description = "Bookmarks",
+                                        enabled = bookBook != null,
+                                        onClick = {
+                                            panel = PlayerPanel.BOOKMARKS
+                                            bookBook?.let { book -> scope.launch { book.refresh() } }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    ActionButton(
+                                        icon = Icons.Filled.Equalizer,
+                                        label = "Equalizer",
+                                        description = "Equalizer",
+                                        onClick = { panel = PlayerPanel.EQUALIZER },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    ActionButton(
+                                        icon = Icons.Filled.History,
+                                        label = "History",
+                                        description = "History: places you jumped from",
+                                        enabled = itemId != null,
+                                        onClick = {
+                                            jumps = null
+                                            historyError = null
+                                            panel = PlayerPanel.HISTORY
+                                            scope.launch {
+                                                try {
+                                                    jumps = withContext(Dispatchers.IO) {
+                                                        jumpsFor(container.cacheStore.getPlaybackEvents(), itemId ?: "", null)
+                                                    }
+                                                } catch (error: CancellationException) {
+                                                    throw error
+                                                } catch (error: Exception) {
+                                                    historyError = "Could not read the history: ${error.message ?: "unknown error"}"
+                                                    jumps = emptyList()
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (recapRunner != null && canRecap(recapRunner.reader)) {
+                                        ActionButton(
+                                            icon = Icons.Filled.AutoAwesome,
+                                            label = "Recap",
+                                            description = "What just happened?",
+                                            enabled = itemId != null,
+                                            onClick = { recapAt = ui.positionMs },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
                     }
-                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
-        }
 
-        SnackbarHost(
-            hostState = snackbar,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-        )
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+            )
+        }
     }
 
     when (panel) {

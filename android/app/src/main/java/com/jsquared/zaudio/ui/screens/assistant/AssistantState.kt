@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.assistant
 
+import com.jsquared.zaudio.ui.counted
 import com.jsquared.zaudio.assistant.AiCancelled
 import com.jsquared.zaudio.assistant.AiReader
 import com.jsquared.zaudio.assistant.AskAnswer
@@ -251,7 +252,7 @@ class AssistantState(
                         issues = snapshot.issues,
                         duplicates = snapshot.duplicates,
                         genres = snapshot.genres,
-                        error = if (failed > 0) "$failed title(s) could not be changed." else null,
+                        error = if (failed > 0) "${counted(failed, "title")} could not be changed." else null,
                     )
                 }
             } catch (e: CancellationException) {
@@ -292,7 +293,7 @@ class AssistantState(
                         duplicates = snapshot.duplicates,
                         genres = snapshot.genres,
                         error = if (notUndone.isNotEmpty()) {
-                            "${notUndone.size} title(s) could not be undone. You can try again."
+                            "${counted(notUndone.size, "title")} could not be undone. You can try again."
                         } else {
                             null
                         },

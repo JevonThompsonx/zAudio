@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.item
 
+import com.jsquared.zaudio.ui.counted
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -316,7 +317,7 @@ internal fun MatchPanel(
                     }
                 }
                 PrimaryButton(
-                    label = "Take ${chosen.size} field(s)",
+                    label = "Take ${counted(chosen.size, "field")}",
                     enabled = enabled && chosen.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {

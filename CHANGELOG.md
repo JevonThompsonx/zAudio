@@ -27,8 +27,22 @@ had, on the new base.
   file, and keep chapters for listening without a connection
 - listening without a connection is kept and sent once when the server is back
 
+- a list keeps its place when you come back from a book
+- the sign-in fields no longer correct what you type; Enter signs in
+
 ### Fixed
 
+- book pages, covers and lists failed to load: answers of the server were read on
+  the thread that draws the screen, which Android refuses
+- a downloaded book did not play without a connection
+- switching accounts closes the book first, so listening never goes to the wrong
+  account or server
+- one damaged entry no longer costs the saved places of all books, and one entry
+  the server refuses no longer holds up the others
+- a book stopped in its last seconds no longer starts over
+- uploads that take longer than a minute finish
+- a cancelled download stays cancelled, and a second account uses the finished
+  download of the first instead of replacing it
 - a downloaded book with several files played the wrong file while the server was
   reachable
 - removing one downloaded episode removed all episodes of that podcast

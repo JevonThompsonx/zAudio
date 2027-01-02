@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens
 
+import com.jsquared.zaudio.ui.counted
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -235,7 +236,7 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
                             )
                         } else {
                             Text(
-                                text = "${unsynced.size} session(s) waiting to reach the server.",
+                                text = "${counted(unsynced.size, "session")} waiting to reach the server.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )

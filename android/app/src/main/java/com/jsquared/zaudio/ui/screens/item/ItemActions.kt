@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.item
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,7 +87,11 @@ internal fun BookPlayPanel(
                 )
             }
             (if (finished && step == PlayStep.PLAY) "Finished" else placeLine)?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 QuietButton(
                     label = if (finished) "Mark not finished" else "Mark finished",
                     icon = if (finished) Icons.Rounded.Undo else Icons.Rounded.CheckCircle,

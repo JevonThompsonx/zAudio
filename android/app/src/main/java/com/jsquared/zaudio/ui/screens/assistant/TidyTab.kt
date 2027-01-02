@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.assistant
 
+import com.jsquared.zaudio.ui.counted
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +58,7 @@ fun TidyTab(
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Change ${selectedRenames.size} title(s)?") },
+            title = { Text("Change ${counted(selectedRenames.size, "title")}?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("This changes the title on your server. You can undo it right after.")
@@ -126,7 +127,7 @@ fun TidyTab(
         if (renamed != null && !renamed.undone) {
             item(key = "renamed") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Changed ${renamed.done.size} of ${renamed.total} title(s).")
+                    Text("Changed ${renamed.done.size} of ${counted(renamed.total, "title")}.")
                     if (renamed.done.isNotEmpty() && state.canEdit) {
                         OutlinedButton(onClick = { state.undoRename() }, enabled = !ui.busy) {
                             Text("Undo")
@@ -151,7 +152,7 @@ fun TidyTab(
                             onClick = { confirm = true },
                             enabled = !ui.busy && selectedRenames.isNotEmpty(),
                         ) {
-                            Text("Change ${selectedRenames.size} title(s)")
+                            Text("Change ${counted(selectedRenames.size, "title")}")
                         }
                     }
                 }

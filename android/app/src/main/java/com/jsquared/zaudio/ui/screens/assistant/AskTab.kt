@@ -1,5 +1,6 @@
 package com.jsquared.zaudio.ui.screens.assistant
 
+import com.jsquared.zaudio.ui.counted
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -113,7 +114,7 @@ fun AskTab(
                     null -> "Read by simple rules"
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("${answer.books.size} book(s)", style = MaterialTheme.typography.titleSmall)
+                    Text(counted(answer.books.size, "book"), style = MaterialTheme.typography.titleSmall)
                     Text(source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (answer.closest) {
                         Text(

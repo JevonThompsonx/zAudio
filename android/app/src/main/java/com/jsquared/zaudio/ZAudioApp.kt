@@ -1,5 +1,11 @@
 package com.jsquared.zaudio
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.activity.compose.LocalActivity
+import androidx.core.view.WindowCompat
 import com.jsquared.zaudio.ui.screens.LatestEpisodesScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -107,6 +113,17 @@ fun ZAudioApp(container: AppContainer) {
         ThemeMode.DARK -> true
     }
 
+    // The app's own theme can differ from the phone's, so the clock and icons follow the app.
+    val window = LocalActivity.current?.window
+    LaunchedEffect(window, darkTheme) {
+        window?.let {
+            WindowCompat.getInsetsController(it, it.decorView).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
+    }
+
     ZAudioTheme(
         darkTheme = darkTheme,
         pureBlack = settings.pureBlack,
@@ -162,7 +179,8 @@ private fun SignedInShell(
 
     val authHeaders = remember(accountId) { container.authRepository.authHeaders() }
 
-    Row(Modifier.fillMaxSize()) {
+    // A screen reader sees only the player while it is open.
+    Row(if (showNowPlaying) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
         if (showChrome && wide) {
             NavigationRail {
                 AppTab.entries.forEach { tab ->
@@ -170,7 +188,7 @@ private fun SignedInShell(
                         selected = tab == selectedTab,
                         onClick = { navigator.selectTab(tabRoute(tab)) },
                         icon = { Icon(tabIcon(tab), contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { TabLabel(tab.label) },
                     )
                 }
             }
@@ -212,7 +230,7 @@ private fun SignedInShell(
                                     selected = tab == selectedTab,
                                     onClick = { navigator.selectTab(tabRoute(tab)) },
                                     icon = { Icon(tabIcon(tab), contentDescription = null) },
-                                    label = { Text(tab.label) },
+                                    label = { TabLabel(tab.label) },
                                 )
                             }
                         }
@@ -249,6 +267,18 @@ private fun SignedInShell(
             recapRunner = container.recapRunner,
         )
     }
+}
+
+/** One line at every text size: large text shrinks to fit instead of breaking the word. */
+@Composable
+private fun TabLabel(text: String) {
+    val style = LocalTextStyle.current
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }
 
 /** Maps every route to its screen. Screens receive plain callbacks, never the back stack. */
