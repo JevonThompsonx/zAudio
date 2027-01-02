@@ -61,8 +61,9 @@ class AbsModelsTest {
         val response = AbsJson.decodeFromString(LoginResponse.serializer(), json)
         val progress = response.user?.mediaProgress?.single()
 
-        assertEquals(103493L, progress?.duration)
-        assertEquals(100274L, progress?.currentTime)
+        // Fractional seconds are preserved (server sends them).
+        assertEquals(103493.851429, progress?.duration ?: 0.0, 0.000001)
+        assertEquals(100274.25, progress?.currentTime ?: 0.0, 0.000001)
         assertEquals(0.968488075, progress?.progress!!, 0.0000001)
     }
 
@@ -95,34 +96,36 @@ class AbsModelsTest {
         val episode = item.media?.episodes?.single()
 
         assertEquals(103493L, item.durationSeconds)
-        assertEquals(12L, episode?.duration)
-        assertEquals(1L, episode?.audioTrack?.startOffset)
-        assertEquals(10L, episode?.audioTrack?.duration)
-        assertEquals(0L, episode?.chapters?.single()?.start)
-        assertEquals(9L, episode?.chapters?.single()?.end)
+        assertEquals(12.25, episode?.duration ?: 0.0, 0.0001)
+        assertEquals(1.5, episode?.audioTrack?.startOffset ?: 0.0, 0.0001)
+        assertEquals(10.75, episode?.audioTrack?.duration ?: 0.0, 0.0001)
+        assertEquals(0.25, episode?.chapters?.single()?.start ?: 0.0, 0.0001)
+        assertEquals(9.5, episode?.chapters?.single()?.end ?: 0.0, 0.0001)
     }
 
     @Test
     fun `LibraryItemsResponse decodes results and total`() {
-        val json = """{"results":[{"id":"i1"},{"id":"i2"}],"total":2}"""
+        val json = """{"results":[{"id":"i1"},{"id":"i2"}],"total":2,"page":0,"limit":50}"""
         val response = AbsJson.decodeFromString(LibraryItemsResponse.serializer(), json)
         assertEquals(2, response.total)
         assertEquals(2, response.results.size)
         assertEquals("i1", response.results[0].id)
+        assertEquals(0, response.page)
+        assertEquals(50, response.limit)
     }
 
     @Test
-    fun `AbsLibraryItem helpers read media`() {
+    fun `AbsLibraryItem helpers read media metadata and cover endpoint`() {
         val json =
             """
-            {"id":"i1","media":{"title":"The Book","isPodcast":false,"duration":3600,"authors":[{"name":"Author One"}],"coverPath":"/covers/a.jpg"}}
+            {"id":"i1","updatedAt":1234,"mediaType":"book","media":{"metadata":{"title":"The Book","authors":[{"name":"Author One"}]},"coverPath":"/covers/a.jpg","duration":3600}}
             """.trimIndent()
         val item = AbsJson.decodeFromString(AbsLibraryItem.serializer(), json)
         assertEquals("The Book", item.displayTitle)
         assertEquals("Author One", item.displayAuthor)
         assertEquals(3600L, item.durationSeconds)
         assertFalse(item.isPodcast)
-        assertEquals("https://server/covers/a.jpg", item.coverUrl("https://server"))
+        assertEquals("https://server/api/items/i1/cover?ts=1234", item.coverUrl("https://server"))
     }
 
     @Test

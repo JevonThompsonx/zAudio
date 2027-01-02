@@ -13,11 +13,13 @@ class AiReader(
     val phone: PhoneTextModel? = null,
     val server: AiServer? = null,
     val routeNow: () -> AiPlace = { route },
+    /** Read for every question, as the owner can set up another server in the meantime. */
+    val serverNow: () -> AiServer? = { server },
 ) {
     val place: AiPlace get() = route
 
     val mayUseServer: Boolean
-        get() = server != null && routeNow().tiers.contains(AiTier.SERVER)
+        get() = serverNow() != null && routeNow().tiers.contains(AiTier.SERVER)
 
     suspend fun <T : Any> read(
         prompt: AiPrompt,
@@ -34,7 +36,7 @@ class AiReader(
                 }
                 AiTier.SERVER -> {
                     if (!mayUseServer) return@runTiers null
-                    val s = server ?: return@runTiers null
+                    val s = serverNow() ?: return@runTiers null
                     val answer = s.chat(prompt.system, prompt.user)
                     understand(answer) ?: throw AiException(AI_NO_SENSE)
                 }

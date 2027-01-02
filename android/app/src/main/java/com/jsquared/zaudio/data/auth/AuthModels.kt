@@ -33,3 +33,10 @@ sealed interface AuthState {
         val accounts: List<ServerAccount>,
     ) : AuthState
 }
+
+interface AuthSessionStore {
+    fun loadJson(): String?
+    fun saveJson(json: String)
+    fun clear()
+}
+

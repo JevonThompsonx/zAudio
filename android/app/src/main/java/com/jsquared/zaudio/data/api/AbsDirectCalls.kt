@@ -30,10 +30,12 @@ class AbsDirectCalls(
     private val baseUrl: () -> String?,
     private val headers: () -> Map<String, String>,
     private val http: OkHttpClient,
+    /** Gets a new sign-in. True when the call may be tried again. */
+    private val onUnauthorized: (suspend () -> Boolean)? = null,
 ) {
     /** The bookmarks of one item. Seconds stay fractional, as the server keeps them. */
     suspend fun bookmarks(itemId: String): List<ServerBookmark> {
-        val me = read(request("GET", "/api/me")) { decode<MeBookmarks>(it) }
+        val me = read({ request("GET", "/api/me") }) { decode<MeBookmarks>(it) }
         return me.bookmarks
             .filter { it.libraryItemId == itemId }
             .mapNotNull { raw ->
@@ -44,16 +46,16 @@ class AbsDirectCalls(
 
     suspend fun addBookmark(itemId: String, timeSec: Double, title: String) {
         val body = BookmarkBody(time = timeSec, title = title)
-        read(request("POST", "/api/me/item/$itemId/bookmark", jsonBody(BookmarkBody.serializer(), body))) { }
+        read({ request("POST", "/api/me/item/$itemId/bookmark", jsonBody(BookmarkBody.serializer(), body)) }) { }
     }
 
     suspend fun renameBookmark(itemId: String, timeSec: Double, title: String) {
         val body = BookmarkBody(time = timeSec, title = title)
-        read(request("PATCH", "/api/me/item/$itemId/bookmark", jsonBody(BookmarkBody.serializer(), body))) { }
+        read({ request("PATCH", "/api/me/item/$itemId/bookmark", jsonBody(BookmarkBody.serializer(), body)) }) { }
     }
 
     suspend fun deleteBookmark(itemId: String, timeSec: Double) {
-        read(request("DELETE", "/api/me/item/$itemId/bookmark/${secondsText(timeSec)}")) { }
+        read({ request("DELETE", "/api/me/item/$itemId/bookmark/${secondsText(timeSec)}") }) { }
     }
 
     /**
@@ -68,16 +70,16 @@ class AbsDirectCalls(
             supportedMimeTypes = emptyList(),
             deviceInfo = RecapDeviceInfo(deviceId = "zaudio-recap", clientName = "zAudio"),
         )
-        return read(request("POST", path, jsonBody(RecapPlayBody.serializer(), body))) { decode<RecapPlayResponse>(it) }
+        return read({ request("POST", path, jsonBody(RecapPlayBody.serializer(), body)) }) { decode<RecapPlayResponse>(it) }
     }
 
-    suspend fun getText(path: String): String = read(request("GET", path)) { it.toString(Charsets.UTF_8) }
+    suspend fun getText(path: String): String = read({ request("GET", path) }) { it.toString(Charsets.UTF_8) }
 
-    suspend fun getBytes(path: String): ByteArray = read(request("GET", path)) { it }
+    suspend fun getBytes(path: String): ByteArray = read({ request("GET", path) }) { it }
 
     /** Closes a session with no body, so that the place in the book does not move. */
     suspend fun closeSession(sessionId: String) {
-        read(request("POST", "/api/session/$sessionId/close", RequestBody.EMPTY)) { }
+        read({ request("POST", "/api/session/$sessionId/close", RequestBody.EMPTY) }) { }
     }
 
     private fun request(method: String, path: String, body: RequestBody? = null): Request {
@@ -96,26 +98,25 @@ class AbsDirectCalls(
         return base + "/" + path.trimStart('/')
     }
 
-    private suspend fun <T> read(request: Request, parse: (ByteArray) -> T): T {
-        val response = try {
-            execute(request)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IOException) {
-            throw ApiException(0, "Network error: ${e.message}")
-        }
-        val code = response.code
-        val bytes = try {
-            response.body?.bytes() ?: ByteArray(0)
-        } catch (e: IOException) {
-            throw ApiException(0, "Network error: ${e.message}")
-        } finally {
-            response.close()
-        }
-        if (code !in 200..299) {
-            throw ApiException(code, "API error $code: ${bytes.toString(Charsets.UTF_8).take(200)}")
-        }
-        return parse(bytes)
+    /** [request] is built again for the second try, so that it carries the new sign-in. */
+    private suspend fun <T> read(request: () -> Request, parse: (ByteArray) -> T): T {
+        val (code, bytes) = send(request())
+        if (code == 401 && onUnauthorized?.invoke() == true) return parse(good(send(request())))
+        return parse(good(code to bytes))
+    }
+
+    private fun good(answer: Pair<Int, ByteArray>): ByteArray {
+        val (code, bytes) = answer
+        if (code !in 200..299) throw ApiException.fromCode(code, bytes.toString(Charsets.UTF_8).take(200))
+        return bytes
+    }
+
+    private suspend fun send(request: Request): Pair<Int, ByteArray> = try {
+        execute(request).use { it.code to (it.body?.bytes() ?: ByteArray(0)) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        throw ApiException.network(e)
     }
 
     private inline fun <reified T> decode(bytes: ByteArray): T {

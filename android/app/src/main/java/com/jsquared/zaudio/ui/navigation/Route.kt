@@ -77,6 +77,35 @@ sealed interface Route {
         override val key: String = "item/$itemId"
     }
 
+    data object LatestEpisodes : Route {
+        override val key: String = "latest-episodes"
+    }
+
+    data object Assistant : Route {
+        override val key: String = "assistant"
+    }
+
+    data object AssistantServers : Route {
+        override val key: String = "assistant-servers"
+    }
+
+    data object Accounts : Route {
+        override val key: String = "accounts"
+    }
+
+    data object Upload : Route {
+        override val key: String = "upload"
+    }
+
+    data class EditItem(val itemId: String) : Route {
+        override val key: String = "edit/$itemId"
+    }
+
+    /** The library with one filter, such as group "genres" and a genre as value. */
+    data class FilteredLibrary(val group: String, val value: String) : Route {
+        override val key: String = "library/$group/$value"
+    }
+
     data object Stats : Route {
         override val key: String = "stats"
     }

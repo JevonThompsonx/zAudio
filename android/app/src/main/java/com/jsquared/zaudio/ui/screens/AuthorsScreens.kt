@@ -167,8 +167,12 @@ fun AuthorDetailScreen(
         loading = true
         error = null
         try {
-            author = api.getAuthorDetail(authorId)
-            if (libraryId != null) {
+            val detail = api.getAuthor(authorId, include = "items,series", libraryId = libraryId)
+            author = detail
+            if (detail.libraryItems.isNotEmpty()) {
+                books = detail.libraryItems
+                totalBooks = detail.libraryItems.size
+            } else if (libraryId != null) {
                 val response = api.getLibraryItems(
                     libraryId = libraryId,
                     limit = AUTHOR_BOOK_PAGE,

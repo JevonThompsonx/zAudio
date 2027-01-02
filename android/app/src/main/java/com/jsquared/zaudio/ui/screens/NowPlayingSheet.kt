@@ -87,10 +87,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsquared.zaudio.AppContainer
 import com.jsquared.zaudio.assistant.RecapRunner
 import com.jsquared.zaudio.assistant.canRecap
+import com.jsquared.zaudio.data.api.AbsApiClient
 import com.jsquared.zaudio.data.api.AbsDirectCalls
 import com.jsquared.zaudio.data.api.ServerBookmark
 import com.jsquared.zaudio.data.store.PlaybackHistoryRecord
-import com.jsquared.zaudio.playback.PlaybackHttp
 import com.jsquared.zaudio.playback.ChapterInfo
 import com.jsquared.zaudio.playback.formatDurationMs
 import com.jsquared.zaudio.playback.speedAdjustedRemainingMs
@@ -1030,7 +1030,8 @@ private fun PlaybackError(message: String, onRetry: () -> Unit) {
 private fun directCalls(container: AppContainer): AbsDirectCalls = AbsDirectCalls(
     baseUrl = { container.authRepository.activeBaseUrl() },
     headers = { container.authRepository.authHeaders() },
-    http = PlaybackHttp.client(),
+    http = AbsApiClient.sharedClient(container.authRepository.activeAccount()?.trustAllCerts ?: false),
+    onUnauthorized = { container.authRepository.refreshActiveToken() },
 )
 
 private fun formatSpeed(speed: Float): String {

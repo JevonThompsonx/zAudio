@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -57,6 +58,10 @@ import com.jsquared.zaudio.ui.screens.CollectionsScreen
 import com.jsquared.zaudio.ui.screens.DownloadsScreen
 import com.jsquared.zaudio.ui.screens.HomeScreen
 import com.jsquared.zaudio.ui.screens.ItemDetailScreen
+import com.jsquared.zaudio.ui.screens.assistant.AbsAssistantLibrary
+import com.jsquared.zaudio.ui.screens.assistant.AssistantScreen
+import com.jsquared.zaudio.ui.screens.assistant.AssistantServersScreen
+import com.jsquared.zaudio.ui.screens.assistant.AssistantState
 import com.jsquared.zaudio.ui.screens.LibraryScreen
 import com.jsquared.zaudio.ui.screens.LoginScreen
 import com.jsquared.zaudio.ui.screens.LogsScreen
@@ -204,7 +209,11 @@ private fun SignedInShell(
     }
 
     if (showNowPlaying) {
-        NowPlayingSheet(container = container, onDismiss = { showNowPlaying = false })
+        NowPlayingSheet(
+            container = container,
+            onDismiss = { showNowPlaying = false },
+            recapRunner = container.recapRunner,
+        )
     }
 }
 
@@ -282,12 +291,39 @@ private fun RouteContent(
             onOpenAuthor = openAuthor,
             onOpenPlayer = onOpenPlayer,
         )
+        Route.Assistant -> AssistantRoute(container, back, openItem) { navigator.push(Route.AssistantServers) }
+        Route.AssistantServers -> AssistantServersScreen(container.assistantSettings, container.phoneModel, back)
+        Route.LatestEpisodes, Route.Accounts, Route.Upload, is Route.EditItem, is Route.FilteredLibrary -> Unit // wired with its screen
         Route.Stats -> StatsScreen(container = container, onBack = back)
         Route.Servers -> LoginScreen(container = container, onBack = back)
         Route.Settings -> SettingsScreen(container = container, onBack = back)
         Route.Logs -> LogsScreen(container = container, onBack = back)
         Route.About -> AboutScreen(container = container, onBack = back)
     }
+}
+
+@Composable
+private fun AssistantRoute(
+    container: AppContainer,
+    onBack: () -> Unit,
+    onOpenItem: (String) -> Unit,
+    onOpenServers: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val state = remember(container) {
+        AssistantState(
+            library = AbsAssistantLibrary(
+                api = { container.apiClient() },
+                baseUrl = { container.authRepository.activeBaseUrl().orEmpty() },
+                libraryId = { container.activeLibraryId() },
+            ),
+            reader = { container.aiReader() },
+            zmedia = { container.zMedia() },
+            canEdit = container.canUpdate(),
+            scope = scope,
+        )
+    }
+    AssistantScreen(state, container.authRepository.authHeaders(), onBack, onOpenItem, onOpenServers)
 }
 
 /**

@@ -1,6 +1,5 @@
 package com.jsquared.zaudio.assistant
 
-import com.jsquared.zaudio.data.api.AbsApiClient
 import com.jsquared.zaudio.data.api.ApiException
 import com.jsquared.zaudio.data.api.LocalServer
 import kotlinx.coroutines.runBlocking
@@ -15,6 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class AbsRecapSourceTest {
     private lateinit var server: LocalServer
+    private val http = OkHttpClient()
     private lateinit var source: AbsRecapSource
 
     private val playlist = """
@@ -31,9 +31,9 @@ class AbsRecapSourceTest {
     fun start() {
         server = LocalServer()
         source = AbsRecapSource(
-            api = { AbsApiClient(baseUrl = server.baseUrl, authHeaders = mapOf("Authorization" to "Bearer t")) },
-            http = OkHttpClient(),
             baseUrl = { server.baseUrl },
+            headers = { mapOf("Authorization" to "Bearer t") },
+            http = { http },
         )
     }
 

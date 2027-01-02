@@ -181,7 +181,23 @@ fun SeriesDetailScreen(
         loading = true
         error = null
         try {
-            detail = api.getSeriesDetail(seriesId)
+            val base = api.getSeriesDetail(seriesId)
+            val libraryId = base.libraryId ?: container.activeLibraryId()
+            val books = if (libraryId != null) {
+                val all = mutableListOf<AbsLibraryItem>()
+                var page = 0
+                while (page < 20) {
+                    val resp = api.getSeriesItems(libraryId, seriesId, page = page, limit = 100)
+                    all += resp.results
+                    val total = resp.total
+                    if (resp.results.isEmpty() || (total != null && all.size >= total) || resp.results.size < 100) break
+                    page++
+                }
+                all
+            } else {
+                base.books
+            }
+            detail = base.copy(books = books)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -194,7 +210,7 @@ fun SeriesDetailScreen(
     val current = detail
     val books: List<AbsLibraryItem> = current?.books.orEmpty().sortedWith(
         compareBy<AbsLibraryItem>(
-            { it.seriesSequence?.toDoubleOrNull() ?: Double.MAX_VALUE },
+            { (it.seriesSequence ?: it.media?.metadata?.series?.firstOrNull { s -> s.id == seriesId }?.sequence)?.toDoubleOrNull() ?: Double.MAX_VALUE },
             { it.displayTitle.orEmpty() },
         ),
     )

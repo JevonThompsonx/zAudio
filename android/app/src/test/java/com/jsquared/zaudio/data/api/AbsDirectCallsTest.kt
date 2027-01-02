@@ -90,7 +90,7 @@ class AbsDirectCallsTest {
             fail("expected ApiException")
         } catch (e: ApiException) {
             assertEquals(404, e.code)
-            assertTrue(e.message.orEmpty().contains("404"))
+            assertEquals("That item could not be found on the server.", e.message)
         }
     }
 

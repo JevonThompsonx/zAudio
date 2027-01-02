@@ -1,7 +1,21 @@
 package com.jsquared.zaudio
 
 import android.content.Context
+import com.jsquared.zaudio.data.api.AbsUser
+import com.jsquared.zaudio.data.api.AbsUserPermissions
+import com.jsquared.zaudio.assistant.AbsRecapSource
+import com.jsquared.zaudio.assistant.AiReader
+import com.jsquared.zaudio.assistant.AiServer
+import com.jsquared.zaudio.assistant.AssistantSettings
+import com.jsquared.zaudio.assistant.EncryptedAssistantSettings
+import com.jsquared.zaudio.assistant.PhoneTextModel
+import com.jsquared.zaudio.assistant.RecapAudio
+import com.jsquared.zaudio.assistant.RecapRunner
+import com.jsquared.zaudio.assistant.ZMedia
+import com.jsquared.zaudio.assistant.newServiceHttpClient
+import com.jsquared.zaudio.localai.PhoneModel
 import com.jsquared.zaudio.data.api.AbsApiClient
+import com.jsquared.zaudio.data.api.SyncSessionRequest
 import com.jsquared.zaudio.data.api.AbsAudioTrack
 import com.jsquared.zaudio.data.api.AbsLibrary
 import com.jsquared.zaudio.data.api.AbsLibraryItem
@@ -22,6 +36,7 @@ import com.jsquared.zaudio.playback.PlayerController
 import com.jsquared.zaudio.security.SecretStore
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +55,10 @@ class AppContainer(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val flushMutex = Mutex()
     private val sessionTargets = ConcurrentHashMap<String, String>()
+    private val _user = MutableStateFlow<AbsUser?>(null)
+
+    /** Who is signed in, with rights and progress. Null until the server answered. */
+    val user: StateFlow<AbsUser?> = _user.asStateFlow()
     private val _libraries = MutableStateFlow<List<AbsLibrary>>(emptyList())
 
     val secretStore = SecretStore(appContext)
@@ -60,9 +79,24 @@ class AppContainer(context: Context) {
     )
     val playerController = PlayerController(playbackBridge, appContext)
 
+    val assistantSettings: AssistantSettings = EncryptedAssistantSettings(appContext)
+    private val serviceHttp by lazy { newServiceHttpClient() }
+    val phoneModel: PhoneModel by lazy { PhoneModel(appContext) }
+
+    val recapRunner: RecapRunner by lazy {
+        val source = AbsRecapSource(
+            baseUrl = { authRepository.activeBaseUrl() },
+            headers = { authRepository.authHeaders() },
+            http = { AbsApiClient.sharedClient(authRepository.activeAccount()?.trustAllCerts ?: false) },
+            onUnauthorized = { authRepository.refreshActiveToken() },
+        )
+        RecapRunner(aiReader(), RecapAudio(source), scope)
+    }
+
     val libraries: StateFlow<List<AbsLibrary>> = _libraries.asStateFlow()
 
     init {
+        AbsApiClient.deviceId = installId(appContext)
         authRepository.load()
         PlaybackService.bridge = playbackBridge
         PlaybackService.browserDelegate = playbackBridge
@@ -70,7 +104,11 @@ class AppContainer(context: Context) {
             authRepository.authState
                 .map { (it as? AuthState.SignedIn)?.account?.id }
                 .distinctUntilChanged()
-                .collect { _libraries.value = emptyList() }
+                .collect { account ->
+                    _libraries.value = emptyList()
+                    _user.value = null
+                    if (account != null) refreshUser()
+                }
         }
     }
 
@@ -78,17 +116,43 @@ class AppContainer(context: Context) {
         val account = authRepository.activeAccount()
         return AbsApiClient(
             baseUrl = account?.baseUrl,
-            authHeaders = authRepository.authHeaders(),
+            authHeadersProvider = { authRepository.authHeaders() },
             trustAllCerts = account?.trustAllCerts ?: false,
             onUnauthorized = { authRepository.refreshActiveToken() },
         )
     }
+
+    fun zMedia(): ZMedia? = assistantSettings.state.value.zmedia?.let { ZMedia(it, serviceHttp) }
+
+    /** Asks the phone's model and the owner's AI server, as the settings are at that moment. */
+    fun aiReader(): AiReader = AiReader(
+        phone = object : PhoneTextModel {
+            override suspend fun ask(system: String, user: String, most: Int, writes: Boolean): String? =
+                phoneModel.ask(system, user, writes)
+        },
+        serverNow = { assistantSettings.state.value.ai?.let { AiServer(it, serviceHttp) } },
+        routeNow = { assistantSettings.state.value.place },
+    )
 
     /** Sessions that still wait for the server, for the active account only. */
     fun unsyncedSessions() = cacheStore.getUnsyncedSessions(authRepository.activeAccount()?.id)
 
     fun activeLibraryId(): String? =
         authRepository.activeAccount()?.activeLibraryId ?: settingsStore.settings.value.activeLibraryId
+
+    suspend fun refreshUser(): Result<AbsUser> = attempt("Account") {
+        apiClient().getMe().also { _user.value = it }
+    }
+
+    fun canUpdate(): Boolean = user.value.may { it.update }
+
+    fun canDelete(): Boolean = user.value.may { it.delete }
+
+    fun canUpload(): Boolean = user.value.may { it.upload }
+
+    fun canDownload(): Boolean = user.value.may { it.download }
+
+    fun isAdmin(): Boolean = user.value?.type in ADMINS
 
     suspend fun refreshLibraries(): Result<List<AbsLibrary>> = attempt("Library") {
         val list = apiClient().getLibraries().libraries
@@ -121,7 +185,10 @@ class AppContainer(context: Context) {
                     val sessionId = session.id
                     if (sessionId != null) {
                         runCatching {
-                            apiClient().closePlaybackSession(sessionId, session.currentTime, 0L, session.duration)
+                            apiClient().closePlaybackSession(
+                                sessionId,
+                                SyncSessionRequest(session.currentTime, 0.0, session.duration),
+                            )
                         }
                     }
                     session.audioTracks
@@ -169,6 +236,17 @@ class AppContainer(context: Context) {
             .orEmpty()
         return if (ext.isNotEmpty() && ext.length <= 5 && ext.all { it.isLetterOrDigit() }) ext else "bin"
     }
+}
+
+private val ADMINS = setOf("root", "admin")
+
+private fun AbsUser?.may(right: (AbsUserPermissions) -> Boolean?): Boolean =
+    this != null && (type in ADMINS || permissions?.let(right) == true)
+
+private fun installId(context: Context): String {
+    val prefs = context.getSharedPreferences("install", Context.MODE_PRIVATE)
+    return prefs.getString("id", null)
+        ?: UUID.randomUUID().toString().also { prefs.edit().putString("id", it).apply() }
 }
 
 private inline fun <T> attempt(tag: String, block: () -> T): Result<T> =

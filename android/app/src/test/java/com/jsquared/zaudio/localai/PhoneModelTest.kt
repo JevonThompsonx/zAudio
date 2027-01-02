@@ -215,6 +215,9 @@ class PhoneModelTest {
             phone.download("test")
             phone.await { it.models.first().downloading }
             assertTrue(serverPaused.await(5, TimeUnit.SECONDS))
+            // The server has sent the bytes; the phone may still be writing them.
+            val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (part().length() < 100_000 && System.nanoTime() < end) Thread.sleep(10)
             phone.cancelDownload("test")
             phone.await { !it.models.first().downloading }
             assertTrue(part().exists())

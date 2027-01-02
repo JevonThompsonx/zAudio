@@ -153,6 +153,29 @@ class PhoneModel private constructor(
         if (user.length > PhoneTextLimits.room(model.contextTokens, system)) {
             return fail("This is too long for the model on the phone.")
         }
+        return generate(model, system, user)
+    }
+
+    /**
+     * Null when no model here can do it, so that another one may be asked. With [writes] only a model
+     * counts whose own sentences can be trusted.
+     */
+    suspend fun ask(
+        system: String,
+        user: String,
+        writes: Boolean,
+    ): String? {
+        val able = models.filter { (it.writes || !writes) && downloads.isInstalled(it) }
+        val model = able.firstOrNull { it.id == _state.value.chosenId } ?: able.firstOrNull() ?: return null
+        if (user.length > PhoneTextLimits.room(model.contextTokens, system)) return null
+        return generate(model, system, user)
+    }
+
+    private suspend fun generate(
+        model: LocalModel,
+        system: String,
+        user: String,
+    ): String {
         val text =
             try {
                 withTimeout(LIMIT_MS) {

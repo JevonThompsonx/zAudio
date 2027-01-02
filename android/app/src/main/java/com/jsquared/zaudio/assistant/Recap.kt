@@ -90,7 +90,7 @@ suspend fun makeRecap(
     onStage: (RecapStage) -> Unit = {},
 ): Recap {
     if (!canRecap(reader)) throw AiException(RECAP_NOT_SET_UP)
-    val server = reader.server!!
+    val server = reader.serverNow() ?: throw AiException(RECAP_NOT_SET_UP)
     onStage(RecapStage.AUDIO)
     val sound = coroutineScope {
         val warmDeferred = async { server.warm() }

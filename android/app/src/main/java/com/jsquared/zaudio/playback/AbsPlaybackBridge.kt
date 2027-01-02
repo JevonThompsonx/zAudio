@@ -1,5 +1,11 @@
 package com.jsquared.zaudio.playback
 
+import com.jsquared.zaudio.data.api.ProgressPatchRequest
+import com.jsquared.zaudio.data.api.SyncSessionRequest
+import java.util.Locale
+import java.time.format.TextStyle
+import java.time.ZoneId
+import java.time.Instant
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import com.jsquared.zaudio.data.api.AbsApiClient
@@ -134,7 +140,10 @@ class AbsPlaybackBridge internal constructor(
                 val accountId = requireAccountId()
                 val now = event.occurredAtMs
                 val sessionId = event.sessionId?.takeIf { it.isNotBlank() }
-                    ?: localSessionId(accountId, event.itemId, event.episodeId)
+                    ?: cacheStore.getPendingSyncs(accountId).lastOrNull {
+                        it.local && !it.closeRequested && it.itemId == event.itemId && it.episodeId == event.episodeId
+                    }?.id
+                    ?: newLocalSessionId()
                 val existing = cacheStore.getPendingSyncs(accountId).firstOrNull { pending ->
                     pending.id == sessionId ||
                         (pending.itemId == event.itemId && pending.episodeId == event.episodeId &&
@@ -151,11 +160,14 @@ class AbsPlaybackBridge internal constructor(
                         positionMs = event.positionMs,
                         listenedMs = 0L,
                         durationMs = event.durationMs,
+                        startedAtMs = now - event.listenedMs.coerceAtLeast(0L),
+                        startPositionMs = (event.positionMs - event.listenedMs).coerceAtLeast(0L),
                         updatedAtMs = now,
                     )
                     ).copy(
                     positionMs = event.positionMs,
                     listenedMs = (existing?.listenedMs ?: 0L) + event.listenedMs.coerceAtLeast(0L),
+                    totalListenedMs = (existing?.totalListenedMs ?: 0L) + event.listenedMs.coerceAtLeast(0L),
                     durationMs = event.durationMs,
                     closeRequested = (existing?.closeRequested ?: false) || event.close,
                     // New listened time must be sent, even if the last part was already accepted.
@@ -230,6 +242,8 @@ class AbsPlaybackBridge internal constructor(
             val accountId = env.activeAccount()?.id ?: return@withLock 0
             var sent = 0
             for (pending in cacheStore.getPendingSyncs(accountId)) {
+                // The server has all of it; the entry only remembers the sum for the next report.
+                if (pending.sessionDelivered && !pending.finished) continue
                 if (sendPending(pending).sent) sent += 1 else break
             }
             sent
@@ -269,27 +283,16 @@ class AbsPlaybackBridge internal constructor(
         return try {
             configureSessionHeaders()
             val api = apiClientProvider()
-            val libraryId = requireLibraryId(api)
-            val wanted = trimmed.lowercase()
-            val matches = mutableListOf<BrowseNode>()
-            var offset = 0
-            repeat(SEARCH_MAX_PAGES) {
-                val response = api.getLibraryItems(
-                    libraryId = libraryId,
-                    limit = SEARCH_PAGE_SIZE,
-                    page = offset,
-                    sort = "media.metadata.title",
-                    desc = false,
-                    filter = null,
-                )
-                response.results.forEach { item ->
-                    val node = searchNodeForItem(item, wanted)
-                    if (node != null) matches.add(node)
-                }
-                offset += response.results.size
-                if (response.results.size < SEARCH_PAGE_SIZE || matches.size >= SEARCH_RESULT_LIMIT) return@repeat
+            val baseUrl = env.activeAccount()?.baseUrl.orEmpty()
+            val found = api.searchLibrary(requireLibraryId(api), trimmed, SEARCH_RESULT_LIMIT)
+            val books = (found.book.map { it.libraryItem } + found.podcast.map { it.libraryItem })
+                .mapNotNull { item -> item?.let { nodeFromItem(it, baseUrl) } }
+            val episodes = found.episodes.mapNotNull { hit ->
+                val item = hit.libraryItem ?: return@mapNotNull null
+                val episode = hit.episode ?: item.recentEpisode ?: return@mapNotNull null
+                episodeNode(item, episode, baseUrl)
             }
-            matches.take(SEARCH_RESULT_LIMIT)
+            (books + episodes).take(SEARCH_RESULT_LIMIT)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
@@ -341,21 +344,12 @@ class AbsPlaybackBridge internal constructor(
 
         return if (session != null) {
             // A 404 means the server has no progress yet; any other failure is shown to the person.
-            val serverProgress = progressOrNull(api, itemId, episodeId)
+            val serverProgress = api.getItemProgress(itemId, episodeId)
             remoteStartInfo(itemId, episodeId, session, account, localTracks, serverProgress)
         } else {
             offlineStartInfo(itemId, episodeId, downloadEntry, localTracks.orEmpty(), account.id)
         }
     }
-
-    private suspend fun progressOrNull(api: AbsApiClient, itemId: String, episodeId: String?): AbsMediaProgress? =
-        try {
-            api.getProgress(itemId, episodeId)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: ApiException) {
-            if (error.code == 404) null else throw error
-        }
 
     private suspend fun remoteStartInfo(
         itemId: String,
@@ -388,14 +382,14 @@ class AbsPlaybackBridge internal constructor(
                     coverUrl = coverUrl,
                     streamUrl = absoluteUrl(baseUrl, track.contentUrl.orEmpty()),
                     localPath = downloaded?.localPath?.takeIf { File(it).exists() },
-                    startOffsetMs = (track.startOffset ?: 0L) * 1000L,
-                    durationMs = (track.duration ?: 0L) * 1000L,
+                    startOffsetMs = ((track.startOffset ?: 0.0) * 1000).roundToLong(),
+                    durationMs = ((track.duration ?: 0.0) * 1000).roundToLong(),
                     mimeType = track.mimeType,
                 )
             }
         if (tracks.isEmpty()) error("Server returned no audio tracks")
 
-        val serverDurationMs = (session.duration ?: 0L) * 1000L
+        val serverDurationMs = ((session.duration ?: 0.0) * 1000).roundToLong()
         if (serverDurationMs > 0L && tracks.isNotEmpty()) {
             val last = tracks.last()
             tracks = tracks.dropLast(1) + last.copy(
@@ -406,8 +400,8 @@ class AbsPlaybackBridge internal constructor(
         val durationMs = serverDurationMs.takeIf { it > 0L } ?: timelineDuration
 
         val chapters = session.chapters.mapIndexedNotNull { index, chapter ->
-            val start = (chapter.start ?: 0L) * 1000L
-            val end = (chapter.end ?: 0L) * 1000L
+            val start = ((chapter.start ?: 0.0) * 1000).roundToLong()
+            val end = ((chapter.end ?: 0.0) * 1000).roundToLong()
             if (end <= start) return@mapIndexedNotNull null
             ChapterInfo(
                 id = chapter.id ?: index,
@@ -418,7 +412,7 @@ class AbsPlaybackBridge internal constructor(
         }
         val server = serverProgress?.let {
             PositionCandidate(
-                positionMs = (it.currentTime ?: 0L) * 1000L,
+                positionMs = ((it.currentTime ?: 0.0) * 1000).roundToLong(),
                 updatedAtMs = it.lastUpdate ?: 0L,
                 finished = it.isFinished == true,
             )
@@ -455,6 +449,10 @@ class AbsPlaybackBridge internal constructor(
         accountId: String,
     ): PlaybackStartInfo = withContext(Dispatchers.IO) {
         if (entry == null || localTracks.isEmpty()) error("This item is not downloaded")
+        // Earlier listens that the server has in full are done with.
+        cacheStore.getPendingSyncs(accountId)
+            .filter { it.local && it.sessionDelivered && !it.finished }
+            .forEach { cacheStore.removePendingSync(it.id) }
         var offset = 0L
         val tracks = localTracks.sortedBy { it.index }.map { track ->
             val path = track.localPath.orEmpty()
@@ -482,7 +480,7 @@ class AbsPlaybackBridge internal constructor(
             durationMs = offset,
         )
         PlaybackStartInfo(
-            sessionId = localSessionId(accountId, itemId, episodeId),
+            sessionId = newLocalSessionId(),
             itemId = itemId,
             episodeId = episodeId,
             title = entry.title,
@@ -537,22 +535,24 @@ class AbsPlaybackBridge internal constructor(
         try {
             val api = apiClientProvider()
             if (!current.sessionDelivered) {
-                val listenedMs = current.listenedMs.coerceAtLeast(0L)
-                postSession(api, current, listenedSeconds = listenedMs / 1000L)
-                current = current.copy(listenedMs = listenedMs % 1000L, sessionDelivered = true)
+                postSession(api, current)
+                val rest = if (current.local || current.closeRequested) 0L else current.listenedMs % 1000L
+                current = current.copy(listenedMs = rest, sessionDelivered = true)
                 cacheStore.upsertPendingSync(current)
             }
             if (current.finished) {
-                api.updateProgress(
-                    itemId = current.itemId,
-                    episodeId = current.episodeId,
-                    currentTime = roundSeconds(current.positionMs),
-                    duration = roundSeconds(current.durationMs),
-                    isFinished = true,
+                api.patchProgress(
+                    current.itemId,
+                    ProgressPatchRequest(
+                        currentTime = current.positionMs / 1000.0,
+                        duration = current.durationMs / 1000.0,
+                        isFinished = true,
+                    ),
+                    current.episodeId,
                 )
                 current = current.copy(finished = false)
             }
-            if (current.closeRequested || current.listenedMs == 0L) {
+            if (current.closeRequested || (!current.local && current.listenedMs == 0L)) {
                 cacheStore.removePendingSync(current.id)
             } else {
                 cacheStore.upsertPendingSync(current)
@@ -567,6 +567,7 @@ class AbsPlaybackBridge internal constructor(
                     id = localIdForServerSession(current.id),
                     serverSessionId = current.id,
                     local = true,
+                    totalListenedMs = current.listenedMs,
                 )
                 cacheStore.replacePendingSync(current.id, converted)
                 return sendPending(converted)
@@ -579,23 +580,37 @@ class AbsPlaybackBridge internal constructor(
         }
     }
 
-    private suspend fun postSession(api: AbsApiClient, pending: PendingSync, listenedSeconds: Long) {
-        val currentSeconds = roundSeconds(pending.positionMs)
-        val durationSeconds = roundSeconds(pending.durationMs)
-        if (pending.local || pending.id.isLocalSessionId()) {
+    private suspend fun postSession(api: AbsApiClient, pending: PendingSync) {
+        val position = pending.positionMs.coerceAtLeast(0L) / 1000.0
+        val duration = pending.durationMs.coerceAtLeast(0L) / 1000.0
+        if (pending.local) {
+            val day = Instant.ofEpochMilli(pending.updatedAtMs).atZone(ZoneId.systemDefault()).toLocalDate()
             api.syncLocalSession(
                 LocalSessionSyncRequest(
-                    id = pending.id,
+                    id = pending.id.removePrefix(LOCAL_PREFIX),
                     libraryItemId = pending.itemId,
                     episodeId = pending.episodeId,
-                    currentTime = currentSeconds,
-                    timeListened = listenedSeconds,
+                    mediaType = if (pending.episodeId == null) "book" else "podcast",
+                    duration = duration,
+                    startTime = pending.startPositionMs / 1000.0,
+                    currentTime = position,
+                    timeListening = pending.totalListenedMs / 1000.0,
+                    startedAt = pending.startedAtMs,
+                    updatedAt = pending.updatedAtMs,
+                    date = day.toString(),
+                    dayOfWeek = day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+                    deviceInfo = AbsApiClient.defaultDeviceInfo(),
                 ),
             )
-        } else if (pending.closeRequested) {
-            api.closePlaybackSession(pending.id, currentSeconds, listenedSeconds, durationSeconds)
+            return
+        }
+        // Whole seconds while it plays; the rest waits. The last report carries everything.
+        val listened = if (pending.closeRequested) pending.listenedMs / 1000.0 else (pending.listenedMs / 1000L).toDouble()
+        val request = SyncSessionRequest(currentTime = position, timeListened = listened, duration = duration)
+        if (pending.closeRequested) {
+            api.closePlaybackSession(pending.id, request)
         } else {
-            api.syncPlaybackSession(pending.id, currentSeconds, listenedSeconds, durationSeconds)
+            api.syncPlaybackSession(pending.id, request)
         }
     }
 
@@ -610,7 +625,7 @@ class AbsPlaybackBridge internal constructor(
     private suspend fun continueListening(api: AbsApiClient): List<BrowseNode> {
         val account = env.activeAccount() ?: return emptyList()
         val progress = api.getMe().mediaProgress
-            .filter { it.isFinished != true && (it.currentTime ?: 0L) > 0L }
+            .filter { it.isFinished != true && (it.currentTime ?: 0.0) > 0.0 }
             .sortedByDescending { it.lastUpdate ?: 0L }
             .take(BROWSE_PAGE_SIZE)
         return progress.mapNotNull { itemProgress ->
@@ -644,7 +659,7 @@ class AbsPlaybackBridge internal constructor(
         return api.getLibraryItems(
             libraryId = libraryId,
             limit = size,
-            page = page * size,
+            page = page,
             sort = "media.metadata.title",
             desc = false,
             filter = null,
@@ -669,7 +684,7 @@ class AbsPlaybackBridge internal constructor(
     private suspend fun seriesList(api: AbsApiClient, page: Int): List<BrowseNode> {
         val libraryId = requireLibraryId(api)
         val size = BROWSE_PAGE_SIZE
-        return api.getSeries(libraryId, size, page * size, "media.metadata.title", false).results.map { series ->
+        return api.getSeries(libraryId, size, page, "name", false).results.map { series ->
             BrowseNode(
                 mediaId = "$SERIES_PREFIX${series.id}",
                 title = series.name ?: "Series",
@@ -681,7 +696,7 @@ class AbsPlaybackBridge internal constructor(
 
     private suspend fun seriesChildren(api: AbsApiClient, seriesId: String): List<BrowseNode> {
         val account = env.activeAccount() ?: return emptyList()
-        return runCatching { api.getSeriesDetail(seriesId).books }
+        return runCatching { api.getSeriesItems(requireLibraryId(api), seriesId).results }
             .getOrDefault(emptyList())
             .mapNotNull { nodeFromItem(it, account.baseUrl) }
     }
@@ -734,22 +749,6 @@ class AbsPlaybackBridge internal constructor(
         )
     }
 
-    private fun searchNodeForItem(item: AbsLibraryItem, wanted: String): BrowseNode? {
-        val baseUrl = env.activeAccount()?.baseUrl.orEmpty()
-        val base = nodeFromItem(item, baseUrl) ?: return null
-        val itemMatches = base.title.lowercase().contains(wanted) ||
-            base.subtitle.orEmpty().lowercase().contains(wanted)
-        if (!item.isPodcast) return base.takeIf { itemMatches }
-        val matchingEpisode = item.media?.episodes.orEmpty().firstOrNull { episode ->
-            episode.title.orEmpty().lowercase().contains(wanted)
-        }
-        return if (matchingEpisode != null) {
-            episodeNode(item, matchingEpisode, baseUrl)
-        } else {
-            base.takeIf { itemMatches }
-        }
-    }
-
     private suspend fun requireLibraryId(api: AbsApiClient): String {
         val active = env.activeLibraryId()
         if (!active.isNullOrBlank()) return active
@@ -771,15 +770,13 @@ class AbsPlaybackBridge internal constructor(
         PlaybackSessionHeaders.trustAllCertificates = account?.trustAllCerts ?: false
     }
 
-    private fun localSessionId(accountId: String, itemId: String, episodeId: String?): String =
-        LOCAL_PREFIX + UUID.nameUUIDFromBytes("zaudio-local:$accountId:$itemId:${episodeId.orEmpty()}".toByteArray())
+    /** A new id for every offline listen, as the server keeps one line of history for each. */
+    private fun newLocalSessionId(): String = LOCAL_PREFIX + UUID.randomUUID()
 
     private fun localIdForServerSession(serverSessionId: String): String =
         LOCAL_PREFIX + UUID.nameUUIDFromBytes("zaudio-session:$serverSessionId".toByteArray())
 
     private fun String.isLocalSessionId(): Boolean = startsWith(LOCAL_PREFIX)
-
-    private fun roundSeconds(ms: Long): Long = (ms.coerceAtLeast(0L) / 1000.0).roundToLong()
 
     private fun absoluteUrl(baseUrl: String, path: String): String {
         if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("file:")) return path
@@ -805,8 +802,6 @@ class AbsPlaybackBridge internal constructor(
         private const val LOCAL_PREFIX = "local:"
         private const val FINISH_NEAR_END_MS = 5_000L
         private const val BROWSE_PAGE_SIZE = 80
-        private const val SEARCH_PAGE_SIZE = 50
-        private const val SEARCH_MAX_PAGES = 20
         private const val SEARCH_RESULT_LIMIT = 20
 
         const val ROOT = "root"

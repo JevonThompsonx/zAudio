@@ -100,7 +100,10 @@ class AbsPlaybackBridgeTest {
         val sessionPaths = server.calls.map { it.path }.filter { it.startsWith("/api/session") }
         assertEquals(listOf("/api/session/srv-1/sync", "/api/session/local", "/api/session/local"), sessionPaths)
         val localSends = server.calls.filter { it.path == "/api/session/local" }
-        assertEquals(listOf(2L, 3L), localSends.map { it.listenedSeconds() })
+        // The server keeps the last number of a local session, so each report carries the sum.
+        assertEquals(listOf(2L, 5L), localSends.map { it.listenedSeconds() })
+        assertEquals(1, localSends.map { Regex("\"id\":\"([0-9a-f-]{36})\"").find(it.body)!!.groupValues[1] }.distinct().size)
+        assertTrue(localSends.all { "\"startedAt\"" in it.body && "\"date\":\"" in it.body })
         assertEquals(0, bridge.flushPendingEvents())
     }
 
@@ -285,7 +288,7 @@ class AbsPlaybackBridgeTest {
 
     private class FakeAbs : AutoCloseable {
         data class Call(val method: String, val path: String, val body: String) {
-            fun listenedSeconds(): Long = Regex("\"timeListened\":(-?\\d+)").find(body)!!.groupValues[1].toLong()
+            fun listenedSeconds(): Long = Regex("\"timeListen(?:ed|ing)\":(-?\\d+)").find(body)!!.groupValues[1].toLong()
         }
 
         val calls = CopyOnWriteArrayList<Call>()

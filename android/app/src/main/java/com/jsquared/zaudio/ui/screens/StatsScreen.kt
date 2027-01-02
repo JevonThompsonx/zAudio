@@ -88,7 +88,7 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
     val todayStartMs = remember { startOfTodayMs() }
     val todaySeconds = sessions
         .filter { (it.startedAt ?: 0L) >= todayStartMs }
-        .sumOf { it.timeListening ?: 0L }
+        .sumOf { (it.timeListening ?: 0.0).toLong() }
 
     Column(
         modifier = Modifier
@@ -140,7 +140,7 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = formatListenedSeconds(stats?.totalTime ?: 0L),
+                        text = formatListenedSeconds((stats?.totalTime ?: 0.0).toLong()),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -226,11 +226,12 @@ fun StatsScreen(container: AppContainer, onBack: () -> Unit) {
                 }
             }
             itemsIndexed(sessions) { _, session ->
+                val listened = (session.timeListening ?: 0.0).toLong()
                 GroupedRow(
-                    title = "Listened ${formatListenedSeconds(session.timeListening ?: 0L)}",
+                    title = "Listened ${formatListenedSeconds(listened)}",
                     subtitle = session.startedAt?.let { "Started ${formatDate(it)}" },
                     modifier = Modifier.semantics {
-                        contentDescription = "Session, listened ${formatListenedSeconds(session.timeListening ?: 0L)}"
+                        contentDescription = "Session, listened ${formatListenedSeconds(listened)}"
                     },
                 )
             }

@@ -89,10 +89,12 @@ private enum class LibraryFilter(val label: String, val progressValue: String?) 
 }
 
 /** True when the server has more items after the page that starts at [offset]. */
-private fun hasMorePages(offset: Int, page: LibraryItemsResponse): Boolean {
-    if (page.results.size < PAGE_SIZE) return false
-    val total = page.total ?: return true
-    return offset + page.results.size < total
+private fun hasMorePages(loadedCount: Int, page: LibraryItemsResponse): Boolean {
+    if (page.results.isEmpty()) return false
+    val total = page.total
+    if (total != null) return loadedCount < total
+    val limit = page.limit ?: PAGE_SIZE
+    return page.results.size >= limit
 }
 
 private sealed interface LibraryPageState {
@@ -141,13 +143,13 @@ fun LibraryScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    suspend fun fetchPage(offset: Int): Result<LibraryItemsResponse> = withContext(Dispatchers.IO) {
+    suspend fun fetchPage(itemOffset: Int): Result<LibraryItemsResponse> = withContext(Dispatchers.IO) {
         runCatching {
-            // The client's `page` argument is sent as the server's `offset` query parameter.
+            val pageNumber = itemOffset / PAGE_SIZE
             container.apiClient().getLibraryItems(
                 libraryId = checkNotNull(libraryId) { "No library selected" },
                 limit = PAGE_SIZE,
-                page = offset,
+                page = pageNumber,
                 sort = sort.apiKey,
                 desc = sort.desc,
                 filter = filter.apiValue(),
@@ -162,7 +164,7 @@ fun LibraryScreen(
         fetchPage(0)
             .onSuccess { page ->
                 libraryItems = page.results
-                hasMore = hasMorePages(offset = 0, page = page)
+                hasMore = hasMorePages(loadedCount = page.results.size, page = page)
                 pageState = LibraryPageState.Ready
             }
             .onFailure { pageState = LibraryPageState.Error(it.message ?: "Could not load the library") }
@@ -176,8 +178,9 @@ fun LibraryScreen(
             fetchPage(offset)
                 .onSuccess { page ->
                     val known = libraryItems.mapTo(HashSet()) { it.id }
-                    libraryItems = libraryItems + page.results.filter { it.id !in known }
-                    hasMore = hasMorePages(offset, page)
+                    val merged = libraryItems + page.results.filter { it.id !in known }
+                    libraryItems = merged
+                    hasMore = hasMorePages(loadedCount = merged.size, page = page)
                 }
                 .onFailure { pageState = LibraryPageState.Error(it.message ?: "Could not load more items") }
             loadingMore = false

@@ -365,12 +365,12 @@ fun ItemDetailScreen(
                         it.libraryItemId == itemId && it.episodeId == null
                     } ?: loaded.userMediaProgress
                     val finished = progress?.isFinished == true
-                    val resumeSec = progress?.currentTime ?: 0L
+                    val resumeSec = (progress?.currentTime ?: 0.0).toLong()
                     val durationSec = loaded.durationSeconds
                     val bookEntry = downloads.values.firstOrNull { it.itemId == itemId && it.episodeId == null }
                     val bookmarks = me?.bookmarks.orEmpty()
                         .filter { it.libraryItemId == itemId }
-                        .sortedBy { it.time ?: 0L }
+                        .sortedBy { it.time ?: 0.0 }
                     val isPodcast = loaded.isPodcast
                     val episodes: List<AbsPodcastEpisode> = loaded.media?.episodes.orEmpty()
                     val chapters: List<ChapterInfo> =
@@ -464,7 +464,7 @@ fun ItemDetailScreen(
                                 }
                             }
 
-                            val description = htmlToPlainText(loaded.media?.description)
+                            val description = htmlToPlainText(loaded.media?.metadata?.description)
                             if (description.isNotEmpty()) {
                                 item(key = "about") {
                                     Panel(modifier = Modifier.fillMaxWidth()) {
@@ -567,7 +567,7 @@ fun ItemDetailScreen(
                                 }
                             }
                             items(bookmarks, key = { bm -> "bm-${bm.time ?: 0L}" }) { bookmark ->
-                                val seconds = bookmark.time ?: 0L
+                                val seconds = bookmark.time?.toLong() ?: 0L
                                 GroupedRow(
                                     title = bookmark.title?.takeIf { it.isNotBlank() } ?: "Bookmark",
                                     subtitle = formatDurationMs(seconds * 1000L),
@@ -626,14 +626,16 @@ private fun ItemHero(
     onOpenSeries: (String, String) -> Unit,
 ) {
     val media = item.media
+    val metadata = media?.metadata
     val title = item.displayTitle?.takeIf { it.isNotBlank() } ?: "Untitled"
-    val authors = media?.authors.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
-    val fallbackAuthor = media?.author?.takeIf { it.isNotBlank() && authors.isEmpty() }
-    val series = item.collapsedSeries?.takeIf { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
+    val authors = metadata?.authors.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }
+    val fallbackAuthor = metadata?.author?.takeIf { it.isNotBlank() && authors.isEmpty() }
+    val series = metadata?.series?.firstOrNull() ?: item.collapsedSeries?.let { com.jsquared.zaudio.data.api.AbsSeriesRef(id = it.id, name = it.name, sequence = item.seriesSequence) }
+    val narrator = metadata?.narratorName?.takeIf { it.isNotBlank() } ?: metadata?.narrators?.joinToString(", ")?.takeIf { it.isNotBlank() }
     val metaLine = listOfNotNull(
         item.durationSeconds.takeIf { it > 0L }?.let { formatDurationMs(it * 1000L) },
-        media?.publishedYear?.takeIf { it.isNotBlank() },
-        media?.narrator?.takeIf { it.isNotBlank() }?.let { "Narrated by $it" },
+        metadata?.publishedYear?.takeIf { it.isNotBlank() },
+        narrator?.let { "Narrated by $it" },
     ).joinToString(" \u00B7 ")
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -656,7 +658,7 @@ private fun ItemHero(
                 textAlign = if (wide) TextAlign.Start else TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
-            media?.subtitle?.takeIf { it.isNotBlank() }?.let {
+            metadata?.subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.titleSmall,
@@ -678,12 +680,12 @@ private fun ItemHero(
                     fallbackAuthor?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
             }
-            series?.let { s ->
+            series?.takeIf { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() }?.let { s ->
                 AssistChip(
                     onClick = { onOpenSeries(s.id.orEmpty(), s.name.orEmpty()) },
                     label = {
                         Text(
-                            text = listOfNotNull(s.name, item.seriesSequence?.takeIf { it.isNotBlank() }?.let { "#$it" })
+                            text = listOfNotNull(s.name, (s.sequence ?: item.seriesSequence)?.takeIf { it.isNotBlank() }?.let { "#$it" })
                                 .joinToString(" "),
                         )
                     },
@@ -738,7 +740,7 @@ private fun EpisodeRow(
     val label = episode.episode?.takeIf { it.isNotBlank() }?.let { "Episode $it \u00B7 $title" } ?: title
     val meta = listOfNotNull(
         episode.pubDate?.takeIf { it.isNotBlank() },
-        episode.duration?.takeIf { it > 0L }?.let { formatDurationMs(it * 1000L) },
+        episode.duration?.takeIf { it > 0.0 }?.let { formatDurationMs((it * 1000.0).toLong()) },
         if (progress?.isFinished == true) "Finished" else null,
     ).joinToString(" \u00B7 ")
     val fraction = (progress?.progress ?: 0.0).toFloat()

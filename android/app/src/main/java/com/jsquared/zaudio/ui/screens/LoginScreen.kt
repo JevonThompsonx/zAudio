@@ -166,15 +166,22 @@ fun LoginScreen(
     }
 
     fun startSso() {
+        busy = true
         errorMessage = null
         notice = null
-        container.authRepository.buildOidcAuthUrl(normalizedUrl, OIDC_REDIRECT_URI)
-            .onSuccess { url ->
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                    .onSuccess { notice = "Finish signing in the browser. It returns to zAudio." }
-                    .onFailure { errorMessage = "No browser can open the sign-in page." }
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                container.authRepository.buildOidcAuthUrl(normalizedUrl, OIDC_REDIRECT_URI)
             }
-            .onFailure { errorMessage = it.message ?: "Could not start SSO." }
+            result
+                .onSuccess { url ->
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        .onSuccess { notice = "Finish signing in the browser. It returns to zAudio." }
+                        .onFailure { errorMessage = "No browser can open the sign-in page." }
+                }
+                .onFailure { errorMessage = it.message ?: "Could not start SSO." }
+            busy = false
+        }
     }
 
     Scaffold(

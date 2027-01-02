@@ -223,6 +223,10 @@ data class PendingSync(
     /** Listened time not yet counted by the server. Whole seconds are sent; the rest stays here. */
     val listenedMs: Long,
     val durationMs: Long,
+    /** All listened time of a session the phone made itself: the server keeps the last number, it does not add. */
+    val totalListenedMs: Long = 0L,
+    val startedAtMs: Long = 0L,
+    val startPositionMs: Long = 0L,
     val closeRequested: Boolean = false,
     /** Set when the session part was accepted; only the finished mark (if any) is still to send. */
     val sessionDelivered: Boolean = false,
