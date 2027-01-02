@@ -508,6 +508,43 @@ class AbsApiClient(
     suspend fun matchItem(itemId: String, provider: String, fields: Map<String, String> = emptyMap()): JsonElement =
         http("POST", "/api/items/${encodePath(itemId)}/match", body = mapOf("provider" to provider) + fields)
 
+    /** The metadata sources the server offers for books, covers and podcasts. */
+    suspend fun getMetadataProviders(): AbsMetadataProviders = http("GET", "/api/search/providers")
+
+    /** Book matches from one source. Nothing is saved until the person picks fields. */
+    suspend fun searchBooks(
+        provider: String,
+        itemId: String,
+        title: String,
+        author: String? = null,
+    ): List<AbsSearchBook> = http(
+        "GET",
+        "/api/search/books",
+        buildQuery("provider" to provider, "id" to itemId, "title" to title, "author" to author),
+    )
+
+    /** Cover links from one source. */
+    suspend fun searchCovers(
+        provider: String,
+        itemId: String,
+        title: String,
+        author: String? = null,
+        isPodcast: Boolean = false,
+    ): List<String> {
+        val answer: AbsCoverSearchResponse = http(
+            "GET",
+            "/api/search/covers",
+            buildQuery(
+                "provider" to provider,
+                "id" to itemId,
+                "title" to title,
+                "author" to author,
+                "isPodcast" to if (isPodcast) 1 else null,
+            ),
+        )
+        return answer.results
+    }
+
     // ------------------------------------------------------------------ Series / authors
 
     suspend fun getSeries(

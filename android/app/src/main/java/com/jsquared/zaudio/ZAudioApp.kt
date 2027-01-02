@@ -59,7 +59,9 @@ import com.jsquared.zaudio.ui.screens.CollectionDetailScreen
 import com.jsquared.zaudio.ui.screens.CollectionsScreen
 import com.jsquared.zaudio.ui.screens.DownloadsScreen
 import com.jsquared.zaudio.ui.screens.HomeScreen
+import com.jsquared.zaudio.ui.screens.AddToListSheet
 import com.jsquared.zaudio.ui.screens.ItemDetailScreen
+import com.jsquared.zaudio.ui.screens.item.ItemEditScreen
 import com.jsquared.zaudio.ui.screens.assistant.AbsAssistantLibrary
 import com.jsquared.zaudio.ui.screens.assistant.AssistantScreen
 import com.jsquared.zaudio.ui.screens.assistant.AssistantServersScreen
@@ -243,6 +245,11 @@ private fun RouteContent(
     val openSearch: () -> Unit = { navigator.push(Route.Search) }
     val back: () -> Unit = { navigator.pop() }
 
+    var adding by rememberSaveable { mutableStateOf<Pair<String, String?>?>(null) }
+    adding?.let { (itemId, episodeId) ->
+        AddToListSheet(container, itemId, episodeId, onDismiss = { adding = null })
+    }
+
     when (route) {
         Route.Home -> HomeScreen(
             container = container,
@@ -301,10 +308,18 @@ private fun RouteContent(
             onOpenSeries = openSeries,
             onOpenAuthor = openAuthor,
             onOpenPlayer = onOpenPlayer,
+            onOpenEdit = { navigator.push(Route.EditItem(it)) },
+            onAddToList = { itemId, episodeId -> adding = itemId to episodeId },
+        )
+        is Route.EditItem -> ItemEditScreen(
+            container = container,
+            itemId = route.itemId,
+            onBack = back,
+            onRemoved = { navigator.forgetItem(route.itemId) },
         )
         Route.Assistant -> AssistantRoute(container, back, openItem) { navigator.push(Route.AssistantServers) }
         Route.AssistantServers -> AssistantServersScreen(container.assistantSettings, container.phoneModel, back)
-        Route.LatestEpisodes, Route.Accounts, Route.Upload, is Route.EditItem, is Route.FilteredLibrary -> Unit // wired with its screen
+        Route.LatestEpisodes, Route.Accounts, Route.Upload, is Route.FilteredLibrary -> Unit // wired with its screen
         Route.Stats -> StatsScreen(container = container, onBack = back)
         Route.Servers -> LoginScreen(container = container, onBack = back)
         Route.Settings -> SettingsScreen(container = container, onBack = back)
@@ -353,6 +368,12 @@ private class AppNavigator(private val stack: SnapshotStateList<Route>) {
                 stack.add(Route.Home)
             }
         }
+    }
+
+    /** Leaves every screen of an item that is no longer in the library. */
+    fun forgetItem(itemId: String) {
+        stack.removeAll { it == Route.ItemDetail(itemId) || it == Route.EditItem(itemId) }
+        if (stack.isEmpty()) stack.add(Route.Home)
     }
 
     fun selectTab(route: Route) {
